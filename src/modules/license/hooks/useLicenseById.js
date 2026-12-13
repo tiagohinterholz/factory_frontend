@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { LicenseService } from "@/modules/license/services/license"
-import { licenseKeys } from "@/modules/license/domain"
+import { licenseKeys } from "@/modules/license/domain/query-keys"
 
 // Detalhe de uma licença específica (superusuário, só leitura — GET
 // /licencas/<id>/). Renovar por ID saiu do contrato.

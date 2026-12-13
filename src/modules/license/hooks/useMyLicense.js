@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { useAuth } from "@/modules/auth/context/auth-context"
 import { LicenseService } from "@/modules/license/services/license"
-import { licenseKeys } from "@/modules/license/domain"
+import { licenseKeys } from "@/modules/license/domain/query-keys"
 
 // Licença do próprio negócio (self, singular). Superusuário não tem
 // negócio vinculado — nem dispara a query, pra não gastar request num 400

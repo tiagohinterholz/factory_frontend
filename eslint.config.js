@@ -49,6 +49,32 @@ const moduleBoundaries = BOUNDED_MODULES.map((mod) => ({
   },
 }))
 
+const appShell = {
+  files: [
+    "src/App.jsx",
+    "src/routes/**/*.{js,jsx}",
+    "src/modules/core/layout/**/*.{js,jsx}",
+    "src/modules/core/components/Sidebar.jsx",
+    "src/modules/core/components/Topbar.jsx",
+    "src/modules/core/components/LicenseNotification.jsx",
+  ],
+  ignores: ["**/*.test.{js,jsx}"],
+  rules: {
+    "no-restricted-imports": [
+      "error",
+      {
+        patterns: [
+          {
+            regex: "^@/modules/(?!core/|auth/)[^/]+(/domain)?$",
+            message:
+              "O shell carrega no chunk inicial: importe o arquivo exato, não o index do módulo nem o index de domain (que reexporta schemas com zod).",
+          },
+        ],
+      },
+    ],
+  },
+}
+
 export default defineConfig([
   globalIgnores(["dist"]),
   {
@@ -91,4 +117,5 @@ export default defineConfig([
     },
   },
   ...moduleBoundaries,
+  appShell,
 ])
