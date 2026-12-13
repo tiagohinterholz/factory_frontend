@@ -39,7 +39,7 @@ export function useFinancialCategories() {
 export function useFinancialCategoryOptions() {
   const query = useQuery({
     queryKey: financialCategoryKeys.options(),
-    queryFn: () => fetchAllPages((page) => FinancialCategoryService.getCategories({ page })),
+    queryFn: () => fetchAllPages((params) => FinancialCategoryService.getCategories(params)),
   })
   return { categories: query.data ?? [], loading: query.isPending }
 }
@@ -48,8 +48,8 @@ export function useFinancialSubcategoryOptions(categoryId) {
   const query = useQuery({
     queryKey: financialCategoryKeys.subcategories(categoryId),
     queryFn: () =>
-      fetchAllPages((page) =>
-        FinancialCategoryService.getSubcategoriesByCategory(categoryId, { page }),
+      fetchAllPages((params) =>
+        FinancialCategoryService.getSubcategoriesByCategory(categoryId, params),
       ),
     enabled: Boolean(categoryId),
   })
@@ -125,7 +125,7 @@ export function useFinancialSubcategoryEditForm() {
 export function useFinancialTagOptions() {
   const query = useQuery({
     queryKey: financialTagKeys.options(),
-    queryFn: () => fetchAllPages((page) => FinancialCategoryService.getTags({ page })),
+    queryFn: () => fetchAllPages((params) => FinancialCategoryService.getTags(params)),
   })
   return { tags: query.data ?? [], loading: query.isPending }
 }

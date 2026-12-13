@@ -20,21 +20,57 @@ const PRODUCTS = [
   },
 ]
 
+let productRequests
+
+function mockProducts(products = PRODUCTS) {
+  productRequests = []
+  server.use(
+    http.get(`${API}/produtos/`, ({ request }) => {
+      const params = new URL(request.url).searchParams
+      productRequests.push(Object.fromEntries(params))
+      const term = params.get("search")?.toLowerCase()
+      const results = term
+        ? products.filter((product) =>
+            [product.name, product.reference, product.brand].some((text) =>
+              text?.toLowerCase().includes(term),
+            ),
+          )
+        : products
+      return HttpResponse.json({ results, count: results.length })
+    }),
+    http.get(`${API}/produtos/:id/`, ({ params }) => {
+      const product = products.find((item) => String(item.id) === params.id)
+      return product ? HttpResponse.json(product) : new HttpResponse(null, { status: 404 })
+    }),
+  )
+}
+
+async function expectOnlyOption(text) {
+  await waitFor(() => {
+    const options = screen.getAllByRole("option")
+    expect(options).toHaveLength(1)
+    expect(options[0]).toHaveTextContent(text)
+  })
+}
+
+beforeEach(() => {
+  mockProducts()
+})
+
 describe("<ProductItemForm>", () => {
-  it("busca o produto digitando nome ou referência e mostra preço e estoque", async () => {
+  it("busca o produto no servidor digitando nome ou referência e mostra preço e estoque", async () => {
     const user = userEvent.setup()
-    renderWithProviders(<ProductItemForm products={PRODUCTS} onAdd={vi.fn()} />)
+    renderWithProviders(<ProductItemForm onAdd={vi.fn()} />)
 
     await user.type(screen.getByRole("combobox"), "flt")
 
-    const options = await screen.findAllByRole("option")
-    expect(options).toHaveLength(1)
-    expect(options[0]).toHaveTextContent("Filtro de ar (R$ 60,00) · estoque 0")
+    await expectOnlyOption("Filtro de ar (R$ 60,00) · estoque 0")
+    expect(productRequests.at(-1)).toMatchObject({ search: "flt", page_size: "20" })
   })
 
   it("produto com marca mostra 'Marca - Nome (preço) · estoque N'", async () => {
     const user = userEvent.setup()
-    renderWithProviders(<ProductItemForm products={PRODUCTS} onAdd={vi.fn()} />)
+    renderWithProviders(<ProductItemForm onAdd={vi.fn()} />)
 
     await user.click(screen.getByRole("combobox"))
 
@@ -45,30 +81,26 @@ describe("<ProductItemForm>", () => {
 
   it("produto sem marca mantém o formato antigo, sem prefixo", async () => {
     const user = userEvent.setup()
-    renderWithProviders(<ProductItemForm products={PRODUCTS} onAdd={vi.fn()} />)
+    renderWithProviders(<ProductItemForm onAdd={vi.fn()} />)
 
     await user.type(screen.getByRole("combobox"), "flt")
 
-    expect(await screen.findByRole("option")).toHaveTextContent(
-      "Filtro de ar (R$ 60,00) · estoque 0",
-    )
+    await expectOnlyOption("Filtro de ar (R$ 60,00) · estoque 0")
   })
 
   it("busca pelo nome da marca encontra o produto", async () => {
     const user = userEvent.setup()
-    renderWithProviders(<ProductItemForm products={PRODUCTS} onAdd={vi.fn()} />)
+    renderWithProviders(<ProductItemForm onAdd={vi.fn()} />)
 
     await user.type(screen.getByRole("combobox"), "pirelli")
 
-    const options = await screen.findAllByRole("option")
-    expect(options).toHaveLength(1)
-    expect(options[0]).toHaveTextContent("Pirelli - Pneu 175/68")
+    await expectOnlyOption("Pirelli - Pneu 175/68")
   })
 
   it("adiciona com a quantidade escolhida e limpa o formulário", async () => {
     const user = userEvent.setup()
     const onAdd = vi.fn().mockResolvedValue(true)
-    renderWithProviders(<ProductItemForm products={PRODUCTS} onAdd={onAdd} />)
+    renderWithProviders(<ProductItemForm onAdd={onAdd} />)
 
     await user.click(screen.getByRole("combobox"))
     await user.click(await screen.findByRole("option", { name: /óleo 5w30/i }))
@@ -84,7 +116,7 @@ describe("<ProductItemForm>", () => {
   it("quantidade maior que o estoque avisa quanto falta e adiciona mesmo assim", async () => {
     const user = userEvent.setup()
     const onAdd = vi.fn().mockResolvedValue(true)
-    renderWithProviders(<ProductItemForm products={PRODUCTS} onAdd={onAdd} />)
+    renderWithProviders(<ProductItemForm onAdd={onAdd} />)
 
     await user.click(screen.getByRole("combobox"))
     await user.click(await screen.findByRole("option", { name: /pirelli/i }))
@@ -103,7 +135,7 @@ describe("<ProductItemForm>", () => {
   it("produto sem estoque avisa que falta a quantidade inteira", async () => {
     const user = userEvent.setup()
     const onAdd = vi.fn().mockResolvedValue(true)
-    renderWithProviders(<ProductItemForm products={PRODUCTS} onAdd={onAdd} />)
+    renderWithProviders(<ProductItemForm onAdd={onAdd} />)
 
     await user.click(screen.getByRole("combobox"))
     await user.click(await screen.findByRole("option", { name: /filtro de ar/i }))
@@ -115,7 +147,7 @@ describe("<ProductItemForm>", () => {
   it("aceita quantidade exatamente igual ao estoque disponível", async () => {
     const user = userEvent.setup()
     const onAdd = vi.fn().mockResolvedValue(true)
-    renderWithProviders(<ProductItemForm products={PRODUCTS} onAdd={onAdd} />)
+    renderWithProviders(<ProductItemForm onAdd={onAdd} />)
 
     await user.click(screen.getByRole("combobox"))
     await user.click(await screen.findByRole("option", { name: /pirelli/i }))
@@ -130,7 +162,7 @@ describe("<ProductItemForm>", () => {
 
   it("produto com estoque zero continua listado no picker", async () => {
     const user = userEvent.setup()
-    renderWithProviders(<ProductItemForm products={PRODUCTS} onAdd={vi.fn()} />)
+    renderWithProviders(<ProductItemForm onAdd={vi.fn()} />)
 
     await user.click(screen.getByRole("combobox"))
 
@@ -140,7 +172,7 @@ describe("<ProductItemForm>", () => {
   it("recusa quantidade inválida", async () => {
     const user = userEvent.setup()
     const onAdd = vi.fn()
-    renderWithProviders(<ProductItemForm products={PRODUCTS} onAdd={onAdd} />)
+    renderWithProviders(<ProductItemForm onAdd={onAdd} />)
 
     await user.click(screen.getByRole("combobox"))
     await user.click(await screen.findByRole("option", { name: /óleo 5w30/i }))
@@ -169,6 +201,7 @@ describe("<ProductItemForm> cadastro rápido de produto", () => {
       ),
       http.get(`${API}/produtos/`, () => HttpResponse.json({ results: [], count: 0 })),
       http.get(`${API}/categorias-produto/`, () => HttpResponse.json({ results: [], count: 0 })),
+      http.get(`${API}/produtos/:id/`, () => HttpResponse.json(CREATED)),
       http.post(`${API}/produtos/`, async ({ request }) => {
         body = await request.json()
         return HttpResponse.json(CREATED, { status: 201 })
@@ -209,7 +242,7 @@ describe("<ProductItemForm> cadastro rápido de produto", () => {
 
   it("sem permissão de cadastrar produto, a lista não oferece o atalho", async () => {
     const user = userEvent.setup()
-    renderWithProviders(<ProductItemForm products={PRODUCTS} onAdd={vi.fn()} />)
+    renderWithProviders(<ProductItemForm onAdd={vi.fn()} />)
 
     await user.click(screen.getByRole("combobox"))
 
@@ -222,7 +255,7 @@ describe("<ProductItemForm> cadastro rápido de produto", () => {
     const postedBody = mockCatalogApi()
     const onAdd = vi.fn().mockResolvedValue(true)
     const user = userEvent.setup()
-    renderWithProviders(<ProductItemForm products={PRODUCTS} allowCreateProduct onAdd={onAdd} />)
+    renderWithProviders(<ProductItemForm allowCreateProduct onAdd={onAdd} />)
     const productCombobox = screen.getByRole("combobox")
 
     await createProductThroughModal(user, productCombobox)
@@ -251,7 +284,7 @@ describe("<ProductItemForm> cadastro rápido de produto", () => {
     loginAs({ role: "atendente", permissions: ["products.add_product"] })
     mockCatalogApi()
     const user = userEvent.setup()
-    renderWithProviders(<ProductItemForm products={PRODUCTS} allowCreateProduct onAdd={vi.fn()} />)
+    renderWithProviders(<ProductItemForm allowCreateProduct onAdd={vi.fn()} />)
     const productCombobox = screen.getByRole("combobox")
 
     await createProductThroughModal(user, productCombobox)
@@ -273,7 +306,7 @@ describe("<ProductItemForm> cadastro rápido de produto", () => {
       }),
     )
     const user = userEvent.setup()
-    renderWithProviders(<ProductItemForm products={PRODUCTS} allowCreateProduct onAdd={vi.fn()} />)
+    renderWithProviders(<ProductItemForm allowCreateProduct onAdd={vi.fn()} />)
     const productCombobox = screen.getByRole("combobox")
 
     await user.click(productCombobox)

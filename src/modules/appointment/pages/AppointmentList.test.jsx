@@ -6,6 +6,7 @@ import { server } from "@/test/msw/server"
 import { API } from "@/test/msw/handlers"
 import { renderWithProviders } from "@/test/render"
 import AppointmentList from "./AppointmentList"
+import { addDays, startOfWeek, weekRange } from "@/modules/appointment/domain"
 
 // "hoje" real (não congela o relógio: o calendário usa react-query + MSW, e
 // fake timers travam o polling assíncrono do findBy). O calendário sempre
@@ -31,11 +32,18 @@ const appointment = {
 }
 
 function mockAppointments(results) {
+  const requests = []
   server.use(
-    http.get(`${API}/agendamentos/`, () =>
-      HttpResponse.json({ results: results ?? [appointment], count: (results ?? [1]).length }),
-    ),
+    http.get(`${API}/agendamentos/`, ({ request }) => {
+      const params = Object.fromEntries(new URL(request.url).searchParams)
+      requests.push(params)
+      const inRange = (results ?? [appointment]).filter(
+        (item) => item.date >= params.date_from && item.date <= params.date_to,
+      )
+      return HttpResponse.json({ results: inRange, count: inRange.length })
+    }),
   )
+  return requests
 }
 
 function StateProbe({ title }) {
@@ -125,7 +133,26 @@ describe("<AppointmentList>", () => {
     mockAppointments([])
     renderWithProviders(<AppointmentList />)
 
-    expect(await screen.findByText("Nenhum agendamento encontrado.")).toBeInTheDocument()
+    expect(await screen.findByText("Nenhum agendamento nesta semana.")).toBeInTheDocument()
+  })
+
+  it("pede ao back só a semana visível e, ao avançar, a semana seguinte", async () => {
+    const requests = mockAppointments()
+    const weekStart = startOfWeek(new Date())
+    renderWithProviders(<AppointmentList />)
+
+    expect(await screen.findByText("Ana Lima")).toBeInTheDocument()
+    expect(requests[0]).toMatchObject(weekRange(weekStart))
+
+    fireEvent.click(screen.getByRole("button", { name: "Próxima semana" }))
+
+    expect(await screen.findByText("Nenhum agendamento nesta semana.")).toBeInTheDocument()
+    expect(screen.queryByText("Ana Lima")).not.toBeInTheDocument()
+    expect(requests).toContainEqual(expect.objectContaining(weekRange(addDays(weekStart, 7))))
+
+    fireEvent.click(screen.getByRole("button", { name: "Hoje" }))
+
+    expect(await screen.findByText("Ana Lima")).toBeInTheDocument()
   })
 
   it("duas marcações no mesmo dia e hora aparecem as duas, não uma sobre a outra", async () => {

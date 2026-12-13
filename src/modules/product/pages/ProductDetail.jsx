@@ -3,7 +3,7 @@ import { useProductEditForm } from "@/modules/product/hooks/useProductEditForm"
 import BackLink from "@/modules/core/components/BackLink"
 import RecordPdfButton from "@/modules/core/components/RecordPdfButton"
 import { useSupplierOptions } from "@/modules/core/hooks/options"
-import { useProductOptions } from "@/modules/core/hooks/options"
+import { useBrandSuggestions } from "@/modules/product/hooks/useBrandSuggestions"
 import FormField from "@/modules/core/components/FormField"
 import MoneyField from "@/modules/core/components/MoneyField"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"
@@ -33,9 +33,7 @@ export default function ProductDetail() {
   const subcategoryId = watch("subcategory_id")
   const productName = watch("name")
   const { supplier: suppliers, loading: loadingSuppliers } = useSupplierOptions()
-  const { product: products } = useProductOptions()
-
-  const brandOptions = [...new Set(products.map((p) => p.brand).filter(Boolean))].sort()
+  const brandOptions = useBrandSuggestions(watch("brand"))
   const supplierPhone = suppliers.find((s) => String(s.id) === String(supplierId))?.phone
 
   if (loading || loadingSuppliers) {

@@ -1,19 +1,9 @@
 import { useQuery } from "@tanstack/react-query"
 import { fetchAllPages } from "@/api/fetch-all-pages"
-import { BusinessService } from "@/modules/business"
-import { businessKeys } from "@/modules/business/domain"
-import { ClientService } from "@/modules/client"
-import { clientKeys } from "@/modules/client/domain"
-import { VehicleService } from "@/modules/vehicle"
-import { vehicleKeys } from "@/modules/vehicle/domain"
 import { SupplierService } from "@/modules/supplier"
 import { supplierKeys } from "@/modules/supplier/domain"
 import { OrderService } from "@/modules/order"
 import { orderKeys } from "@/modules/order/domain"
-import { BudgetService } from "@/modules/budget"
-import { budgetKeys } from "@/modules/budget/domain"
-import { ProductService } from "@/modules/product"
-import { productKeys } from "@/modules/product/domain"
 import { WorkServiceService } from "@/modules/workservice"
 import { workServiceKeys } from "@/modules/workservice/domain"
 import { StateService } from "@/modules/location"
@@ -39,55 +29,36 @@ function useOptions(keyFactory, fetchPage) {
   })
 }
 
-export function useBusinessOptions() {
-  const query = useOptions(businessKeys, (page) => BusinessService.getBusiness({ page }))
-  return { business: query.data ?? [], loading: query.isPending }
-}
-
-export function useClientOptions() {
-  const query = useOptions(clientKeys, (page) => ClientService.getClient({ page }))
-  return { client: query.data ?? [], loading: query.isPending }
-}
-
-export function useVehicleOptions() {
-  const query = useOptions(vehicleKeys, (page) => VehicleService.getVehicle({ page }))
-  return { vehicle: query.data ?? [], loading: query.isPending }
-}
-
 export function useSupplierOptions() {
-  const query = useOptions(supplierKeys, (page) => SupplierService.getSupplier({ page }))
+  const query = useOptions(supplierKeys, (params) => SupplierService.getSupplier(params))
   return { supplier: query.data ?? [], loading: query.isPending }
 }
 
-export function useOrderOptions() {
-  const query = useOptions(orderKeys, (page) => OrderService.getOrder({ page }))
-  return { orders: query.data ?? [], loading: query.isPending }
-}
-
-export function useBudgetOptions() {
-  const query = useOptions(budgetKeys, (page) => BudgetService.getBudget({ page }))
-  return { budgets: query.data ?? [], loading: query.isPending }
-}
-
-export function useProductOptions() {
-  const query = useOptions(productKeys, (page) => ProductService.getProduct({ page }))
-  return { product: query.data ?? [], loading: query.isPending }
-}
-
 export function useWorkServiceOptions() {
-  const query = useOptions(workServiceKeys, (page) => WorkServiceService.getWorkService({ page }))
+  const query = useOptions(workServiceKeys, (params) => WorkServiceService.getWorkService(params))
   return { workservice: query.data ?? [], loading: query.isPending }
 }
 
+export function useOrderOptionsByVehicle(vehicleId) {
+  const query = useQuery({
+    queryKey: [...orderKeys.byVehicle(vehicleId), "options"],
+    queryFn: () =>
+      fetchAllPages((params) => OrderService.getOrder({ ...params, vehicle_id: vehicleId })),
+    enabled: Boolean(vehicleId),
+    staleTime: OPTIONS_STALE,
+  })
+  return { orders: query.data ?? [], loading: Boolean(vehicleId) && query.isPending }
+}
+
 export function useStateOptions() {
-  const query = useOptions(stateKeys, (page) => StateService.getStates({ page }))
+  const query = useOptions(stateKeys, (params) => StateService.getStates(params))
   return { states: query.data ?? [], loading: query.isPending }
 }
 
 export function useCityOptionsByState(stateId) {
   const query = useQuery({
     queryKey: [...cityKeys.byState(stateId), "options"],
-    queryFn: () => fetchAllPages((page) => StateService.getCitiesByState(stateId, page)),
+    queryFn: () => fetchAllPages((params) => StateService.getCitiesByState(stateId, params)),
     enabled: Boolean(stateId),
     staleTime: Infinity,
     gcTime: Infinity,
@@ -97,8 +68,8 @@ export function useCityOptionsByState(stateId) {
 }
 
 export function useManufacturerOptions() {
-  const query = useOptions(manufacturerKeys, (page) =>
-    ManufacturerService.getManufacturers({ page }),
+  const query = useOptions(manufacturerKeys, (params) =>
+    ManufacturerService.getManufacturers(params),
   )
   return { manufacturers: query.data ?? [], loading: query.isPending }
 }
@@ -107,8 +78,8 @@ export function useModelOptionsByManufacturer(manufacturerId) {
   const query = useQuery({
     queryKey: [...manufacturerKeys.modelsByManufacturer(manufacturerId), "options"],
     queryFn: () =>
-      fetchAllPages((page) =>
-        ManufacturerService.getModelsByManufacturer(manufacturerId, { page }),
+      fetchAllPages((params) =>
+        ManufacturerService.getModelsByManufacturer(manufacturerId, params),
       ),
     enabled: Boolean(manufacturerId),
     staleTime: OPTIONS_STALE,
@@ -118,8 +89,8 @@ export function useModelOptionsByManufacturer(manufacturerId) {
 }
 
 export function useProductCategoryOptions() {
-  const query = useOptions(productCategoryKeys, (page) =>
-    ProductCategoryService.getProductCategories({ page }),
+  const query = useOptions(productCategoryKeys, (params) =>
+    ProductCategoryService.getProductCategories(params),
   )
   return { productCategories: query.data ?? [], loading: query.isPending }
 }
@@ -128,8 +99,8 @@ export function useProductSubcategoryOptionsByCategory(categoryId) {
   const query = useQuery({
     queryKey: [...productCategoryKeys.subcategoriesByCategory(categoryId), "options"],
     queryFn: () =>
-      fetchAllPages((page) =>
-        ProductCategoryService.getSubcategoriesByCategory(categoryId, { page }),
+      fetchAllPages((params) =>
+        ProductCategoryService.getSubcategoriesByCategory(categoryId, params),
       ),
     enabled: Boolean(categoryId),
     staleTime: OPTIONS_STALE,

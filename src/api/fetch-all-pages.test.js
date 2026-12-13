@@ -1,44 +1,49 @@
 import { describe, it, expect, vi } from "vitest"
-import { fetchAllPages } from "./fetch-all-pages"
+import { fetchAllPages, TooManyPagesError, ALL_PAGES_PAGE_SIZE } from "./fetch-all-pages"
 
-// helper: simula um back paginado (DRF-like) com `size` itens por página
-function paginatedBackend(total, size) {
+function paginatedBackend(total, { defaultSize = 10, maxSize = 500, honorsPageSize = true } = {}) {
   const items = Array.from({ length: total }, (_, i) => ({ id: i + 1 }))
-  return vi.fn((page) => {
+  return vi.fn(({ page, page_size: pageSize }) => {
+    const size = honorsPageSize && pageSize ? Math.min(pageSize, maxSize) : defaultSize
     const start = (page - 1) * size
-    return Promise.resolve({
-      count: total,
-      results: items.slice(start, start + size),
-    })
+    return Promise.resolve({ count: total, results: items.slice(start, start + size) })
   })
 }
 
 describe("fetchAllPages", () => {
-  it("uma página só (total <= tamanho da página) não busca página 2", async () => {
-    const fetchPage = paginatedBackend(5, 10)
+  it("pede a página 1 já com o page_size grande", async () => {
+    const fetchPage = paginatedBackend(5)
+
+    await fetchAllPages(fetchPage)
+
+    expect(fetchPage).toHaveBeenCalledWith({ page: 1, page_size: ALL_PAGES_PAGE_SIZE })
+  })
+
+  it("lista que cabe numa página faz um request só", async () => {
+    const fetchPage = paginatedBackend(480)
 
     const results = await fetchAllPages(fetchPage)
 
-    expect(results).toHaveLength(5)
+    expect(results).toHaveLength(480)
     expect(fetchPage).toHaveBeenCalledTimes(1)
   })
 
-  it("busca todas as páginas e junta os resultados na ordem, incluindo a 1ª", async () => {
-    const fetchPage = paginatedBackend(23, 10)
+  it("busca as páginas restantes com o mesmo page_size e junta na ordem", async () => {
+    const fetchPage = paginatedBackend(853)
+
+    const results = await fetchAllPages(fetchPage)
+
+    expect(results.map((r) => r.id)).toEqual(Array.from({ length: 853 }, (_, i) => i + 1))
+    expect(fetchPage).toHaveBeenCalledTimes(2)
+    expect(fetchPage).toHaveBeenLastCalledWith({ page: 2, page_size: ALL_PAGES_PAGE_SIZE })
+  })
+
+  it("back que ignora page_size continua funcionando com o tamanho que ele serviu", async () => {
+    const fetchPage = paginatedBackend(23, { honorsPageSize: false })
 
     const results = await fetchAllPages(fetchPage)
 
     expect(results).toHaveLength(23)
-    expect(results.map((r) => r.id)).toEqual(Array.from({ length: 23 }, (_, i) => i + 1))
-    expect(fetchPage).toHaveBeenCalledTimes(3)
-  })
-
-  it("não depende de um tamanho de página chumbado — funciona com qualquer PAGE_SIZE do back", async () => {
-    const fetchPage = paginatedBackend(9, 4)
-
-    const results = await fetchAllPages(fetchPage)
-
-    expect(results).toHaveLength(9)
     expect(fetchPage).toHaveBeenCalledTimes(3)
   })
 
@@ -51,12 +56,12 @@ describe("fetchAllPages", () => {
     expect(fetchPage).toHaveBeenCalledTimes(1)
   })
 
-  it("respeita o limite de maxPages", async () => {
-    const fetchPage = paginatedBackend(100, 10)
+  it("acima do limite de páginas lança erro em vez de devolver a lista cortada", async () => {
+    const fetchPage = paginatedBackend(100, { honorsPageSize: false })
 
-    const results = await fetchAllPages(fetchPage, { maxPages: 2 })
-
-    expect(results).toHaveLength(20)
-    expect(fetchPage).toHaveBeenCalledTimes(2)
+    await expect(fetchAllPages(fetchPage, { maxPages: 2 })).rejects.toBeInstanceOf(
+      TooManyPagesError,
+    )
+    expect(fetchPage).toHaveBeenCalledTimes(1)
   })
 })
