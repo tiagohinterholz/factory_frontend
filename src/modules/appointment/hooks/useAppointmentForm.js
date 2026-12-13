@@ -1,13 +1,8 @@
 import { useAuth } from "@/modules/auth/context/auth-context"
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { AppointmentService } from "@/modules/appointment/services/appointment"
-import {
-  appointmentSchema,
-  appointmentDefaults,
-  toAppointmentPayload,
-  appointmentKeys,
-} from "../domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
+import { appointmentSchema, appointmentDefaults, toAppointmentPayload } from "../domain"
+import { domainEvents } from "@/modules/core/domain-events"
 
 export function useAppointmentForm() {
   const { businessId } = useAuth()
@@ -20,7 +15,7 @@ export function useAppointmentForm() {
     },
     submit: (values) => AppointmentService.createAppointment(toAppointmentPayload(values)),
     redirectTo: "/agendamentos",
-    invalidate: [appointmentKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.appointmentChanged(),
     errorFallback: "Erro ao criar agendamento",
   })
 }

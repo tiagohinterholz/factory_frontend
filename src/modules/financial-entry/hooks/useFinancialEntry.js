@@ -1,8 +1,8 @@
 import { FinancialEntryService } from "@/modules/financial-entry/services/financial-entry"
 import { financialEntryKeys } from "../domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
 import { useResourceList } from "@/modules/core/hooks/useResourceList"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
+import { domainEvents } from "@/modules/core/domain-events"
 
 const EMPTY_FILTERS = {
   entry_type: "",
@@ -28,7 +28,7 @@ export function useFinancialEntry() {
       confirmText: "Sim, cancelar",
       danger: true,
     }),
-    invalidate: [financialEntryKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.financialEntryChanged(),
     errorFallback: "Erro ao cancelar o lançamento.",
   })
 

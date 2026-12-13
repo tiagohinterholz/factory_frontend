@@ -2,7 +2,7 @@ import { PurchaseOrderService } from "@/modules/purchase/services/purchase-order
 import { purchaseOrderKeys } from "@/modules/purchase/domain"
 import { useResourceList } from "@/modules/core/hooks/useResourceList"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
-import { dashboardKeys } from "@/modules/dashboard/domain"
+import { domainEvents } from "@/modules/core/domain-events"
 
 const EMPTY_FILTERS = { status: "", supplier_id: "" }
 
@@ -22,7 +22,7 @@ export function usePurchaseOrder() {
       message: `O estoque de cada item do pedido #${item.id} sobe e uma cobrança "a pagar" é gerada pro fornecedor. Não pode ser desfeito.`,
       confirmText: "Confirmar recebimento",
     }),
-    invalidate: [purchaseOrderKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.purchaseOrderReceived(),
     success: (item) => `Pedido #${item.id} recebido — estoque atualizado.`,
     errorFallback: "Erro ao receber o pedido de compra.",
   })

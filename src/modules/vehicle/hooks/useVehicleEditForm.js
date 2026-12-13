@@ -3,8 +3,8 @@ import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf } from "@/api/dto"
 import { VehicleService } from "@/modules/vehicle/services/vehicle"
-import { vehicleSchema, vehicleDefaults, vehicleKeys } from "../domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
+import { vehicleSchema, vehicleDefaults } from "../domain"
+import { domainEvents } from "@/modules/core/domain-events"
 
 // dto da API -> shape do form (ids como string)
 function toVehicleForm(data) {
@@ -34,7 +34,7 @@ export function useVehicleEditForm() {
     load: async () => toVehicleForm(await VehicleService.getVehicleById(id)),
     submit: (values) => VehicleService.updateVehicle(id, values),
     redirectTo: "/veiculos",
-    invalidate: [vehicleKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.vehicleChanged(),
     errorFallback: "Erro ao atualizar veículo",
   })
 
@@ -46,7 +46,7 @@ export function useVehicleEditForm() {
       confirmText: "Excluir",
       danger: true,
     },
-    invalidate: [vehicleKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.vehicleChanged(),
     onSuccess: () => navigate("/veiculos"),
     errorFallback: "Erro ao excluir veículo",
   })

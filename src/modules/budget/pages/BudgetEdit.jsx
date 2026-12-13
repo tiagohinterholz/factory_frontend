@@ -2,6 +2,7 @@ import { useState } from "react"
 import { useParams } from "react-router-dom"
 import { useQueryClient } from "@tanstack/react-query"
 import { useBudgetEditForm } from "../hooks/useBudgetEditForm"
+import { domainEvents, invalidateKeys } from "@/modules/core/domain-events"
 import { BudgetService } from "../services/budgets"
 import BackLink from "@/modules/core/components/BackLink"
 import RecordPdfButton from "@/modules/core/components/RecordPdfButton"
@@ -23,13 +24,7 @@ import { usePermissions } from "@/modules/auth/hooks/usePermissions"
 import EditableItemLine from "@/modules/core/components/EditableItemLine"
 import { Plus, Trash2, CheckCircle, XCircle, Copy } from "lucide-react"
 import { formatDateTime, formatMoney } from "@/modules/core/utils/format"
-import {
-  budgetKeys,
-  budgetStatusTone,
-  budgetIsPending,
-  budgetCanDuplicate,
-  budgetStatusDate,
-} from "../domain"
+import { budgetStatusTone, budgetIsPending, budgetCanDuplicate, budgetStatusDate } from "../domain"
 
 export default function BudgetEdit() {
   const { id } = useParams()
@@ -84,11 +79,8 @@ export default function BudgetEdit() {
     if (await handleApprove(serviceDate)) setApproveOpen(false)
   }
 
-  // Invalida budgetKeys.all (lista/detalhe/histórico) sempre que um item
-  // muda — sem isso, a listagem de orçamentos fica com o total desatualizado
-  // por até o staleTime (o `refresh()` só recarrega o state local desta tela).
   function invalidateBudgetCaches() {
-    queryClient.invalidateQueries({ queryKey: budgetKeys.all })
+    invalidateKeys(queryClient, domainEvents.budgetItemChanged())
   }
 
   async function handleAddProduct(payload) {

@@ -4,10 +4,8 @@ import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf, toDateTimeLocalInput, activeItems } from "@/api/dto"
 import { BudgetService } from "@/modules/budget/services/budgets"
-import { budgetSchema, budgetDefaults, toBudgetPayload, budgetKeys } from "../domain"
-import { orderKeys } from "@/modules/order/domain"
-import { appointmentKeys } from "@/modules/appointment/domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
+import { budgetSchema, budgetDefaults, toBudgetPayload } from "../domain"
+import { domainEvents } from "@/modules/core/domain-events"
 
 // dto da API -> shape do form (ids como string, valid_until como
 // "YYYY-MM-DDTHH:mm" local pro <input type="datetime-local">)
@@ -67,7 +65,7 @@ export function useBudgetEditForm() {
     load: async () => toBudgetForm(await fetchMeta()),
     submit: (values) => BudgetService.updateBudget(id, toBudgetPayload(values)),
     onSuccess: () => fetchMeta(),
-    invalidate: [budgetKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.budgetChanged(),
     errorFallback: "Erro ao atualizar o orçamento",
   })
 
@@ -79,7 +77,7 @@ export function useBudgetEditForm() {
       confirmText: "Excluir",
       danger: true,
     },
-    invalidate: [budgetKeys.all, appointmentKeys.all, dashboardKeys.all], // Appointment.budget é CASCADE
+    invalidate: domainEvents.budgetChanged(),
     onSuccess: () => navigate("/orcamentos"),
     errorFallback: "Erro ao excluir orçamento",
   })
@@ -90,7 +88,7 @@ export function useBudgetEditForm() {
   const approve = useResourceAction({
     mutationFn: (serviceDate) =>
       BudgetService.approveBudget(id, serviceDate ? { service_date: serviceDate } : undefined),
-    invalidate: [budgetKeys.all, orderKeys.all, appointmentKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.budgetApproved(),
     success: (serviceDate) =>
       serviceDate ? "Orçamento aprovado com a data do serviço." : "Orçamento aprovado com sucesso!",
     onSuccess: () => fetchMeta(),
@@ -105,7 +103,7 @@ export function useBudgetEditForm() {
       confirmText: "Sim, cancelar",
       danger: true,
     },
-    invalidate: [budgetKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.budgetChanged(),
     onSuccess: () => fetchMeta(),
     errorFallback: "Erro ao cancelar orçamento",
   })
@@ -118,7 +116,7 @@ export function useBudgetEditForm() {
       message: "Cria um novo orçamento pendente com os itens ativos deste.",
       confirmText: "Duplicar",
     },
-    invalidate: [budgetKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.budgetChanged(),
     success: (_arg, created) => `Orçamento #${created.id} criado.`,
     onSuccess: (created) => navigate(`/orcamentos/${created.id}`),
     errorFallback: "Erro ao duplicar orçamento",

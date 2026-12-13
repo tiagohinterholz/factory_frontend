@@ -1,8 +1,6 @@
 import { useParams, useNavigate } from "react-router-dom"
 import { useClientEditForm } from "@/modules/client/hooks/useClientEditForm"
 import { ClientService } from "@/modules/client/services/client"
-import { clientKeys } from "@/modules/client/domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import BackLink from "@/modules/core/components/BackLink"
 import { useClientVehicles } from "@/modules/client/hooks/useClientVehicles"
@@ -32,6 +30,7 @@ import {
   ClipboardList,
   FileText,
 } from "lucide-react"
+import { domainEvents } from "@/modules/core/domain-events"
 
 function capitalize(value) {
   return value ? value.charAt(0).toUpperCase() + value.slice(1) : value
@@ -93,7 +92,7 @@ export default function ClientDetail() {
       confirmText: "Anonimizar",
       danger: true,
     },
-    invalidate: [clientKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.clientChanged(),
     success: "Cliente anonimizado.",
     onSuccess: () => navigate("/clientes"),
     errorFallback: "Não foi possível anonimizar o cliente.",

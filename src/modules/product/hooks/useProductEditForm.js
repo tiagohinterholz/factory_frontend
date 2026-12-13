@@ -3,8 +3,8 @@ import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf } from "@/api/dto"
 import { ProductService } from "@/modules/product/services/product"
-import { productSchema, productDefaults, toProductPayload, productKeys } from "../domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
+import { productSchema, productDefaults, toProductPayload } from "../domain"
+import { domainEvents } from "@/modules/core/domain-events"
 
 function toProductForm(data) {
   return {
@@ -36,7 +36,7 @@ export function useProductEditForm() {
     load: async () => toProductForm(await ProductService.getProductById(id)),
     submit: (values) => ProductService.updateProduct(id, toProductPayload(values)),
     redirectTo: "/produtos",
-    invalidate: [productKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.productChanged(),
     errorFallback: "Erro ao atualizar produto",
   })
 
@@ -48,7 +48,7 @@ export function useProductEditForm() {
       confirmText: "Excluir",
       danger: true,
     },
-    invalidate: [productKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.productChanged(),
     onSuccess: () => navigate("/produtos"),
     errorFallback: "Erro ao excluir produto",
   })

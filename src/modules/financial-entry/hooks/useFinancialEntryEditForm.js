@@ -4,13 +4,12 @@ import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf, toDateInput } from "@/api/dto"
 import { FinancialEntryService } from "@/modules/financial-entry/services/financial-entry"
-import { dashboardKeys } from "@/modules/dashboard/domain"
 import {
   financialEntryEditSchema,
   toFinancialEntryUpdatePayload,
-  financialEntryKeys,
   financialEntryIsAutomatic,
 } from "../domain"
+import { domainEvents } from "@/modules/core/domain-events"
 
 // dto da API -> shape do form. entry_type nunca é editável (trocar de pagar
 // pra receber depois de criado é sinal de erro, cancela e recria) — fica só
@@ -80,7 +79,7 @@ export function useFinancialEntryEditForm() {
         toFinancialEntryUpdatePayload(values, financialEntryIsAutomatic(meta)),
       ),
     redirectTo: "/financeiro",
-    invalidate: [financialEntryKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.financialEntryChanged(),
     errorFallback: "Erro ao atualizar o lançamento",
   })
 
@@ -92,7 +91,7 @@ export function useFinancialEntryEditForm() {
       confirmText: "Sim, cancelar",
       danger: true,
     },
-    invalidate: [financialEntryKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.financialEntryChanged(),
     onSuccess: () => fetchMeta(),
     errorFallback: "Erro ao cancelar o lançamento.",
   })

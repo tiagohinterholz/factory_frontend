@@ -1,12 +1,13 @@
 import { useQuery } from "@tanstack/react-query"
 import { SignupService } from "@/modules/signup/services/signup"
+import { signupKeys } from "@/modules/signup/domain/query-keys"
 
 // Enquanto pendente e sem checkout_url/erro, a cobrança ainda está sendo
 // criada no gateway (create_signup_charge, assíncrona) — refaz a cada 3s
 // até aparecer um dos dois. Mesmo padrão do useFiscalNote.
 export function useSignupStatus(signupId) {
   const query = useQuery({
-    queryKey: ["public-signup-status", signupId],
+    queryKey: signupKeys.status(signupId),
     enabled: Boolean(signupId),
     queryFn: () => SignupService.getStatus(signupId),
     refetchInterval: (currentQuery) => {

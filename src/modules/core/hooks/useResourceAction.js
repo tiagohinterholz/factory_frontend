@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useToast } from "@/modules/core/feedback/toast-context"
 import { useConfirm } from "@/modules/core/feedback/confirm-context"
 import { parseApiError } from "@/api/parse-api-error"
+import { invalidateKeys } from "@/api/invalidate-keys"
 
 // Ação de recurso: colapsa o padrão repetido
 //   confirm -> mutation -> toast de sucesso/erro -> invalida o cache afetado
@@ -33,7 +34,7 @@ export function useResourceAction({
   const mutation = useMutation({
     mutationFn,
     onSuccess: (result, arg) => {
-      invalidate.forEach((queryKey) => queryClient.invalidateQueries({ queryKey }))
+      invalidateKeys(queryClient, invalidate)
       onSuccess?.(result, arg)
     },
   })

@@ -26,14 +26,13 @@ import { usePermissions } from "@/modules/auth/hooks/usePermissions"
 import EditableItemLine from "@/modules/core/components/EditableItemLine"
 import {
   paymentLabel,
-  orderKeys,
   orderStatusTone,
   orderCanEditItems,
   orderCanFinish,
   orderCanInvoice,
   orderIsBilled,
 } from "@/modules/order/domain"
-import { productKeys } from "@/modules/product/domain"
+import { domainEvents, invalidateKeys } from "@/modules/core/domain-events"
 import { CheckCircle2, Plus, Trash2, Wallet } from "lucide-react"
 
 export default function OrderEdit() {
@@ -88,12 +87,12 @@ export default function OrderEdit() {
   }
   const [invoiceOpen, setInvoiceOpen] = useState(false)
 
-  // Invalida orderKeys.all (lista/detalhe/histórico) sempre que um item muda
-  // — sem isso, a listagem de OS fica com o total desatualizado por até o
-  // staleTime (o `refresh()` só recarrega o state local desta tela).
-  function invalidateOrderCaches() {
-    queryClient.invalidateQueries({ queryKey: orderKeys.all })
-    queryClient.invalidateQueries({ queryKey: productKeys.all })
+  function invalidateOrderCaches(productId) {
+    invalidateKeys(queryClient, domainEvents.orderItemChanged(productId))
+  }
+
+  function productOfLine(itemId) {
+    return idOf(products.find((item) => String(item.id) === String(itemId))?.product)
   }
 
   async function handleAddProduct(payload) {
@@ -101,7 +100,7 @@ export default function OrderEdit() {
     try {
       await OrderService.orderProductCreate(id, { ...payload, order_id: id })
       refresh()
-      invalidateOrderCaches()
+      invalidateOrderCaches(payload.product_id)
       return true
     } catch (error) {
       console.error(error)
@@ -132,7 +131,7 @@ export default function OrderEdit() {
     try {
       await OrderService.orderProductUpdate(id, payload, itemId)
       refresh()
-      invalidateOrderCaches()
+      invalidateOrderCaches(productOfLine(itemId))
       return true
     } catch (error) {
       console.error(error)
@@ -156,9 +155,10 @@ export default function OrderEdit() {
 
   async function handleDeleteProduct(itemId) {
     try {
+      const productId = productOfLine(itemId)
       await OrderService.orderProductDelete(id, itemId)
       refresh()
-      invalidateOrderCaches()
+      invalidateOrderCaches(productId)
     } catch (error) {
       console.error(error)
       toast.error(parseApiError(error, "Erro ao remover produto").message)

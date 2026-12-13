@@ -1,9 +1,8 @@
 import { ClientService } from "@/modules/client/services/client"
 import { clientKeys } from "@/modules/client/domain"
-import { vehicleKeys } from "@/modules/vehicle/domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
 import { useResourceList } from "@/modules/core/hooks/useResourceList"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
+import { domainEvents } from "@/modules/core/domain-events"
 
 export function useClient() {
   const list = useResourceList({
@@ -20,7 +19,7 @@ export function useClient() {
       confirmText: "Excluir",
       danger: true,
     }),
-    invalidate: [clientKeys.all, vehicleKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.clientRemoved(),
     errorFallback: "Erro ao excluir o cliente.",
   })
 

@@ -11,7 +11,7 @@ import {
   toPurchaseOrderPayload,
   purchaseOrderKeys,
 } from "../domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
+import { domainEvents } from "@/modules/core/domain-events"
 
 function toPurchaseOrderForm(data) {
   return {
@@ -73,7 +73,7 @@ export function usePurchaseOrderEditForm() {
         "O estoque de cada item sobe e uma cobrança 'a pagar' é gerada pro fornecedor. Não pode ser desfeito.",
       confirmText: "Confirmar recebimento",
     },
-    invalidate: [purchaseOrderKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.purchaseOrderReceived(),
     success: "Pedido de compra recebido — estoque atualizado.",
     onSuccess: () => fetchMeta(),
     errorFallback: "Erro ao receber o pedido de compra",
