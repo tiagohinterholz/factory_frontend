@@ -4,12 +4,9 @@ import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf, toDateTimeLocalInput, activeItems } from "@/api/dto"
 import { OrderService } from "@/modules/order/services/order"
-import { orderSchema, orderDefaults, toOrderPayload, orderKeys, orderIsBilled } from "../domain"
-import { appointmentKeys } from "@/modules/appointment/domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
+import { orderSchema, orderDefaults, toOrderPayload, orderIsBilled } from "../domain"
 import { FinancialEntryService } from "@/modules/financial-entry"
-
-const ORDER_WIDE = [orderKeys.all, appointmentKeys.all, dashboardKeys.all]
+import { domainEvents } from "@/modules/core/domain-events"
 
 // dto da API -> shape do form (ids como string; service_date como
 // "YYYY-MM-DDTHH:mm" local pro <input type="datetime-local">). billing_date e
@@ -95,7 +92,7 @@ export function useOrderEditForm() {
     load: async () => toOrderForm(await fetchMeta()),
     submit: (values) => OrderService.updateOrder(id, toOrderPayload(values)),
     onSuccess: () => fetchMeta(),
-    invalidate: ORDER_WIDE,
+    invalidate: domainEvents.orderChanged(),
     errorFallback: "Erro ao atualizar a ordem de serviço",
   })
 
@@ -113,7 +110,7 @@ export function useOrderEditForm() {
       confirmText: "Excluir",
       danger: true,
     },
-    invalidate: ORDER_WIDE, // Appointment.order é CASCADE
+    invalidate: domainEvents.orderChanged(),
     onSuccess: () => navigate("/ordens"),
     errorFallback: "Erro ao excluir a ordem de serviço",
   })
@@ -127,7 +124,7 @@ export function useOrderEditForm() {
       message: "A OS vai para 'a faturar' e os itens não poderão mais ser editados.",
       confirmText: "Finalizar",
     },
-    invalidate: ORDER_WIDE,
+    invalidate: domainEvents.orderChanged(),
     success: "Serviço finalizado. OS pronta para faturar.",
     onSuccess: () => fetchMeta(),
     errorFallback: "Erro ao finalizar o serviço",

@@ -3,9 +3,8 @@ import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf } from "@/api/dto"
 import { ClientService } from "@/modules/client/services/client"
-import { clientSchema, clientDefaults, toClientPayload, clientKeys } from "../domain"
-import { vehicleKeys } from "@/modules/vehicle/domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
+import { clientSchema, clientDefaults, toClientPayload } from "../domain"
+import { domainEvents } from "@/modules/core/domain-events"
 
 // dto da API -> shape do form (ids como string)
 function toClientForm(data) {
@@ -40,7 +39,7 @@ export function useClientEditForm() {
     load: async () => toClientForm(await ClientService.getClientById(id)),
     submit: (values) => ClientService.updateClient(id, toClientPayload(values)),
     redirectTo: null,
-    invalidate: [clientKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.clientChanged(),
     errorFallback: "Erro ao atualizar cliente",
   })
 
@@ -52,7 +51,7 @@ export function useClientEditForm() {
       confirmText: "Excluir",
       danger: true,
     },
-    invalidate: [clientKeys.all, vehicleKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.clientRemoved(),
     onSuccess: () => navigate("/clientes"),
     errorFallback: "Erro ao excluir cliente",
   })

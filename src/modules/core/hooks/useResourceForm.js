@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom"
 import { useQueryClient } from "@tanstack/react-query"
 import { useToast } from "@/modules/core/feedback/toast-context"
 import { parseApiError } from "@/api/parse-api-error"
+import { invalidateKeys } from "@/api/invalidate-keys"
 
 // Form genérico de módulo. O módulo passa:
 //   schema        — zod
@@ -64,7 +65,7 @@ export function useResourceForm({
       const result = await submit(values)
       // refaz só o que a ação afeta; sem `invalidate`, marca tudo como stale
       if (invalidate?.length) {
-        invalidate.forEach((queryKey) => queryClient.invalidateQueries({ queryKey }))
+        invalidateKeys(queryClient, invalidate)
       } else {
         queryClient.invalidateQueries()
       }

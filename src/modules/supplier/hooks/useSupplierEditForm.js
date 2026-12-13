@@ -3,10 +3,8 @@ import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf } from "@/api/dto"
 import { SupplierService } from "@/modules/supplier/services/supplier"
-import { supplierSchema, supplierDefaults, supplierKeys } from "../domain"
-import { productKeys } from "@/modules/product/domain"
-import { workServiceKeys } from "@/modules/workservice/domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
+import { supplierSchema, supplierDefaults } from "../domain"
+import { domainEvents } from "@/modules/core/domain-events"
 
 // dto da API -> shape do form (ids como string)
 function toSupplierForm(data) {
@@ -35,7 +33,7 @@ export function useSupplierEditForm() {
     load: async () => toSupplierForm(await SupplierService.getSupplierById(id)),
     submit: (values) => SupplierService.updateSupplier(id, values),
     redirectTo: "/fornecedores",
-    invalidate: [supplierKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.supplierChanged(),
     errorFallback: "Erro ao atualizar fornecedor",
   })
 
@@ -47,7 +45,7 @@ export function useSupplierEditForm() {
       confirmText: "Excluir",
       danger: true,
     },
-    invalidate: [supplierKeys.all, productKeys.all, workServiceKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.supplierRemoved(),
     onSuccess: () => navigate("/fornecedores"),
     errorFallback: "Erro ao excluir fornecedor",
   })

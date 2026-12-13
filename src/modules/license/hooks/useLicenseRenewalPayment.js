@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { LicenseService } from "@/modules/license/services/license"
+import { licenseKeys } from "@/modules/license/domain/query-keys"
 
 // Cobrança de renovação de licença (4.4.2): enquanto pendente e sem
 // checkout_url/error_message, a cobrança ainda está sendo criada no gateway
@@ -7,7 +8,7 @@ import { LicenseService } from "@/modules/license/services/license"
 // dois. Mesmo padrão do useSignupStatus.
 export function useLicenseRenewalPayment(paymentId) {
   const query = useQuery({
-    queryKey: ["license-renewal-payment", paymentId],
+    queryKey: licenseKeys.renewalPayment(paymentId),
     enabled: Boolean(paymentId),
     queryFn: () => LicenseService.getPaymentStatus(paymentId),
     refetchInterval: (currentQuery) => {

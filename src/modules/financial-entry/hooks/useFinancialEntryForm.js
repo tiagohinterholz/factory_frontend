@@ -1,12 +1,7 @@
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { FinancialEntryService } from "@/modules/financial-entry/services/financial-entry"
-import { dashboardKeys } from "@/modules/dashboard/domain"
-import {
-  financialEntrySchema,
-  financialEntryDefaults,
-  toFinancialEntryPayload,
-  financialEntryKeys,
-} from "../domain"
+import { financialEntrySchema, financialEntryDefaults, toFinancialEntryPayload } from "../domain"
+import { domainEvents } from "@/modules/core/domain-events"
 
 export function useFinancialEntryForm() {
   return useResourceForm({
@@ -14,7 +9,7 @@ export function useFinancialEntryForm() {
     defaultValues: financialEntryDefaults,
     submit: (values) => FinancialEntryService.createFinancialEntry(toFinancialEntryPayload(values)),
     redirectTo: "/financeiro",
-    invalidate: [financialEntryKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.financialEntryChanged(),
     errorFallback: "Erro ao criar lançamento",
   })
 }

@@ -1,8 +1,8 @@
 import { WorkServiceService } from "@/modules/workservice/services/workservice"
 import { workServiceKeys } from "@/modules/workservice/domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
 import { useResourceList } from "@/modules/core/hooks/useResourceList"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
+import { domainEvents } from "@/modules/core/domain-events"
 
 export function useWorkService() {
   const list = useResourceList({
@@ -19,7 +19,7 @@ export function useWorkService() {
       confirmText: "Excluir",
       danger: true,
     }),
-    invalidate: [workServiceKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.workServiceChanged(),
     errorFallback: "Erro ao excluir o serviço.",
   })
 

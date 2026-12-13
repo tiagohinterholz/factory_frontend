@@ -2,9 +2,9 @@ import { useState } from "react"
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { idOf } from "@/api/dto"
 import { BusinessService } from "@/modules/business/services/business"
-import { businessSchema, businessDefaults, toBusinessPayload, businessKeys } from "../domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
+import { businessSchema, businessDefaults, toBusinessPayload } from "../domain"
 import { usePermissions } from "@/modules/auth/hooks/usePermissions"
+import { domainEvents } from "@/modules/core/domain-events"
 
 function toBusinessForm(data) {
   return {
@@ -45,7 +45,7 @@ export function useBusinessEditForm() {
       BusinessService.updateSelf(
         toBusinessPayload(values, { canEditIdentity: canEditBusinessIdentity }),
       ),
-    invalidate: [businessKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.businessChanged(),
     onSuccess: () => setEditing(false),
     errorFallback: "Erro ao atualizar empreendimento",
   })

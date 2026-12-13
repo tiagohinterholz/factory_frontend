@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { FinancialEntryService } from "@/modules/financial-entry"
 import { currentMonthRange } from "@/modules/dashboard/domain/financial-month"
+import { dashboardKeys } from "@/modules/dashboard/domain/query-keys"
 import { normalizeList } from "@/api/normalize-list"
 
 // Lista de lançamentos que bate a combinação Tipo+Status escolhida no card
@@ -12,7 +13,7 @@ export function useFinancialMonthEntries(entryType, status) {
   const { date_from, date_to } = currentMonthRange()
 
   const query = useQuery({
-    queryKey: ["dashboard-financial-month-entries", entryType, status, date_from, date_to],
+    queryKey: dashboardKeys.financialMonth(entryType, status, date_from, date_to),
     enabled: Boolean(entryType && status),
     queryFn: () =>
       FinancialEntryService.getFinancialEntry({

@@ -1,10 +1,8 @@
 import { SupplierService } from "@/modules/supplier/services/supplier"
 import { supplierKeys } from "@/modules/supplier/domain"
-import { productKeys } from "@/modules/product/domain"
-import { workServiceKeys } from "@/modules/workservice/domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
 import { useResourceList } from "@/modules/core/hooks/useResourceList"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
+import { domainEvents } from "@/modules/core/domain-events"
 
 export function useSupplier() {
   const list = useResourceList({
@@ -21,7 +19,7 @@ export function useSupplier() {
       confirmText: "Excluir",
       danger: true,
     }),
-    invalidate: [supplierKeys.all, productKeys.all, workServiceKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.supplierRemoved(),
     errorFallback: "Erro ao excluir o fornecedor.",
   })
 

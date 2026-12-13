@@ -5,14 +5,8 @@ import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf } from "@/api/dto"
 import { AppointmentService } from "@/modules/appointment/services/appointment"
 import { OrderService } from "@/modules/order"
-import {
-  appointmentSchema,
-  appointmentDefaults,
-  toAppointmentPayload,
-  appointmentKeys,
-} from "../domain"
-import { orderKeys } from "@/modules/order/domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
+import { appointmentSchema, appointmentDefaults, toAppointmentPayload } from "../domain"
+import { domainEvents } from "@/modules/core/domain-events"
 
 // dto da API -> shape do form (ids como string)
 function toAppointmentForm(data) {
@@ -60,7 +54,7 @@ export function useAppointmentEditForm() {
     load: async () => toAppointmentForm(await loadRaw()),
     submit: (values) => AppointmentService.updateAppointment(id, toAppointmentPayload(values)),
     redirectTo: "/agendamentos",
-    invalidate: [appointmentKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.appointmentChanged(),
     errorFallback: "Erro ao atualizar agendamento",
   })
 
@@ -72,7 +66,7 @@ export function useAppointmentEditForm() {
       confirmText: "Excluir",
       danger: true,
     },
-    invalidate: [appointmentKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.appointmentChanged(),
     onSuccess: () => navigate("/agendamentos"),
     errorFallback: "Erro ao excluir agendamento",
   })
@@ -86,7 +80,7 @@ export function useAppointmentEditForm() {
       message: "A OS vinculada vai para 'a faturar' e os itens não poderão mais ser editados.",
       confirmText: "Finalizar",
     },
-    invalidate: [orderKeys.all, appointmentKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.orderChanged(),
     success: "Atendimento finalizado. OS pronta para faturar.",
     onSuccess: async () => form.reset(toAppointmentForm(await loadRaw())),
     errorFallback: "Erro ao finalizar o atendimento",

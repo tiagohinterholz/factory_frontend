@@ -71,7 +71,7 @@ export default function ProductItemForm({
         <div className="flex-1 min-w-[200px]">
           <AsyncLiveSelect
             label="Produto"
-            queryKey={productKeys.all}
+            queryKey={productKeys.lists()}
             fetchList={(params) => ProductService.getProduct(params)}
             fetchOne={(id) => ProductService.getProductById(id)}
             toOption={toProductOption}
