@@ -150,4 +150,14 @@ describe("<ClientDetail>", () => {
     expect(screen.queryByRole("heading", { name: "Ordens de Serviço" })).not.toBeInTheDocument()
     expect(screen.queryByRole("heading", { name: "Orçamentos" })).not.toBeInTheDocument()
   })
+
+  it("mostra a cidade salva já selecionada ao abrir a edição", async () => {
+    mockClient()
+    renderPage()
+
+    await screen.findByText("Cidade *")
+    const [, citySelect] = screen.getAllByRole("combobox")
+    expect(citySelect).toHaveValue("1")
+    expect(screen.getByRole("option", { name: "Curitiba", selected: true })).toBeInTheDocument()
+  })
 })
