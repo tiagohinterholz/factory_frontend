@@ -38,12 +38,13 @@ export default function Settings() {
   } = form
 
   const stateId = watch("state_id")
+  const cityId = watch("city_id")
   const { states, loading: loadingStates } = useStateOptions()
   const { citiesByState, loading: loadingCities } = useCityOptionsByState(stateId)
   const { hours, loading: loadingHours, savingWeekday, updateHour } = useBusinessHours()
   const { logoUrl, loading: loadingLogo } = useBusinessLogo()
 
-  if (loading || loadingStates || (stateId && loadingCities)) {
+  if (loading || loadingStates || (cityId && loadingCities)) {
     return (
       <div className="flex items-center justify-center h-[400px]">
         <div className="w-10 h-10 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
@@ -227,7 +228,8 @@ export default function Settings() {
               <SelectField
                 label="Cidade"
                 options={citiesByState}
-                disabled={!editing}
+                disabled={!editing || loadingCities}
+                disabledHint={loadingCities ? "Carregando cidades..." : undefined}
                 error={errors.city_id?.message}
                 registration={register("city_id")}
               />

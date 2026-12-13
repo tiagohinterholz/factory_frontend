@@ -4,7 +4,7 @@ import Sidebar from "../components/Sidebar"
 import Topbar from "../components/Topbar"
 import { ErrorBoundary } from "@/modules/core/components/ErrorBoundary"
 import PageLoader from "@/modules/core/components/PageLoader"
-import { CertificateExpiryBanner } from "@/modules/business"
+import CertificateExpiryBanner from "@/modules/business/components/CertificateExpiryBanner"
 
 const COLLAPSED_KEY = "sidebar:collapsed"
 

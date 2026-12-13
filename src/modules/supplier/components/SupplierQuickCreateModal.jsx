@@ -26,7 +26,7 @@ export default function SupplierQuickCreateModal({ open, onClose, onCreated }) {
 
   const stateId = watch("state_id")
   const { states } = useStateOptions()
-  const { citiesByState } = useCityOptionsByState(stateId)
+  const { citiesByState, loading: loadingCities } = useCityOptionsByState(stateId)
 
   function handleClose() {
     form.reset()
@@ -82,8 +82,8 @@ export default function SupplierQuickCreateModal({ open, onClose, onCreated }) {
           <SelectField
             label="Cidade"
             options={citiesByState}
-            disabled={!stateId}
-            disabledHint="Selecione o estado primeiro"
+            disabled={!stateId || loadingCities}
+            disabledHint={stateId ? "Carregando cidades..." : "Selecione o estado primeiro"}
             error={errors.city_id?.message}
             registration={register("city_id")}
           />

@@ -1,9 +1,16 @@
+import { createElement } from "react"
 import { describe, it, expect } from "vitest"
 import { renderHook } from "@testing-library/react"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { AuthProvider } from "@/modules/auth/context/AuthProvider"
 import { usePermissions } from "./usePermissions"
 
-const wrapper = AuthProvider
+const wrapper = ({ children }) =>
+  createElement(
+    QueryClientProvider,
+    { client: new QueryClient() },
+    createElement(AuthProvider, null, children),
+  )
 
 function setUser(user) {
   localStorage.setItem("user", JSON.stringify(user))

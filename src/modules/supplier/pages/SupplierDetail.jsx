@@ -34,6 +34,7 @@ export default function SupplierDetail() {
   } = form
 
   const stateId = watch("state_id")
+  const cityId = watch("city_id")
   const phone = watch("phone")
 
   const { states, loading: loadingStates } = useStateOptions()
@@ -42,7 +43,7 @@ export default function SupplierDetail() {
   const [activeTab, setActiveTab] = useState("products")
   const { products, services, loading: loadingRelated } = useSupplierRelations(id)
 
-  if (loading || loadingStates || (stateId && loadingCities)) {
+  if (loading || loadingStates || (cityId && loadingCities)) {
     return (
       <div className="flex items-center justify-center h-[400px]">
         <div className="w-10 h-10 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
@@ -156,6 +157,8 @@ export default function SupplierDetail() {
                 <SelectField
                   label="Cidade *"
                   options={citiesByState}
+                  disabled={!stateId || loadingCities}
+                  disabledHint={stateId ? "Carregando cidades..." : "Selecione o estado primeiro"}
                   error={errors.city_id?.message}
                   registration={register("city_id")}
                 />

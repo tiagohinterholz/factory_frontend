@@ -94,4 +94,38 @@ describe("<ClientCreate>", () => {
 
     await waitFor(() => expect(navigateSpy).toHaveBeenCalledWith("/clientes/42", { replace: true }))
   })
+
+  it("escolher o estado com as cidades ainda carregando mantém o formulário na tela", async () => {
+    let releaseCities
+    const citiesGate = new Promise((resolve) => {
+      releaseCities = resolve
+    })
+    server.use(
+      http.get(`${API}/estados/`, () =>
+        HttpResponse.json({ results: [{ id: 1, name: "Paraná", abbreviation: "PR" }], count: 1 }),
+      ),
+      http.get(`${API}/estados/1/cidades/`, async () => {
+        await citiesGate
+        return HttpResponse.json({ results: [{ id: 1, name: "Curitiba" }], count: 1 })
+      }),
+    )
+    const user = userEvent.setup()
+    renderWithProviders(<ClientCreate />)
+
+    const firstName = await screen.findByPlaceholderText("Ex: João")
+    await user.type(firstName, "Ana")
+    const [stateSelect] = screen.getAllByRole("combobox")
+    await user.selectOptions(stateSelect, "1")
+
+    const [, citySelect] = screen.getAllByRole("combobox")
+    expect(screen.getByPlaceholderText("Ex: João")).toHaveValue("Ana")
+    expect(citySelect).toBeDisabled()
+    expect(screen.getByRole("option", { name: "Carregando cidades..." })).toBeInTheDocument()
+
+    releaseCities()
+
+    expect(await screen.findByRole("option", { name: "Curitiba" })).toBeInTheDocument()
+    expect(screen.getAllByRole("combobox")[1]).toBeEnabled()
+    expect(screen.getByPlaceholderText("Ex: João")).toBe(firstName)
+  })
 })

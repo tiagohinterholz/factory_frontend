@@ -27,13 +27,14 @@ export default function ClientCreate() {
   } = form
 
   const stateId = watch("state_id")
+  const cityId = watch("city_id")
   const clientType = watch("client_type")
   const isPJ = clientType === "PJ"
 
   const { states, loading: loadingStates } = useStateOptions()
   const { citiesByState, loading: loadingCities } = useCityOptionsByState(stateId)
 
-  if (loadingStates || (stateId && loadingCities)) {
+  if (loadingStates || (cityId && loadingCities)) {
     return (
       <div className="flex items-center justify-center h-[400px]">
         <div className="w-10 h-10 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
@@ -168,8 +169,8 @@ export default function ClientCreate() {
               <SelectField
                 label="Cidade *"
                 options={citiesByState}
-                disabled={!stateId}
-                disabledHint="Selecione o estado primeiro"
+                disabled={!stateId || loadingCities}
+                disabledHint={stateId ? "Carregando cidades..." : "Selecione o estado primeiro"}
                 error={errors.city_id?.message}
                 registration={register("city_id")}
               />

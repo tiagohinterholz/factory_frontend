@@ -89,10 +89,11 @@ export function useCityOptionsByState(stateId) {
     queryKey: [...cityKeys.byState(stateId), "options"],
     queryFn: () => fetchAllPages((page) => StateService.getCitiesByState(stateId, page)),
     enabled: Boolean(stateId),
-    staleTime: OPTIONS_STALE,
+    staleTime: Infinity,
+    gcTime: Infinity,
     select: (list) => [...list].sort((a, b) => (a.name || "").localeCompare(b.name || "")),
   })
-  return { citiesByState: query.data ?? [], loading: query.isFetching }
+  return { citiesByState: query.data ?? [], loading: Boolean(stateId) && query.isPending }
 }
 
 export function useManufacturerOptions() {
