@@ -17,7 +17,7 @@ import InvoiceOrderDialog from "@/modules/order/components/InvoiceOrderDialog"
 import ListTable from "@/modules/core/components/ListTable"
 import ListFilters from "@/modules/core/components/ListFilters"
 import PdfIconButton from "@/modules/core/components/PdfIconButton"
-import { useClientOptions } from "@/modules/core/hooks/options"
+import { ClientLiveSelect } from "@/modules/client"
 import { REPORT_STATUS_OPTIONS } from "@/modules/core/constants/report"
 import { formatMoney, formatDateTime } from "@/modules/core/utils/format"
 
@@ -39,7 +39,6 @@ export default function OrderList() {
     setSearch,
   } = useOrder()
 
-  const { client: clients } = useClientOptions()
   const [invoiceTarget, setInvoiceTarget] = useState(null)
 
   const filterFields = [
@@ -47,8 +46,7 @@ export default function OrderList() {
     {
       name: "client_id",
       label: "Cliente",
-      type: "select",
-      options: clients.map((c) => ({ id: c.id, name: c.display_name })),
+      render: (props) => <ClientLiveSelect label="Cliente" allowCreate={false} {...props} />,
     },
     { name: "plate", label: "Placa", type: "text" },
     { name: "date_from", label: "Serviço a partir de", type: "date" },

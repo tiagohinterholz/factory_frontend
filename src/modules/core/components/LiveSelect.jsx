@@ -22,8 +22,11 @@ export default function LiveSelect({
   createLabel = "Cadastrar novo",
   onCreateNew,
   extraOption,
+  onQueryChange,
+  loading = false,
 }) {
   const [query, setQuery] = useState("")
+  const remote = Boolean(onQueryChange)
 
   const allOptions =
     extraOption && !options.some((option) => String(option.id) === String(extraOption.id))
@@ -32,20 +35,27 @@ export default function LiveSelect({
 
   const searchText = (option) => (getSearchText ? getSearchText(option) : (option.name ?? ""))
 
-  const filtered =
-    query === ""
-      ? allOptions
-      : allOptions.filter((option) =>
-          searchText(option).toLowerCase().includes(query.toLowerCase()),
-        )
+  function visibleOptions() {
+    if (query === "") return allOptions
+    if (remote) return options
+    return allOptions.filter((option) =>
+      searchText(option).toLowerCase().includes(query.toLowerCase()),
+    )
+  }
+  const filtered = visibleOptions()
 
   const selected = allOptions.find((option) => String(option.id) === String(value ?? "")) ?? null
   const showCreateShortcut = Boolean(onCreateNew)
   const placeholder =
     disabled && disabledHint ? disabledHint : `Selecione o(a) ${label?.toLowerCase()}`
 
+  function updateQuery(next) {
+    setQuery(next)
+    onQueryChange?.(next)
+  }
+
   function handleChange(newValue) {
-    setQuery("")
+    updateQuery("")
     if (newValue === CREATE_OPTION_VALUE) {
       onCreateNew?.()
       return
@@ -65,7 +75,7 @@ export default function LiveSelect({
               disabled ? "cursor-not-allowed opacity-60" : "cursor-text"
             } ${error ? "border-danger focus:border-danger focus:ring-danger/15" : ""}`}
             displayValue={() => selected?.name ?? ""}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => updateQuery(event.target.value)}
             placeholder={placeholder}
           />
           <ComboboxButton className="absolute right-4 top-1/2 -translate-y-1/2 text-muted">
@@ -83,6 +93,9 @@ export default function LiveSelect({
             >
               {createLabel}
             </ComboboxOption>
+          )}
+          {loading && filtered.length === 0 && (
+            <div className="px-3 py-1.5 text-muted">Buscando...</div>
           )}
           {filtered.map((option) => (
             <ComboboxOption

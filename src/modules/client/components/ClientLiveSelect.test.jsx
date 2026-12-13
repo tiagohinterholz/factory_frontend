@@ -11,15 +11,31 @@ beforeEach(() => {
   localStorage.setItem("user", JSON.stringify({ email: "a@a.com", business_id: 3, role: "admin" }))
 })
 
-function mockClients(results = []) {
+function mockClients(clients = []) {
+  const requests = []
   server.use(
-    http.get(`${API}/clientes/`, () => HttpResponse.json({ results, count: results.length })),
+    http.get(`${API}/clientes/`, ({ request }) => {
+      const params = new URL(request.url).searchParams
+      requests.push(Object.fromEntries(params))
+      const term = params.get("search")?.toLowerCase()
+      const results = term
+        ? clients.filter((client) =>
+            [client.display_name, client.cpf].some((text) => text?.toLowerCase().includes(term)),
+          )
+        : clients
+      return HttpResponse.json({ results, count: results.length })
+    }),
+    http.get(`${API}/clientes/:id/`, ({ params }) => {
+      const client = clients.find((item) => String(item.id) === params.id)
+      return client ? HttpResponse.json(client) : new HttpResponse(null, { status: 404 })
+    }),
   )
+  return requests
 }
 
 describe("<ClientLiveSelect>", () => {
-  it("filtra por nome OU documento (CPF/CNPJ), case-insensitive", async () => {
-    mockClients([
+  it("busca no servidor pelo termo digitado e mostra só o que voltou", async () => {
+    const requests = mockClients([
       { id: 1, display_name: "Ana Silva", cpf: "111.444.777-35" },
       { id: 2, display_name: "Bruno Souza", cpf: "222.555.888-46" },
     ])
@@ -32,7 +48,36 @@ describe("<ClientLiveSelect>", () => {
     await user.type(input, "222.555")
 
     expect(await screen.findByRole("option", { name: "Bruno Souza" })).toBeInTheDocument()
-    expect(screen.queryByRole("option", { name: "Ana Silva" })).not.toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.queryByRole("option", { name: "Ana Silva" })).not.toBeInTheDocument(),
+    )
+    expect(requests.at(-1)).toMatchObject({ search: "222.555", page_size: "20" })
+  })
+
+  it("cliente selecionado fora da página atual é buscado pelo id", async () => {
+    server.use(
+      http.get(`${API}/clientes/`, () => HttpResponse.json({ results: [], count: 0 })),
+      http.get(`${API}/clientes/77/`, () =>
+        HttpResponse.json({ id: 77, display_name: "Zeca Antigo" }),
+      ),
+    )
+    renderWithProviders(<ClientLiveSelect label="Cliente" value="77" onChange={vi.fn()} />)
+
+    const input = await screen.findByRole("combobox")
+    await waitFor(() => expect(input).toHaveValue("Zeca Antigo"))
+  })
+
+  it("sem allowCreate, não oferece o atalho de cadastro", async () => {
+    mockClients([{ id: 1, display_name: "Ana Silva", cpf: "111.444.777-35" }])
+    const user = userEvent.setup()
+    renderWithProviders(
+      <ClientLiveSelect label="Cliente" value="" allowCreate={false} onChange={vi.fn()} />,
+    )
+
+    await user.click(await screen.findByRole("combobox"))
+
+    await screen.findByRole("option", { name: "Ana Silva" })
+    expect(screen.queryByRole("option", { name: "Cadastrar novo cliente" })).toBeNull()
   })
 
   it("sem match, mostra 'Cadastrar novo cliente' que abre o modal", async () => {

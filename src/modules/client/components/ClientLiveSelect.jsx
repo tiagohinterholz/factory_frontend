@@ -1,37 +1,45 @@
 import { useState } from "react"
-import { useClientOptions } from "@/modules/core/hooks/options"
-import LiveSelect from "@/modules/core/components/LiveSelect"
+import AsyncLiveSelect from "@/modules/core/components/AsyncLiveSelect"
+import { ClientService } from "../services/client"
+import { clientKeys } from "../domain"
 import ClientQuickCreateModal from "./ClientQuickCreateModal"
 
-export default function ClientLiveSelect({ label, value, onChange, error, disabled, extraOption }) {
-  const [modalOpen, setModalOpen] = useState(false)
-  const { client: clients } = useClientOptions()
+const toClientOption = (client) => ({ id: client.id, name: client.display_name })
 
-  const options = clients.map((client) => ({
-    id: client.id,
-    name: client.display_name,
-    document: client.cpf || client.cnpj || "",
-  }))
+export default function ClientLiveSelect({
+  label,
+  value,
+  onChange,
+  error,
+  disabled,
+  extraOption,
+  allowCreate = true,
+}) {
+  const [modalOpen, setModalOpen] = useState(false)
 
   return (
     <>
-      <LiveSelect
+      <AsyncLiveSelect
         label={label}
-        options={options}
+        queryKey={clientKeys.all}
+        fetchList={(params) => ClientService.getClient(params)}
+        fetchOne={(id) => ClientService.getClientById(id)}
+        toOption={toClientOption}
         value={value}
-        onChange={onChange}
-        getSearchText={(option) => `${option.name} ${option.document}`}
+        onChange={(id) => onChange?.(id)}
         error={error}
         disabled={disabled}
         createLabel="Cadastrar novo cliente"
-        onCreateNew={() => setModalOpen(true)}
+        onCreateNew={allowCreate ? () => setModalOpen(true) : undefined}
         extraOption={extraOption}
       />
-      <ClientQuickCreateModal
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        onCreated={(client) => onChange?.(String(client.id))}
-      />
+      {allowCreate && (
+        <ClientQuickCreateModal
+          open={modalOpen}
+          onClose={() => setModalOpen(false)}
+          onCreated={(client) => onChange?.(String(client.id))}
+        />
+      )}
     </>
   )
 }

@@ -10,7 +10,7 @@ import { fetchAllPages } from "@/api/fetch-all-pages"
 export function useAppointment() {
   const query = useQuery({
     queryKey: appointmentKeys.list({ all: true }),
-    queryFn: () => fetchAllPages((page) => AppointmentService.getAppointment({ page })),
+    queryFn: () => fetchAllPages((params) => AppointmentService.getAppointment(params)),
   })
 
   return {

@@ -30,8 +30,8 @@ describe("useAppointment", () => {
 
     await waitFor(() => expect(result.current.loading).toBe(false))
 
-    expect(AppointmentService.getAppointment).toHaveBeenCalledWith({ page: 1 })
-    expect(AppointmentService.getAppointment).toHaveBeenCalledWith({ page: 2 })
+    expect(AppointmentService.getAppointment).toHaveBeenCalledWith({ page: 1, page_size: 500 })
+    expect(AppointmentService.getAppointment).toHaveBeenCalledWith({ page: 2, page_size: 500 })
     expect(result.current.appointments).toHaveLength(11)
     expect(result.current.appointments.some((appointment) => appointment.id === 21)).toBe(true)
   })

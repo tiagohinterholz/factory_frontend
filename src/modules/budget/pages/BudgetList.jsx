@@ -9,7 +9,7 @@ import ExportReportButton from "@/modules/core/components/ExportReportButton"
 import ListTable from "@/modules/core/components/ListTable"
 import ListFilters from "@/modules/core/components/ListFilters"
 import PdfIconButton from "@/modules/core/components/PdfIconButton"
-import { useClientOptions } from "@/modules/core/hooks/options"
+import { ClientLiveSelect } from "@/modules/client"
 import { REPORT_STATUS_OPTIONS } from "@/modules/core/constants/report"
 import { formatDate, formatDateTime, formatMoney } from "@/modules/core/utils/format"
 import {
@@ -41,8 +41,6 @@ export default function BudgetList() {
     setSearch,
   } = useBudget()
 
-  const { client: clients } = useClientOptions()
-
   const [approveTarget, setApproveTarget] = useState(null)
 
   const filterFields = [
@@ -50,8 +48,7 @@ export default function BudgetList() {
     {
       name: "client_id",
       label: "Cliente",
-      type: "select",
-      options: clients.map((c) => ({ id: c.id, name: c.display_name })),
+      render: (props) => <ClientLiveSelect label="Cliente" allowCreate={false} {...props} />,
     },
     { name: "plate", label: "Placa", type: "text" },
     { name: "date_from", label: "Criado a partir de", type: "date" },

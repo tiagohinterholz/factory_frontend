@@ -7,7 +7,6 @@ import BackLink from "@/modules/core/components/BackLink"
 import RecordPdfButton from "@/modules/core/components/RecordPdfButton"
 import WhatsAppButton from "@/modules/core/components/WhatsAppButton"
 import ApproveBudgetModal from "../components/ApproveBudgetModal"
-import { useProductOptions } from "@/modules/core/hooks/options"
 import { useWorkServiceOptions } from "@/modules/core/hooks/options"
 import { useToast } from "@/modules/core/feedback/toast-context"
 import { parseApiError } from "@/api/parse-api-error"
@@ -15,6 +14,7 @@ import { idOf } from "@/api/dto"
 import FormField from "@/modules/core/components/FormField"
 import SelectField from "@/modules/core/components/SelectField"
 import { ClientLiveSelect } from "@/modules/client"
+import { useProductsStock } from "@/modules/product"
 import { VehicleLiveSelect } from "@/modules/vehicle"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"
 import ServiceItemForm from "@/modules/core/components/ServiceItemForm"
@@ -67,12 +67,11 @@ export default function BudgetEdit() {
   const clientId = watch("client_id")
   const vehicleId = watch("vehicle_id")
 
-  const { product: allProducts } = useProductOptions()
+  const stockByProduct = useProductsStock(products.map((item) => idOf(item.product)))
   const { canCreateProduct } = usePermissions()
 
   function stockForLine(item) {
-    const product = allProducts.find((option) => String(option.id) === String(idOf(item.product)))
-    return product ? (product.stock_quantity ?? 0) : undefined
+    return stockByProduct.get(idOf(item.product))
   }
   const { workservice: allServices } = useWorkServiceOptions()
 
@@ -313,7 +312,6 @@ export default function BudgetEdit() {
 
             {isPending && (
               <ProductItemForm
-                products={allProducts}
                 saving={savingItem}
                 allowCreateProduct={canCreateProduct}
                 shortageNote="O orçamento não reserva estoque; a falta é anotada na OS quando ele for aprovado."

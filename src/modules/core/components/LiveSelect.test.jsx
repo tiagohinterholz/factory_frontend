@@ -174,4 +174,44 @@ describe("<LiveSelect>", () => {
     expect(onCreateNew).toHaveBeenCalledTimes(1)
     expect(onChange).not.toHaveBeenCalled()
   })
+
+  it("com onQueryChange, repassa o termo e mostra as opções como vieram, sem filtrar local", async () => {
+    const user = userEvent.setup()
+    const onQueryChange = vi.fn()
+    render(
+      <LiveSelect
+        label="Cliente"
+        options={options}
+        value=""
+        onChange={vi.fn()}
+        onQueryChange={onQueryChange}
+      />,
+    )
+
+    const input = screen.getByRole("combobox")
+    await user.click(input)
+    await user.type(input, "111")
+
+    expect(onQueryChange).toHaveBeenLastCalledWith("111")
+    expect(screen.getByRole("option", { name: "Ana Silva" })).toBeInTheDocument()
+    expect(screen.getByRole("option", { name: "Bruno Souza" })).toBeInTheDocument()
+  })
+
+  it("buscando sem resultado ainda, mostra 'Buscando...'", async () => {
+    const user = userEvent.setup()
+    render(
+      <LiveSelect
+        label="Cliente"
+        options={[]}
+        value=""
+        onChange={vi.fn()}
+        onQueryChange={vi.fn()}
+        loading
+      />,
+    )
+
+    await user.click(screen.getByRole("combobox"))
+
+    expect(await screen.findByText("Buscando...")).toBeInTheDocument()
+  })
 })

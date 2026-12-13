@@ -5,7 +5,7 @@ import ListTable from "@/modules/core/components/ListTable"
 import ListFilters from "@/modules/core/components/ListFilters"
 import ErrorDetailButton from "@/modules/core/components/ErrorDetailButton"
 import { FiscalNoteDocuments } from "@/modules/order"
-import { useClientOptions } from "@/modules/core/hooks/options"
+import { ClientLiveSelect } from "@/modules/client"
 import { formatDateTime } from "@/modules/core/utils/format"
 import { useFiscalNotes } from "../hooks/useFiscalNotes"
 import { FISCAL_STATUS_OPTIONS, fiscalNoteStatusTone } from "../domain"
@@ -32,15 +32,12 @@ export default function FiscalNotes() {
     setCurrentPage,
     totalItems,
   } = useFiscalNotes(apiKind)
-  const { client: clients } = useClientOptions()
-
   const filterFields = [
     { name: "status", label: "Status", type: "select", options: FISCAL_STATUS_OPTIONS },
     {
       name: "client_id",
       label: "Cliente",
-      type: "select",
-      options: clients.map((client) => ({ id: client.id, name: client.display_name })),
+      render: (props) => <ClientLiveSelect label="Cliente" allowCreate={false} {...props} />,
     },
     { name: "date_from", label: "Solicitada a partir de", type: "date" },
     { name: "date_to", label: "Solicitada até", type: "date" },

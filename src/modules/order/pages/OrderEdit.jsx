@@ -9,7 +9,6 @@ import WhatsAppButton from "@/modules/core/components/WhatsAppButton"
 import FiscalNotePanel from "@/modules/order/components/FiscalNotePanel"
 import InvoiceOrderDialog from "@/modules/order/components/InvoiceOrderDialog"
 import ServiceFiscalNotePanel from "@/modules/order/components/ServiceFiscalNotePanel"
-import { useProductOptions } from "@/modules/core/hooks/options"
 import { useWorkServiceOptions } from "@/modules/core/hooks/options"
 import { useToast } from "@/modules/core/feedback/toast-context"
 import { parseApiError } from "@/api/parse-api-error"
@@ -18,6 +17,7 @@ import { formatMoney, formatDate } from "@/modules/core/utils/format"
 import FormField from "@/modules/core/components/FormField"
 import SelectField from "@/modules/core/components/SelectField"
 import { ClientLiveSelect } from "@/modules/client"
+import { useProductsStock } from "@/modules/product"
 import { VehicleLiveSelect } from "@/modules/vehicle"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"
 import ServiceItemForm from "@/modules/core/components/ServiceItemForm"
@@ -75,16 +75,16 @@ export default function OrderEdit() {
   const clientId = watch("client_id")
   const vehicleId = watch("vehicle_id")
 
-  const { product: allProducts } = useProductOptions()
+  const stockByProduct = useProductsStock(products.map((item) => idOf(item.product)))
   const { canCreateProduct } = usePermissions()
   const { workservice: allServices } = useWorkServiceOptions()
 
   const [savingItem, setSavingItem] = useState(false)
 
   function stockForLine(item) {
-    const product = allProducts.find((option) => String(option.id) === String(idOf(item.product)))
-    if (!product) return undefined
-    return (product.stock_quantity ?? 0) + Number(item.quantity)
+    const stock = stockByProduct.get(idOf(item.product))
+    if (stock === undefined) return undefined
+    return stock + Number(item.quantity)
   }
   const [invoiceOpen, setInvoiceOpen] = useState(false)
 
@@ -336,7 +336,6 @@ export default function OrderEdit() {
 
             {canEditItems && (
               <ProductItemForm
-                products={allProducts}
                 saving={savingItem}
                 allowCreateProduct={canCreateProduct}
                 onAdd={handleAddProduct}
