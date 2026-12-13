@@ -1,4 +1,5 @@
 import { useReducer, useMemo, useCallback } from "react"
+import { useQueryClient } from "@tanstack/react-query"
 import { AuthService } from "@/modules/auth/services/auth"
 import { authStorage } from "@/api/auth-storage"
 import { AuthContext } from "./auth-context"
@@ -21,19 +22,25 @@ function init() {
 
 export function AuthProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, undefined, init)
+  const queryClient = useQueryClient()
 
-  const login = useCallback(async (credentials) => {
-    const data = await AuthService.login(credentials)
-    authStorage.setSession({ access: data.access, user: data })
-    dispatch({ type: "LOGIN", user: data })
-    return data
-  }, [])
+  const login = useCallback(
+    async (credentials) => {
+      const data = await AuthService.login(credentials)
+      queryClient.clear()
+      authStorage.setSession({ access: data.access, user: data })
+      dispatch({ type: "LOGIN", user: data })
+      return data
+    },
+    [queryClient],
+  )
 
   const logout = useCallback(async () => {
     await AuthService.logout()
     authStorage.clear()
+    queryClient.clear()
     dispatch({ type: "LOGOUT" })
-  }, [])
+  }, [queryClient])
 
   // Sem useMemo, `value` seria um objeto novo a cada render do Provider
   // e re-renderizaria todos os consumidores à toa.
