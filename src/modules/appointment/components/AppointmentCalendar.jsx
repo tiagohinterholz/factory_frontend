@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react"
+import { useMemo } from "react"
 import {
   ChevronLeft,
   ChevronRight,
@@ -11,7 +11,16 @@ import {
   FileText,
 } from "lucide-react"
 import { Link } from "react-router-dom"
-import { appointmentWhen } from "@/modules/appointment/domain"
+import {
+  CALENDAR_HOURS,
+  addDays,
+  appointmentWhen,
+  dayHourKey,
+  groupByDayHour,
+  startOfWeek,
+  toIsoDate,
+  weekDays as daysOfWeek,
+} from "@/modules/appointment/domain"
 
 function clientName(appointment) {
   const client = appointment.client
@@ -111,70 +120,29 @@ function CalendarAppointmentCard({ appointment }) {
   )
 }
 
-export default function AppointmentCalendar({ appointments, loading }) {
-  const [currentDate, setCurrentDate] = useState(new Date())
+export default function AppointmentCalendar({ appointments, loading, weekStart, onWeekChange }) {
+  const weekDays = useMemo(() => daysOfWeek(weekStart), [weekStart])
+  const isoDays = weekDays.map(toIsoDate)
+  const appointmentsBySlot = useMemo(() => groupByDayHour(appointments), [appointments])
+  const todayIso = toIsoDate(new Date())
 
-  const weekDays = useMemo(() => {
-    const startOfWeek = new Date(currentDate)
-    const day = startOfWeek.getDay()
-    const diff = startOfWeek.getDate() - day
-    startOfWeek.setDate(diff)
-    startOfWeek.setHours(0, 0, 0, 0)
-
-    return Array.from({ length: 7 }).map((_, i) => {
-      const date = new Date(startOfWeek)
-      date.setDate(startOfWeek.getDate() + i)
-      return date
-    })
-  }, [currentDate])
-
-  const hours = Array.from({ length: 14 }).map((_, i) => i + 7)
-
-  const nextWeek = () => {
-    const next = new Date(currentDate)
-    next.setDate(currentDate.getDate() + 7)
-    setCurrentDate(next)
-  }
-
-  const prevWeek = () => {
-    const prev = new Date(currentDate)
-    prev.setDate(currentDate.getDate() - 7)
-    setCurrentDate(prev)
-  }
-
-  const today = () => {
-    setCurrentDate(new Date())
-  }
+  const nextWeek = () => onWeekChange(addDays(weekStart, 7))
+  const prevWeek = () => onWeekChange(addDays(weekStart, -7))
+  const today = () => onWeekChange(startOfWeek(new Date()))
 
   const formatMonth = (date) => {
     return date.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })
   }
 
-  const isToday = (date) => {
-    const now = new Date()
-    return (
-      date.getDate() === now.getDate() &&
-      date.getMonth() === now.getMonth() &&
-      date.getFullYear() === now.getFullYear()
-    )
-  }
-
-  const getAppointmentsForDay = (date) => {
-    return appointments.filter((app) => {
-      const appDate = new Date(app.date + "T00:00:00")
-      return (
-        appDate.getDate() === date.getDate() &&
-        appDate.getMonth() === date.getMonth() &&
-        appDate.getFullYear() === date.getFullYear()
-      )
-    })
-  }
+  const isToday = (date) => toIsoDate(date) === todayIso
 
   return (
     <div className="bg-surface rounded-3xl border border-line overflow-hidden shadow-card">
       <div className="p-6 border-b border-line flex flex-col md:flex-row md:items-center justify-between gap-4 bg-ground/60">
         <div className="flex items-center gap-4">
-          <h2 className="text-xl font-bold text-ink capitalize">{formatMonth(currentDate)}</h2>
+          <h2 className="text-xl font-bold text-ink capitalize">
+            {formatMonth(addDays(weekStart, 3))}
+          </h2>
           <div className="flex bg-surface rounded-xl border border-line p-1 shadow-sm">
             <button
               title="Semana anterior"
@@ -242,7 +210,7 @@ export default function AppointmentCalendar({ appointments, loading }) {
           </div>
 
           <div className="relative h-[700px] overflow-y-auto">
-            {hours.map((hour) => (
+            {CALENDAR_HOURS.map((hour) => (
               <div
                 key={hour}
                 className="grid grid-cols-8 min-h-[104px] border-b border-line/60 group"
@@ -255,12 +223,9 @@ export default function AppointmentCalendar({ appointments, loading }) {
                     key={i}
                     className={`flex flex-col gap-1 border-r border-line/60 p-1 last:border-r-0 group-hover:bg-ground/60 transition-colors ${isToday(date) ? "bg-brand-subtle/20" : ""}`}
                   >
-                    {getAppointmentsForDay(date)
-                      .filter((app) => parseInt(app.time.split(":")[0]) === hour)
-                      .sort((a, b) => a.time.localeCompare(b.time))
-                      .map((app) => (
-                        <CalendarAppointmentCard key={app.id} appointment={app} />
-                      ))}
+                    {(appointmentsBySlot.get(dayHourKey(isoDays[i], hour)) ?? []).map((app) => (
+                      <CalendarAppointmentCard key={app.id} appointment={app} />
+                    ))}
                   </div>
                 ))}
               </div>

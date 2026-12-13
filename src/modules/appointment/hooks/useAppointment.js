@@ -1,21 +1,35 @@
-import { useQuery } from "@tanstack/react-query"
+import { useEffect } from "react"
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query"
 import { AppointmentService } from "@/modules/appointment/services/appointment"
-import { appointmentKeys } from "@/modules/appointment/domain"
+import { addDays, appointmentKeys, toIsoDate, weekRange } from "@/modules/appointment/domain"
 import { fetchAllPages } from "@/api/fetch-all-pages"
 
-// O calendário semanal precisa enxergar agendamento de qualquer data (passada,
-// hoje ou futura) pra navegar entre semanas. O back ordena por data/hora
-// ASCENDENTE — só a 1ª página (BUG-2) trazia sempre os 10 mais antigos, então
-// qualquer agendamento de hoje/futuro sumia assim que a lista passava de 10.
-export function useAppointment() {
-  const query = useQuery({
-    queryKey: appointmentKeys.list({ all: true }),
-    queryFn: () => fetchAllPages((params) => AppointmentService.getAppointment(params)),
-  })
+function weekQuery(weekStart) {
+  const range = weekRange(weekStart)
+  return {
+    queryKey: appointmentKeys.list(range),
+    queryFn: () =>
+      fetchAllPages((params) => AppointmentService.getAppointment({ ...params, ...range })),
+  }
+}
+
+export function useAppointment(weekStart) {
+  const queryClient = useQueryClient()
+  const query = useQuery({ ...weekQuery(weekStart), placeholderData: keepPreviousData })
+  const weekKey = toIsoDate(weekStart)
+  const loaded = query.isSuccess
+
+  useEffect(() => {
+    if (!loaded) return
+    const start = new Date(`${weekKey}T00:00:00`)
+    queryClient.prefetchQuery(weekQuery(addDays(start, -7)))
+    queryClient.prefetchQuery(weekQuery(addDays(start, 7)))
+  }, [queryClient, weekKey, loaded])
 
   return {
     appointments: query.data ?? [],
     loading: query.isPending,
+    updating: query.isPlaceholderData,
     error: query.error ?? null,
     refetch: query.refetch,
   }
