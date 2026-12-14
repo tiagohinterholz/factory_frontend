@@ -41,7 +41,7 @@ export class ErrorBoundary extends Component {
           )}
           <button
             onClick={this.handleReload}
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-brand-fg transition hover:bg-brand-hover"
           >
             <RefreshCw className="h-4 w-4" />
             Recarregar

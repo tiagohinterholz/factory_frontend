@@ -13,8 +13,8 @@ import { invalidateKeys } from "@/api/invalidate-keys"
 //   redirectTo    — pra onde navegar no sucesso: string, ou função que recebe o
 //                   resultado do submit e devolve o caminho (ex.: ir pro
 //                   /orcamentos/<id> recém-criado). Falsy = não navega.
-//   invalidate    — array de query keys a invalidar no sucesso (ex.: [orderKeys.all,
-//                   dashboardKeys.all]). Sem isso, marca TODO o cache como stale.
+//   invalidate    — obrigatório: array de query keys a invalidar no sucesso (ex.:
+//                   [orderKeys.all, dashboardKeys.all]); [] quando nada no cache muda.
 //   onSuccess     — callback extra no sucesso (result) — ex.: sair do modo edição
 //                   sem navegar pra outra tela (formulário que fica na mesma página).
 //   errorFallback — mensagem se a API não mandar nada estruturado
@@ -34,17 +34,16 @@ export function useResourceForm({
   const toast = useToast()
   const queryClient = useQueryClient()
 
+  if (import.meta.env.DEV && !Array.isArray(invalidate)) {
+    throw new Error("useResourceForm: `invalidate` é obrigatório ([] quando nada no cache muda)")
+  }
+
   const form = useForm({ resolver: zodResolver(schema), defaultValues })
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
       const result = await submit(values)
-      // refaz só o que a ação afeta; sem `invalidate`, marca tudo como stale
-      if (invalidate?.length) {
-        invalidateKeys(queryClient, invalidate)
-      } else {
-        queryClient.invalidateQueries()
-      }
+      invalidateKeys(queryClient, invalidate ?? [])
       // move a baseline do form pro que acabou de ser salvo — um form que fica
       // na mesma página (sem redirectTo) não pode ter um "cancelar" depois
       // revertendo pro valor de antes desta gravação

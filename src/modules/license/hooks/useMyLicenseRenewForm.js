@@ -1,6 +1,7 @@
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { LicenseService } from "@/modules/license/services/license"
 import { licenseRenewSchema, licenseRenewDefaults } from "../domain/schema"
+import { licenseKeys } from "../domain"
 
 // Renovação/upgrade de licença (4.4.2): sem business_id (sempre o próprio
 // negócio) e sem `load` — não é editar nada existente, é sempre gerar uma
@@ -13,6 +14,7 @@ export function useMyLicenseRenewForm() {
     defaultValues: licenseRenewDefaults,
     submit: (values) => LicenseService.renewMyLicense(values),
     redirectTo: (payment) => `/configuracoes/licenca/pagamento/${payment.id}`,
+    invalidate: [licenseKeys.mine],
     errorFallback: "Erro ao gerar a cobrança de renovação",
   })
 }

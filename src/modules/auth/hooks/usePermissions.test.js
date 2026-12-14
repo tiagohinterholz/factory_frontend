@@ -126,4 +126,14 @@ describe("usePermissions", () => {
 
     expect(result.current.canViewFiscalNotes).toBe(true)
   })
+
+  it("devolve o mesmo objeto entre renders enquanto o usuário não muda", () => {
+    setUser({ email: "a@a.com", business_id: 3, role: "admin" })
+    const { result, rerender } = renderHook(() => usePermissions(), { wrapper })
+    const first = result.current
+
+    rerender()
+
+    expect(result.current).toBe(first)
+  })
 })

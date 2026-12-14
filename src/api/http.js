@@ -11,8 +11,11 @@ export const api = axios.create({
   withCredentials: true, // envia/recebe o cookie HttpOnly do refresh
 })
 
-api.interceptors.request.use((config) => {
-  const token = authStorage.getAccess()
+api.interceptors.request.use(async (config) => {
+  let token = authStorage.getAccess()
+  if (!token && authStorage.getUser()) {
+    token = await refreshAccessToken().catch(() => null)
+  }
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }

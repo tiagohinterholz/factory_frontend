@@ -12,11 +12,8 @@ import { useWorkServiceOptions } from "@/modules/workservice"
 import { idOf } from "@/api/dto"
 import { formatMoney, formatDate } from "@/modules/core/utils/format"
 import FormField from "@/modules/core/components/FormField"
-import { ClientLiveSelect } from "@/modules/client"
-import { relatedClientOption } from "@/modules/client/domain"
 import { useProductsStock } from "@/modules/product"
-import { VehicleLiveSelect } from "@/modules/vehicle"
-import { relatedVehicleOption } from "@/modules/vehicle/domain"
+import { ClientVehicleFields } from "@/modules/vehicle"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"
 import { ProductLinesCard, ServiceLinesCard } from "@/modules/core/components/LineItemCards"
 import DocumentHeader, { HeaderAction } from "@/modules/core/components/DocumentHeader"
@@ -48,13 +45,8 @@ export default function OrderEdit() {
 
   const {
     register,
-    watch,
-    setValue,
     formState: { errors, isSubmitting, isDirty },
   } = form
-
-  const clientId = watch("client_id")
-  const vehicleId = watch("vehicle_id")
 
   const stockByProduct = useProductsStock(products.map((item) => idOf(item.product)))
   const { canCreateProduct } = usePermissions()
@@ -77,8 +69,6 @@ export default function OrderEdit() {
   const locked = orderIsBilled(order.status)
 
   const budgetId = idOf(order.budget)
-  const extraClientOption = relatedClientOption(order.client)
-  const extraVehicleOption = relatedVehicleOption(order.vehicle)
 
   return (
     <div className="p-6 space-y-8">
@@ -123,28 +113,7 @@ export default function OrderEdit() {
               </p>
             )}
             <form onSubmit={onSubmit} className="space-y-4">
-              <ClientLiveSelect
-                label="Cliente"
-                value={clientId}
-                onChange={(value) => {
-                  if (value === clientId) return
-                  setValue("client_id", value, { shouldDirty: true })
-                  setValue("vehicle_id", "", { shouldDirty: true })
-                }}
-                disabled={locked}
-                error={errors.client_id?.message}
-                extraOption={extraClientOption}
-              />
-              <VehicleLiveSelect
-                label="Veículo"
-                value={vehicleId}
-                onChange={(value) => setValue("vehicle_id", value, { shouldDirty: true })}
-                clientId={clientId}
-                disabled={locked}
-                disabledHint="Selecione o cliente primeiro"
-                error={errors.vehicle_id?.message}
-                extraOption={extraVehicleOption}
-              />
+              <ClientVehicleFields form={form} record={order} disabled={locked} />
               {budgetId && (
                 <div className="flex flex-col">
                   <span className="label-premium">Orçamento de origem</span>

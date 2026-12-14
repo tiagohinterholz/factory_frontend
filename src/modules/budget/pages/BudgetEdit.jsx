@@ -10,11 +10,8 @@ import ApproveBudgetModal from "../components/ApproveBudgetModal"
 import { useWorkServiceOptions } from "@/modules/workservice"
 import { idOf } from "@/api/dto"
 import FormField from "@/modules/core/components/FormField"
-import { ClientLiveSelect } from "@/modules/client"
-import { relatedClientOption } from "@/modules/client/domain"
 import { useProductsStock } from "@/modules/product"
-import { VehicleLiveSelect } from "@/modules/vehicle"
-import { relatedVehicleOption } from "@/modules/vehicle/domain"
+import { ClientVehicleFields } from "@/modules/vehicle"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"
 import { ProductLinesCard, ServiceLinesCard } from "@/modules/core/components/LineItemCards"
 import { usePermissions } from "@/modules/auth/hooks/usePermissions"
@@ -41,13 +38,8 @@ export default function BudgetEdit() {
   const { productItems, serviceItems } = useBudgetLines(id)
   const {
     register,
-    watch,
-    setValue,
     formState: { errors, isSubmitting, isDirty },
   } = form
-
-  const clientId = watch("client_id")
-  const vehicleId = watch("vehicle_id")
 
   const stockByProduct = useProductsStock(products.map((item) => idOf(item.product)))
   const { canCreateProduct } = usePermissions()
@@ -66,9 +58,6 @@ export default function BudgetEdit() {
 
   if (loading) return <div className="p-6 text-center">Carregando...</div>
   if (!budget) return <div className="p-6 text-center">Não foi possível carregar o orçamento.</div>
-
-  const extraClientOption = relatedClientOption(budget.client)
-  const extraVehicleOption = relatedVehicleOption(budget.vehicle)
 
   const isPending = budgetIsPending(budget.status)
   const canDuplicate = budgetCanDuplicate(budget.status)
@@ -125,28 +114,7 @@ export default function BudgetEdit() {
               </p>
             )}
             <form onSubmit={onSubmit} className="space-y-4">
-              <ClientLiveSelect
-                label="Cliente"
-                value={clientId}
-                onChange={(value) => {
-                  if (value === clientId) return
-                  setValue("client_id", value, { shouldDirty: true })
-                  setValue("vehicle_id", "", { shouldDirty: true })
-                }}
-                disabled={locked}
-                error={errors.client_id?.message}
-                extraOption={extraClientOption}
-              />
-              <VehicleLiveSelect
-                label="Veículo"
-                value={vehicleId}
-                onChange={(value) => setValue("vehicle_id", value, { shouldDirty: true })}
-                clientId={clientId}
-                disabled={locked}
-                disabledHint="Selecione o cliente primeiro"
-                error={errors.vehicle_id?.message}
-                extraOption={extraVehicleOption}
-              />
+              <ClientVehicleFields form={form} record={budget} disabled={locked} />
               <FormField
                 label="Validade"
                 type="datetime-local"
