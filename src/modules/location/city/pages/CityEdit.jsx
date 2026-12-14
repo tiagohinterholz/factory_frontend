@@ -1,6 +1,6 @@
 import { useCityEditForm } from "@/modules/location/city/hooks/useCityEditForm"
 import BackLink from "@/modules/core/components/BackLink"
-import { useStateOptions } from "@/modules/core/hooks/options"
+import { useStateOptions } from "@/modules/location/hooks/address-options"
 import FormField from "@/modules/core/components/FormField"
 import SelectField from "@/modules/core/components/SelectField"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"

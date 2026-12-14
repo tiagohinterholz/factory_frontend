@@ -2,11 +2,10 @@ import { useClientForm } from "@/modules/client/hooks/useClientForm"
 import Modal from "@/modules/core/components/Modal"
 import FormField from "@/modules/core/components/FormField"
 import MaskedField from "@/modules/core/components/MaskedField"
-import SelectField from "@/modules/core/components/SelectField"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"
 import ClientTypeToggle from "@/modules/client/components/ClientTypeToggle"
-import { useStateOptions, useCityOptionsByState } from "@/modules/core/hooks/options"
 import { CPF_MASK, CNPJ_MASK, PHONE_MASK } from "@/modules/core/schemas/br-fields"
+import { StateCityFields, useAddressOptions } from "@/modules/location"
 
 export default function ClientQuickCreateModal({ open, onClose, onCreated }) {
   const { form, onSubmit } = useClientForm({
@@ -25,12 +24,10 @@ export default function ClientQuickCreateModal({ open, onClose, onCreated }) {
     formState: { errors, isSubmitting },
   } = form
 
-  const stateId = watch("state_id")
   const clientType = watch("client_type")
   const isPJ = clientType === "PJ"
 
-  const { states } = useStateOptions()
-  const { citiesByState, loading: loadingCities } = useCityOptionsByState(stateId)
+  const address = useAddressOptions(control)
 
   function handleClose() {
     form.reset()
@@ -90,22 +87,7 @@ export default function ClientQuickCreateModal({ open, onClose, onCreated }) {
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <SelectField
-            label="Estado"
-            options={states}
-            error={errors.state_id?.message}
-            registration={register("state_id", {
-              onChange: () => setValue("city_id", ""),
-            })}
-          />
-          <SelectField
-            label="Cidade"
-            options={citiesByState}
-            disabled={!stateId || loadingCities}
-            disabledHint={stateId ? "Carregando cidades..." : "Selecione o estado primeiro"}
-            error={errors.city_id?.message}
-            registration={register("city_id")}
-          />
+          <StateCityFields form={form} address={address} />
         </div>
 
         <MaskedField

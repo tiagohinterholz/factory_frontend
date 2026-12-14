@@ -3,12 +3,9 @@ import { useParams, useNavigate } from "react-router-dom"
 import { useSupplierEditForm } from "@/modules/supplier/hooks/useSupplierEditForm"
 import BackLink from "@/modules/core/components/BackLink"
 import { useSupplierRelations } from "@/modules/supplier/hooks/useSupplierRelations"
-import { useStateOptions } from "@/modules/core/hooks/options"
-import { useCityOptionsByState } from "@/modules/core/hooks/options"
 
 import FormField from "@/modules/core/components/FormField"
 import { ADDRESS_COMPLEMENT_OPTIONS } from "@/modules/core/constants/address"
-import SelectField from "@/modules/core/components/SelectField"
 import MaskedField from "@/modules/core/components/MaskedField"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"
 import RecordPdfButton from "@/modules/core/components/RecordPdfButton"
@@ -17,6 +14,7 @@ import WhatsAppButton from "@/modules/core/components/WhatsAppButton"
 import { SupplierService } from "@/modules/supplier/services/supplier"
 import { CNPJ_MASK, PHONE_MASK } from "@/modules/core/schemas/br-fields"
 import { formatMoney } from "@/modules/core/utils/format"
+import { StateCityFields, useAddressOptions } from "@/modules/location"
 
 import { Factory, Package, Hammer, Edit2, Trash2, Milestone } from "lucide-react"
 
@@ -29,21 +27,17 @@ export default function SupplierDetail() {
     register,
     control,
     watch,
-    setValue,
     formState: { errors, isSubmitting },
   } = form
 
-  const stateId = watch("state_id")
-  const cityId = watch("city_id")
   const phone = watch("phone")
 
-  const { states, loading: loadingStates } = useStateOptions()
-  const { citiesByState, loading: loadingCities } = useCityOptionsByState(stateId)
+  const address = useAddressOptions(control)
 
   const [activeTab, setActiveTab] = useState("products")
   const { products, services, loading: loadingRelated } = useSupplierRelations(id)
 
-  if (loading || loadingStates || (cityId && loadingCities)) {
+  if (loading || !address.ready) {
     return (
       <div className="flex items-center justify-center h-[400px]">
         <div className="w-10 h-10 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
@@ -148,20 +142,7 @@ export default function SupplierDetail() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <SelectField
-                  label="Estado *"
-                  options={states}
-                  error={errors.state_id?.message}
-                  registration={register("state_id", { onChange: () => setValue("city_id", "") })}
-                />
-                <SelectField
-                  label="Cidade *"
-                  options={citiesByState}
-                  disabled={!stateId || loadingCities}
-                  disabledHint={stateId ? "Carregando cidades..." : "Selecione o estado primeiro"}
-                  error={errors.city_id?.message}
-                  registration={register("city_id")}
-                />
+                <StateCityFields form={form} address={address} required />
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
