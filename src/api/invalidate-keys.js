@@ -1,3 +1,3 @@
 export function invalidateKeys(queryClient, keys) {
-  keys.forEach((queryKey) => queryClient.invalidateQueries({ queryKey }))
+  return Promise.all(keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })))
 }

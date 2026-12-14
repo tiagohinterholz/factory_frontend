@@ -1,8 +1,7 @@
-import { useState, useCallback } from "react"
 import { useParams } from "react-router-dom"
-import { useQueryClient } from "@tanstack/react-query"
-import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
+import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
+import { useLineItems } from "@/modules/core/hooks/useLineItems"
 import { idOf } from "@/api/dto"
 import { PurchaseOrderService } from "@/modules/purchase/services/purchase-orders"
 import {
@@ -22,38 +21,13 @@ function toPurchaseOrderForm(data) {
 
 export function usePurchaseOrderEditForm() {
   const { id } = useParams()
-  const queryClient = useQueryClient()
 
-  // itens, status e totais são somente leitura aqui; vivem fora do form.
-  const [meta, setMeta] = useState({
-    items: [],
-    status: "",
-    total: "0.00",
-    receivedAt: null,
-    cancelledAt: null,
-    supplier: null,
-  })
-
-  const fetchMeta = useCallback(async () => {
-    const data = await PurchaseOrderService.getPurchaseOrderById(id)
-    setMeta({
-      // PurchaseOrderItem não tem is_active (hard delete, o item some da
-      // API de vez) — diferente de OrderProduct/BudgetProduct, não precisa
-      // filtrar aqui.
-      items: data.items ?? [],
-      status: data.status ?? "",
-      total: data.total ?? "0.00",
-      receivedAt: data.received_at ?? null,
-      cancelledAt: data.cancelled_at ?? null,
-      supplier: data.supplier ?? null,
-    })
-    return data
-  }, [id])
-
-  const { form, onSubmit, loading } = useResourceForm({
+  const { form, onSubmit, loading, data } = useDetailForm({
+    queryKey: purchaseOrderKeys.detail(id),
+    queryFn: () => PurchaseOrderService.getPurchaseOrderById(id),
+    toForm: toPurchaseOrderForm,
     schema: purchaseOrderSchema,
     defaultValues: purchaseOrderDefaults,
-    load: async () => toPurchaseOrderForm(await fetchMeta()),
     submit: (values) =>
       PurchaseOrderService.updatePurchaseOrder(id, toPurchaseOrderPayload(values)),
     redirectTo: "/compras",
@@ -61,9 +35,12 @@ export function usePurchaseOrderEditForm() {
     errorFallback: "Erro ao atualizar o pedido de compra",
   })
 
-  function invalidatePurchaseOrderCaches() {
-    queryClient.invalidateQueries({ queryKey: purchaseOrderKeys.all })
-  }
+  const items = useLineItems({
+    create: (payload) => PurchaseOrderService.purchaseOrderItemCreate(id, payload),
+    remove: (itemId) => PurchaseOrderService.purchaseOrderItemDelete(id, itemId),
+    affected: () => [purchaseOrderKeys.all],
+    errors: { create: "Erro ao adicionar item", remove: "Erro ao remover o item" },
+  })
 
   const receive = useResourceAction({
     mutationFn: () => PurchaseOrderService.receivePurchaseOrder(id, {}),
@@ -75,7 +52,6 @@ export function usePurchaseOrderEditForm() {
     },
     invalidate: domainEvents.purchaseOrderReceived(),
     success: "Pedido de compra recebido — estoque atualizado.",
-    onSuccess: () => fetchMeta(),
     errorFallback: "Erro ao receber o pedido de compra",
   })
 
@@ -88,38 +64,22 @@ export function usePurchaseOrderEditForm() {
       danger: true,
     },
     invalidate: [purchaseOrderKeys.all],
-    onSuccess: () => fetchMeta(),
     errorFallback: "Erro ao cancelar o pedido de compra",
   })
-
-  const remove = useResourceAction({
-    mutationFn: (itemId) => PurchaseOrderService.purchaseOrderItemDelete(id, itemId),
-    invalidate: [purchaseOrderKeys.all],
-    onSuccess: () => fetchMeta(),
-    errorFallback: "Erro ao remover o item",
-  })
-
-  // sem try/catch aqui de propósito: quem chama (a tela) decide como mostrar
-  // o erro, mesmo padrão de handleAddProduct em BudgetEdit.
-  async function addItem(payload) {
-    await PurchaseOrderService.purchaseOrderItemCreate(id, payload)
-    await fetchMeta()
-    invalidatePurchaseOrderCaches()
-  }
 
   return {
     form,
     onSubmit,
     loading,
-    items: meta.items,
-    status: meta.status,
-    total: meta.total,
-    receivedAt: meta.receivedAt,
-    cancelledAt: meta.cancelledAt,
-    relatedSupplier: meta.supplier,
-    refresh: fetchMeta,
-    addItem,
-    removeItem: remove.run,
+    items: data?.items ?? [],
+    status: data?.status ?? "",
+    total: data?.total ?? "0.00",
+    receivedAt: data?.received_at ?? null,
+    cancelledAt: data?.cancelled_at ?? null,
+    relatedSupplier: data?.supplier ?? null,
+    addItem: items.add,
+    savingItem: items.saving,
+    removeItem: items.remove,
     handleReceive: receive.run,
     receiving: receive.pending,
     handleCancel: cancel.run,

@@ -1,5 +1,5 @@
 import { useNavigate, useParams } from "react-router-dom"
-import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
+import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { ProductCategoryService } from "@/modules/productcategory/services/productcategory"
 import { productCategorySchema, productCategoryDefaults, productCategoryKeys } from "../domain"
@@ -8,13 +8,12 @@ export function useProductCategoryEditForm() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  const { form, onSubmit, loading } = useResourceForm({
+  const { form, onSubmit, loading } = useDetailForm({
     schema: productCategorySchema,
     defaultValues: productCategoryDefaults,
-    load: async () => {
-      const data = await ProductCategoryService.getProductCategory(id)
-      return { name: data.name ?? "", is_active: data.is_active ?? true }
-    },
+    queryKey: productCategoryKeys.detail(id),
+    queryFn: () => ProductCategoryService.getProductCategory(id),
+    toForm: (data) => ({ name: data.name ?? "", is_active: data.is_active ?? true }),
     submit: (values) => ProductCategoryService.updateProductCategory(id, values),
     redirectTo: "/categorias-produto",
     invalidate: [productCategoryKeys.all],

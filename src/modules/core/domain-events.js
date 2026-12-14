@@ -15,7 +15,7 @@ import { workServiceKeys } from "@/modules/workservice/domain/query-keys"
 const stockMoved = () => [productKeys.all, stockMovementKeys.all]
 
 const productStockMoved = (productId) =>
-  productId == null
+  !productId
     ? []
     : [productKeys.detail(String(productId)), productKeys.lists(), stockMovementKeys.all]
 

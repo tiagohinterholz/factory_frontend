@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from "react-router-dom"
-import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
+import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
+import { workServiceKeys } from "@/modules/workservice/domain/query-keys"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf } from "@/api/dto"
 import { WorkServiceService } from "@/modules/workservice/services/workservice"
@@ -21,10 +22,12 @@ export function useWorkServiceEditForm() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  const { form, onSubmit, loading } = useResourceForm({
+  const { form, onSubmit, loading } = useDetailForm({
     schema: serviceSchema,
     defaultValues: serviceDefaults,
-    load: async () => toServiceForm(await WorkServiceService.getWorkServiceById(id)),
+    queryKey: workServiceKeys.detail(id),
+    queryFn: () => WorkServiceService.getWorkServiceById(id),
+    toForm: toServiceForm,
     submit: (values) => WorkServiceService.updateWorkService(id, toServicePayload(values)),
     redirectTo: "/servicos",
     invalidate: domainEvents.workServiceChanged(),

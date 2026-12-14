@@ -33,7 +33,6 @@ export default function FinancialEntryEdit() {
     isAutomatic,
     financialCategory,
     handleCancel,
-    refetchMeta,
   } = useFinancialEntryEditForm()
   const [markingPaid, setMarkingPaid] = useState(false)
   const { canChangeFinancialEntry, canMarkFinancialEntryPaid, canCancelFinancialEntry } =
@@ -189,7 +188,6 @@ export default function FinancialEntryEdit() {
         <MarkEntryPaidDialog
           entry={markingPaid ? { id: entryId } : null}
           onClose={() => setMarkingPaid(false)}
-          onMarked={() => refetchMeta()}
         />
       )}
     </div>

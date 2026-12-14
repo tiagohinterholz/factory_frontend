@@ -4,5 +4,6 @@ export const cityKeys = {
   all: ["cities"],
   lists: () => [...cityKeys.all, "list"],
   list: (params) => [...cityKeys.lists(), params],
+  detail: (id) => [...cityKeys.all, "detail", id],
   byState: (stateId) => [...cityKeys.all, "by-state", stateId],
 }

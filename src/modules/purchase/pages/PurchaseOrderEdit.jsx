@@ -2,8 +2,6 @@ import { useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import { usePurchaseOrderEditForm } from "../hooks/usePurchaseOrderEditForm"
 import BackLink from "@/modules/core/components/BackLink"
-import { useToast } from "@/modules/core/feedback/toast-context"
-import { parseApiError } from "@/api/parse-api-error"
 import { idOf } from "@/api/dto"
 import { SupplierLiveSelect, useSupplierRelations } from "@/modules/supplier"
 import FormField from "@/modules/core/components/FormField"
@@ -16,7 +14,6 @@ import { purchaseOrderStatusTone, purchaseOrderIsOpen, purchaseOrderItemDefaults
 export default function PurchaseOrderEdit() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const toast = useToast()
   const {
     form,
     onSubmit,
@@ -28,6 +25,7 @@ export default function PurchaseOrderEdit() {
     cancelledAt,
     relatedSupplier,
     addItem,
+    savingItem,
     removeItem,
     handleReceive,
     receiving,
@@ -41,7 +39,6 @@ export default function PurchaseOrderEdit() {
   } = form
 
   const [itemForm, setItemForm] = useState(purchaseOrderItemDefaults)
-  const [savingItem, setSavingItem] = useState(false)
 
   const supplierId = watch("supplier_id")
   const { products: supplierProducts } = useSupplierRelations(supplierId)
@@ -75,20 +72,12 @@ export default function PurchaseOrderEdit() {
   async function handleAddItem(event) {
     event.preventDefault()
     if (!itemForm.product_id || !itemForm.unit_cost || savingItem) return
-    setSavingItem(true)
-    try {
-      await addItem({
-        product_id: itemForm.product_id,
-        quantity: itemForm.quantity,
-        unit_cost: itemForm.unit_cost,
-      })
-      setItemForm(purchaseOrderItemDefaults)
-    } catch (error) {
-      console.error(error)
-      toast.error(parseApiError(error, "Erro ao adicionar item").message)
-    } finally {
-      setSavingItem(false)
-    }
+    const added = await addItem({
+      product_id: itemForm.product_id,
+      quantity: itemForm.quantity,
+      unit_cost: itemForm.unit_cost,
+    })
+    if (added) setItemForm(purchaseOrderItemDefaults)
   }
 
   return (

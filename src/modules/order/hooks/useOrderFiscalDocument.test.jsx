@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 import { renderHook, act, waitFor } from "@testing-library/react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { ToastContext } from "@/modules/core/feedback/toast-context"
-import { useServiceFiscalNote } from "./useServiceFiscalNote"
+import { useOrderFiscalDocument } from "./useOrderFiscalDocument"
 import { OrderService } from "@/modules/order/services/order"
 import { orderKeys } from "@/modules/order/domain"
 
@@ -18,9 +18,9 @@ function makeWrapper(queryClient) {
   }
 }
 
-function setup(orderId = "1") {
+function setup(orderId = "1", kind = "service") {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  const { result } = renderHook(() => useServiceFiscalNote(orderId), {
+  const { result } = renderHook(() => useOrderFiscalDocument(orderId, kind), {
     wrapper: makeWrapper(queryClient),
   })
   return { result, queryClient }
@@ -45,7 +45,20 @@ async function advanceUntil(predicate, { step = 100, max = 10000 } = {}) {
   }
 }
 
-describe("useServiceFiscalNote", () => {
+describe("useOrderFiscalDocument", () => {
+  it("kind product busca e solicita a NF-e, na key da NF-e", async () => {
+    const note = { id: 2, order: "1", status: "issued", number: "55" }
+    vi.spyOn(OrderService, "getFiscalNote").mockResolvedValue(note)
+    const request = vi.spyOn(OrderService, "requestFiscalNote").mockResolvedValue(note)
+    const { result, queryClient } = setup("1", "product")
+
+    await waitFor(() => expect(result.current.note).toEqual(note))
+    expect(queryClient.getQueryData(orderKeys.fiscalNote("1"))).toEqual(note)
+
+    act(() => result.current.emit())
+    await waitFor(() => expect(request).toHaveBeenCalledWith("1"))
+  })
+
   it("busca a NFS-e da ordem (happy path)", async () => {
     const note = { id: 1, order: "1", status: "issued", number: "123" }
     vi.spyOn(OrderService, "getServiceFiscalNote").mockResolvedValue(note)

@@ -4,4 +4,5 @@ export const vehicleModelKeys = {
   all: ["vehicle-models"],
   lists: () => [...vehicleModelKeys.all, "list"],
   list: (params) => [...vehicleModelKeys.lists(), params],
+  detail: (id) => [...vehicleModelKeys.all, "detail", id],
 }

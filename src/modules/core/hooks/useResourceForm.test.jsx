@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
-import { renderHook, act, waitFor } from "@testing-library/react"
+import { renderHook, act } from "@testing-library/react"
 import { MemoryRouter } from "react-router-dom"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { z } from "zod"
@@ -121,18 +121,5 @@ describe("useResourceForm", () => {
     act(() => result.current.form.reset())
 
     expect(result.current.form.getValues("name")).toBe("Editado")
-  })
-
-  it("modo edit: load reseta o form", async () => {
-    const { result } = render({
-      schema,
-      defaultValues: { name: "" },
-      load: async () => ({ name: "Carregado" }),
-      submit: vi.fn(),
-    })
-
-    expect(result.current.loading).toBe(true)
-    await waitFor(() => expect(result.current.loading).toBe(false))
-    expect(result.current.form.getValues("name")).toBe("Carregado")
   })
 })

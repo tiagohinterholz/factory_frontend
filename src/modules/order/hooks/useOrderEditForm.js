@@ -1,11 +1,12 @@
-import { useState, useCallback } from "react"
 import { useNavigate, useParams } from "react-router-dom"
-import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
+import { useQuery } from "@tanstack/react-query"
+import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf, toDateTimeLocalInput, activeItems } from "@/api/dto"
 import { OrderService } from "@/modules/order/services/order"
-import { orderSchema, orderDefaults, toOrderPayload, orderIsBilled } from "../domain"
+import { orderSchema, orderDefaults, toOrderPayload, orderIsBilled, orderKeys } from "../domain"
 import { FinancialEntryService } from "@/modules/financial-entry"
+import { financialEntryKeys } from "@/modules/financial-entry/domain"
 import { domainEvents } from "@/modules/core/domain-events"
 
 // dto da API -> shape do form (ids como string; service_date como
@@ -37,70 +38,24 @@ export function useOrderEditForm() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  // itens de linha, status e totais são somente leitura aqui; vivem fora do
-  // form. products_total/services_total vêm calculados do back (só itens
-  // ativos); total é a soma dos dois.
-  const [meta, setMeta] = useState({
-    products: [],
-    services: [],
-    status: "",
-    total: "",
-    productsTotal: "",
-    servicesTotal: "",
-    billingDate: null,
-    payment: null,
-    budgetId: "",
-    client: null,
-    vehicle: null,
-    financialEntryId: null,
-  })
-
-  const fetchMeta = useCallback(async () => {
-    const data = await OrderService.getOrderById(id)
-
-    // lançamento financeiro nasce junto com o faturamento (invoice_order) —
-    // busca pra linkar a tela da OS direto no /financeiro/<id>, sem o
-    // usuário ter que procurar na lista.
-    let financialEntryId = null
-    if (orderIsBilled(data.status)) {
-      const entries = await FinancialEntryService.getFinancialEntry({ order_id: id })
-      financialEntryId = idOf(entries.results?.[0]) || null
-    }
-
-    setMeta({
-      products: activeItems(data.order_products),
-      services: activeItems(data.order_services),
-      status: data.status ?? "",
-      total: data.total ?? "0.00",
-      productsTotal: data.products_total ?? "0.00",
-      servicesTotal: data.services_total ?? "0.00",
-      billingDate: data.billing_date ?? null,
-      payment: data.payment ?? null,
-      budgetId: idOf(data.budget),
-      // registros crus do detalhe: garantem a <option> do select mesmo com o
-      // cache de opções velho ou cortado por filtro em cascata
-      client: data.client ?? null,
-      vehicle: data.vehicle ?? null,
-      financialEntryId,
-    })
-    return data
-  }, [id])
-
-  const { form, onSubmit, loading } = useResourceForm({
+  const { form, onSubmit, loading, data } = useDetailForm({
+    queryKey: orderKeys.detail(id),
+    queryFn: () => OrderService.getOrderById(id),
+    toForm: toOrderForm,
+    mergeServerChanges: (currentForm, order) => syncServerNotes(currentForm, order.notes ?? ""),
     schema: orderSchema,
     defaultValues: orderDefaults,
-    load: async () => toOrderForm(await fetchMeta()),
     submit: (values) => OrderService.updateOrder(id, toOrderPayload(values)),
-    onSuccess: () => fetchMeta(),
     invalidate: domainEvents.orderChanged(),
     errorFallback: "Erro ao atualizar a ordem de serviço",
   })
 
-  const refresh = useCallback(async () => {
-    const data = await fetchMeta()
-    syncServerNotes(form, data.notes ?? "")
-    return data
-  }, [fetchMeta, form])
+  const financialEntry = useQuery({
+    queryKey: financialEntryKeys.list({ order_id: id }),
+    queryFn: () => FinancialEntryService.getFinancialEntry({ order_id: id }),
+    enabled: orderIsBilled(data?.status),
+    select: (entries) => idOf(entries.results?.[0]) || null,
+  })
 
   const remove = useResourceAction({
     mutationFn: () => OrderService.deleteOrder(id),
@@ -126,7 +81,6 @@ export function useOrderEditForm() {
     },
     invalidate: domainEvents.orderChanged(),
     success: "Serviço finalizado. OS pronta para faturar.",
-    onSuccess: () => fetchMeta(),
     errorFallback: "Erro ao finalizar o serviço",
   })
 
@@ -134,19 +88,18 @@ export function useOrderEditForm() {
     form,
     onSubmit,
     loading,
-    products: meta.products,
-    services: meta.services,
-    status: meta.status,
-    total: meta.total,
-    productsTotal: meta.productsTotal,
-    servicesTotal: meta.servicesTotal,
-    billingDate: meta.billingDate,
-    payment: meta.payment,
-    budgetId: meta.budgetId,
-    relatedClient: meta.client,
-    relatedVehicle: meta.vehicle,
-    financialEntryId: meta.financialEntryId,
-    refresh,
+    products: activeItems(data?.order_products),
+    services: activeItems(data?.order_services),
+    status: data?.status ?? "",
+    total: data?.total ?? "0.00",
+    productsTotal: data?.products_total ?? "0.00",
+    servicesTotal: data?.services_total ?? "0.00",
+    billingDate: data?.billing_date ?? null,
+    payment: data?.payment ?? null,
+    budgetId: idOf(data?.budget),
+    relatedClient: data?.client ?? null,
+    relatedVehicle: data?.vehicle ?? null,
+    financialEntryId: financialEntry.data ?? null,
     handleDelete: remove.run,
     handleFinish: finish.run,
   }

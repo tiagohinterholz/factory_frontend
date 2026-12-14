@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from "react-router-dom"
-import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
+import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
+import { productKeys } from "@/modules/product/domain/query-keys"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf } from "@/api/dto"
 import { ProductService } from "@/modules/product/services/product"
@@ -30,10 +31,12 @@ export function useProductEditForm() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  const { form, onSubmit, loading } = useResourceForm({
+  const { form, onSubmit, loading } = useDetailForm({
     schema: productSchema,
     defaultValues: productDefaults,
-    load: async () => toProductForm(await ProductService.getProductById(id)),
+    queryKey: productKeys.detail(id),
+    queryFn: () => ProductService.getProductById(id),
+    toForm: toProductForm,
     submit: (values) => ProductService.updateProduct(id, toProductPayload(values)),
     redirectTo: "/produtos",
     invalidate: domainEvents.productChanged(),

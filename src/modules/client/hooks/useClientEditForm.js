@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from "react-router-dom"
-import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
+import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
+import { clientKeys } from "@/modules/client/domain/query-keys"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf } from "@/api/dto"
 import { ClientService } from "@/modules/client/services/client"
@@ -33,10 +34,12 @@ export function useClientEditForm() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  const { form, onSubmit, loading } = useResourceForm({
+  const { form, onSubmit, loading } = useDetailForm({
     schema: clientSchema,
     defaultValues: clientDefaults,
-    load: async () => toClientForm(await ClientService.getClientById(id)),
+    queryKey: clientKeys.detail(id),
+    queryFn: () => ClientService.getClientById(id),
+    toForm: toClientForm,
     submit: (values) => ClientService.updateClient(id, toClientPayload(values)),
     redirectTo: null,
     invalidate: domainEvents.clientChanged(),

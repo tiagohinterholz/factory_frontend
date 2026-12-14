@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from "react-router-dom"
-import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
+import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
+import { supplierKeys } from "@/modules/supplier/domain/query-keys"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf } from "@/api/dto"
 import { SupplierService } from "@/modules/supplier/services/supplier"
@@ -27,10 +28,12 @@ export function useSupplierEditForm() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  const { form, onSubmit, loading } = useResourceForm({
+  const { form, onSubmit, loading } = useDetailForm({
     schema: supplierSchema,
     defaultValues: supplierDefaults,
-    load: async () => toSupplierForm(await SupplierService.getSupplierById(id)),
+    queryKey: supplierKeys.detail(id),
+    queryFn: () => SupplierService.getSupplierById(id),
+    toForm: toSupplierForm,
     submit: (values) => SupplierService.updateSupplier(id, values),
     redirectTo: "/fornecedores",
     invalidate: domainEvents.supplierChanged(),

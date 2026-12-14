@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useResourceList } from "@/modules/core/hooks/useResourceList"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
+import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
 import { fetchAllPages } from "@/api/fetch-all-pages"
 import { idOf } from "@/api/dto"
 import { FinancialCategoryService } from "../services/financial-category"
@@ -93,13 +94,12 @@ export function useFinancialSubcategoryEditForm() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  const { form, onSubmit, loading } = useResourceForm({
+  const { form, onSubmit, loading } = useDetailForm({
+    queryKey: financialSubcategoryKeys.detail(id),
+    queryFn: () => FinancialCategoryService.getSubcategory(id),
+    toForm: (data) => ({ name: data.name ?? "", category_id: idOf(data.category) }),
     schema: financialSubcategorySchema,
     defaultValues: financialSubcategoryDefaults,
-    load: async () => {
-      const data = await FinancialCategoryService.getSubcategory(id)
-      return { name: data.name ?? "", category_id: idOf(data.category) }
-    },
     submit: (values) => FinancialCategoryService.updateSubcategory(id, values),
     redirectTo: "/subcategorias-financeiro",
     invalidate: [financialSubcategoryKeys.all],
