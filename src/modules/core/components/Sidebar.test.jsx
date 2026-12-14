@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest"
+import { describe, it, expect, beforeEach, vi } from "vitest"
 import { useState } from "react"
 import { screen, fireEvent } from "@testing-library/react"
 import { renderWithProviders } from "@/test/render"
@@ -259,5 +259,31 @@ describe("<Sidebar> estado dos grupos", () => {
       "true",
     )
     expect(screen.getByRole("link", { name: "Marcas" })).toBeInTheDocument()
+  })
+
+  it("Escape fecha o menu mobile só quando ele está aberto", () => {
+    const onCloseMobile = vi.fn()
+    function MobileHarness() {
+      const [open, setOpen] = useState(false)
+      return (
+        <>
+          <button onClick={() => setOpen(true)}>abrir menu</button>
+          <Sidebar
+            collapsed={false}
+            onToggleCollapse={noop}
+            mobileOpen={open}
+            onCloseMobile={onCloseMobile}
+          />
+        </>
+      )
+    }
+    renderWithProviders(<MobileHarness />)
+
+    fireEvent.keyDown(window, { key: "Escape" })
+    expect(onCloseMobile).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole("button", { name: "abrir menu" }))
+    fireEvent.keyDown(window, { key: "Escape" })
+    expect(onCloseMobile).toHaveBeenCalledTimes(1)
   })
 })

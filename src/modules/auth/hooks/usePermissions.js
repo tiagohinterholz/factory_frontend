@@ -1,3 +1,4 @@
+import { useMemo } from "react"
 import { useAuth } from "@/modules/auth/context/auth-context"
 
 // Decisões de permissão derivadas do usuário logado. As telas consultam isto
@@ -11,15 +12,21 @@ import { useAuth } from "@/modules/auth/context/auth-context"
 // front continuaria escondendo o botão sem motivo.
 export function usePermissions() {
   const { user, isSuperUser, businessId } = useAuth()
+  return useMemo(
+    () => permissionsFor(user, isSuperUser, businessId),
+    [user, isSuperUser, businessId],
+  )
+}
 
-  const permissions = user?.permissions ?? []
+function permissionsFor(user, isSuperUser, businessId) {
+  const permissions = new Set(user?.permissions ?? [])
   // admin do próprio empreendimento (ou superusuário, que é admin de todos)
   const isAdmin = isSuperUser || user?.role === "admin"
   // admin sempre tem tudo (no backend, o grupo Administrador tem toda
   // permissão do sistema) — soma isso à checagem em vez de depender só da
   // lista, senão qualquer lugar que monte um usuário administrador de
   // mentirinha sem essa lista (teste, por exemplo) perderia acesso à toa.
-  const has = (codename) => isAdmin || permissions.includes(codename)
+  const has = (codename) => isAdmin || permissions.has(codename)
 
   return {
     isSuperUser,

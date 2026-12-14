@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom"
-import { Fragment, useEffect, useState } from "react"
+import { Fragment, useEffect, useEffectEvent, useState } from "react"
 import { usePermissions } from "@/modules/auth/hooks/usePermissions"
 import { Factory, ChevronDown, ChevronRight, PanelLeftClose, PanelLeftOpen, X } from "lucide-react"
 import {
@@ -23,14 +23,15 @@ export default function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onClo
       ),
   )
 
+  const closeOnEscape = useEffectEvent((event) => {
+    if (event.key === "Escape") onCloseMobile()
+  })
+
   useEffect(() => {
     if (!mobileOpen) return
-    const onKey = (event) => {
-      if (event.key === "Escape") onCloseMobile()
-    }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [mobileOpen, onCloseMobile])
+    window.addEventListener("keydown", closeOnEscape)
+    return () => window.removeEventListener("keydown", closeOnEscape)
+  }, [mobileOpen])
 
   const toggleGroup = (id) => {
     if (collapsed) onToggleCollapse()
