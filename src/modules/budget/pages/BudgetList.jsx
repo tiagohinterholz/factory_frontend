@@ -95,14 +95,7 @@ export default function BudgetList() {
     },
     {
       header: "Situação em",
-      accessor: (item) =>
-        formatDateTime(
-          budgetStatusDate(item.status, {
-            approvedAt: item.approved_at,
-            cancelledAt: item.cancelled_at,
-            validUntil: item.valid_until,
-          }),
-        ) || "—",
+      accessor: (item) => formatDateTime(budgetStatusDate(item)) || "—",
     },
     {
       header: "Total",

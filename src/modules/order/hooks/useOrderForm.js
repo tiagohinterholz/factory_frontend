@@ -8,7 +8,7 @@ import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { OrderService } from "@/modules/order/services/order"
 import { BudgetService } from "@/modules/budget"
 import { AppointmentService } from "@/modules/appointment"
-import { orderSchema, orderDefaults, toOrderPayload } from "../domain"
+import { orderSchema, orderDefaults, toOrderPayload } from "../domain/schema"
 import { domainEvents, invalidateKeys } from "@/modules/core/domain-events"
 
 // `clientId` / `vehicleId`: pré-preenchimento vindo, por exemplo, do botão

@@ -65,11 +65,25 @@ const appShell = {
       {
         patterns: [
           {
-            regex: "^@/modules/(?!core/|auth/)[^/]+(/domain)?$",
+            regex: "^@/modules/(?!core/|auth/)[^/]+$",
             message:
-              "O shell carrega no chunk inicial: importe o arquivo exato, não o index do módulo nem o index de domain (que reexporta schemas com zod).",
+              "O shell carrega no chunk inicial: importe de @/modules/<mod>/domain, não o index do módulo (que puxa forms e páginas).",
           },
         ],
+      },
+    ],
+  },
+}
+
+const lightDomain = {
+  files: ["src/modules/**/domain/*.js"],
+  ignores: ["src/modules/**/domain/schema.js", "**/*.test.js"],
+  rules: {
+    "no-restricted-syntax": [
+      "error",
+      {
+        selector: "ImportDeclaration[source.value='zod']",
+        message: "zod fica só em domain/schema.js — o resto de domain é importado pelo shell.",
       },
     ],
   },
@@ -119,4 +133,5 @@ export default defineConfig([
   },
   ...moduleBoundaries,
   appShell,
+  lightDomain,
 ])

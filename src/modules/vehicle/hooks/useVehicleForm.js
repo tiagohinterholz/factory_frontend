@@ -1,7 +1,7 @@
 import { useAuth } from "@/modules/auth/context/auth-context"
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { VehicleService } from "@/modules/vehicle/services/vehicle"
-import { vehicleSchema, vehicleDefaults } from "../domain"
+import { vehicleSchema, vehicleDefaults } from "../domain/schema"
 import { domainEvents } from "@/modules/core/domain-events"
 
 export function useVehicleForm({ clientId, redirectTo = "/veiculos", onSuccess } = {}) {

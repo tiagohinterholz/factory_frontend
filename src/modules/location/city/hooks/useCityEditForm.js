@@ -2,7 +2,8 @@ import { useNavigate, useParams } from "react-router-dom"
 import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { CityService } from "@/modules/location/city/services/city"
-import { citySchema, cityDefaults, cityKeys } from "../domain"
+import { cityKeys } from "../domain"
+import { citySchema, cityDefaults } from "../domain/schema"
 
 export function useCityEditForm() {
   const { id } = useParams()

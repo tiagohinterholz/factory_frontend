@@ -2,7 +2,7 @@ import { useAuth } from "@/modules/auth/context/auth-context"
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { BudgetService } from "@/modules/budget/services/budgets"
 import { AppointmentService } from "@/modules/appointment"
-import { budgetSchema, budgetDefaults, toBudgetPayload } from "../domain"
+import { budgetSchema, budgetDefaults, toBudgetPayload } from "../domain/schema"
 import { domainEvents } from "@/modules/core/domain-events"
 
 // `clientId` / `vehicleId`: pré-preenchimento vindo, por exemplo, do botão

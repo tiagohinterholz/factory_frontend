@@ -2,7 +2,7 @@ import { useLocation } from "react-router-dom"
 import { useAuth } from "@/modules/auth/context/auth-context"
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { WorkServiceService } from "@/modules/workservice/services/workservice"
-import { serviceSchema, serviceDefaults, toServicePayload } from "../domain"
+import { serviceSchema, serviceDefaults, toServicePayload } from "../domain/schema"
 import { domainEvents } from "@/modules/core/domain-events"
 
 export function useWorkServiceForm() {

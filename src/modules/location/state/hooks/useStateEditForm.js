@@ -1,7 +1,8 @@
 import { useParams } from "react-router-dom"
 import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
 import { StateService } from "../services/state"
-import { stateSchema, stateDefaults, stateKeys } from "../domain"
+import { stateKeys } from "../domain"
+import { stateSchema, stateDefaults } from "../domain/schema"
 
 export function useStateEditForm() {
   const { id } = useParams()

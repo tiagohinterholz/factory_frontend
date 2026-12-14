@@ -4,7 +4,7 @@ import { workServiceKeys } from "@/modules/workservice/domain/query-keys"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf } from "@/api/dto"
 import { WorkServiceService } from "@/modules/workservice/services/workservice"
-import { serviceSchema, serviceDefaults, toServicePayload } from "../domain"
+import { serviceSchema, serviceDefaults, toServicePayload } from "../domain/schema"
 import { domainEvents } from "@/modules/core/domain-events"
 
 function toServiceForm(data) {

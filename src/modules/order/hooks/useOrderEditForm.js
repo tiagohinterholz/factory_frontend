@@ -4,7 +4,8 @@ import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf, toDateTimeLocalInput, activeItems } from "@/api/dto"
 import { OrderService } from "@/modules/order/services/order"
-import { orderSchema, orderDefaults, toOrderPayload, orderIsBilled, orderKeys } from "../domain"
+import { orderIsBilled, orderKeys } from "../domain"
+import { orderSchema, orderDefaults, toOrderPayload } from "../domain/schema"
 import { FinancialEntryService } from "@/modules/financial-entry"
 import { financialEntryKeys } from "@/modules/financial-entry/domain"
 import { domainEvents } from "@/modules/core/domain-events"
@@ -88,17 +89,9 @@ export function useOrderEditForm() {
     form,
     onSubmit,
     loading,
+    order: data,
     products: activeItems(data?.order_products),
     services: activeItems(data?.order_services),
-    status: data?.status ?? "",
-    total: data?.total ?? "0.00",
-    productsTotal: data?.products_total ?? "0.00",
-    servicesTotal: data?.services_total ?? "0.00",
-    billingDate: data?.billing_date ?? null,
-    payment: data?.payment ?? null,
-    budgetId: idOf(data?.budget),
-    relatedClient: data?.client ?? null,
-    relatedVehicle: data?.vehicle ?? null,
     financialEntryId: financialEntry.data ?? null,
     handleDelete: remove.run,
     handleFinish: finish.run,

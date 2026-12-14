@@ -1,6 +1,10 @@
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { FinancialEntryService } from "@/modules/financial-entry/services/financial-entry"
-import { financialEntrySchema, financialEntryDefaults, toFinancialEntryPayload } from "../domain"
+import {
+  financialEntrySchema,
+  financialEntryDefaults,
+  toFinancialEntryPayload,
+} from "../domain/schema"
 import { domainEvents } from "@/modules/core/domain-events"
 
 export function useFinancialEntryForm() {

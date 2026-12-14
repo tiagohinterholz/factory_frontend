@@ -10,13 +10,12 @@ import ListFilters from "@/modules/core/components/ListFilters"
 import ExportReportButton from "@/modules/core/components/ExportReportButton"
 import { formatDate, formatMoney } from "@/modules/core/utils/format"
 import {
-  FINANCIAL_ENTRY_TYPE_OPTIONS,
-  FINANCIAL_ENTRY_CATEGORY_OPTIONS,
   financialEntryStatusTone,
   financialEntryCanAct,
   financialEntryTypeLabel,
   financialEntryCategoryLabel,
 } from "../domain"
+import { FINANCIAL_ENTRY_TYPE_OPTIONS, FINANCIAL_ENTRY_CATEGORY_OPTIONS } from "../domain/schema"
 import { paymentLabel } from "@/modules/order/domain"
 
 const STATUS_OPTIONS = [

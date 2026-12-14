@@ -27,9 +27,9 @@ export const budgetCanDuplicate = (status) =>
 
 // Data da "situação atual" — a que o back gravou pra esse status. Pendente não
 // tem data. `dates` já normalizado em camelCase pelo chamador.
-export function budgetStatusDate(status, { approvedAt, cancelledAt, validUntil } = {}) {
-  if (status === BUDGET_STATUS.APPROVED) return approvedAt ?? null
-  if (status === BUDGET_STATUS.CANCELLED) return cancelledAt ?? null
-  if (status === BUDGET_STATUS.EXPIRED) return validUntil ?? null
+export function budgetStatusDate(budget) {
+  if (budget?.status === BUDGET_STATUS.APPROVED) return budget.approved_at ?? null
+  if (budget?.status === BUDGET_STATUS.CANCELLED) return budget.cancelled_at ?? null
+  if (budget?.status === BUDGET_STATUS.EXPIRED) return budget.valid_until ?? null
   return null
 }

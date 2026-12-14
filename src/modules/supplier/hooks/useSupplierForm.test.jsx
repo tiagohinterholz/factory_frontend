@@ -6,7 +6,7 @@ import { ToastProvider } from "@/modules/core/feedback/ToastProvider"
 import { AuthProvider } from "@/modules/auth/context/AuthProvider"
 import { useSupplierForm } from "./useSupplierForm"
 import { SupplierService } from "../services/supplier"
-import { supplierDefaults } from "../domain"
+import { supplierDefaults } from "../domain/schema"
 
 const validValues = {
   ...supplierDefaults,

@@ -1,7 +1,8 @@
 import { useAuth } from "@/modules/auth/context/auth-context"
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { UserService } from "@/modules/user/services/user"
-import { userSchema, userDefaults, toUserPayload, userKeys } from "../domain"
+import { userKeys } from "../domain"
+import { userSchema, userDefaults, toUserPayload } from "../domain/schema"
 
 export function useUserForm() {
   const { businessId } = useAuth()

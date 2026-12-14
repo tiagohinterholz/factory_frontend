@@ -4,7 +4,7 @@ import {
   useBusinessLogo,
   BusinessHoursPanel,
 } from "@/modules/business"
-import { TAX_REGIME_OPTIONS } from "@/modules/business/domain"
+import { TAX_REGIME_OPTIONS } from "@/modules/business/domain/schema"
 import { usePermissions } from "@/modules/auth/hooks/usePermissions"
 import FormField from "@/modules/core/components/FormField"
 import { ADDRESS_COMPLEMENT_OPTIONS } from "@/modules/core/constants/address"

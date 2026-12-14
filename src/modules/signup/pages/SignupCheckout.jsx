@@ -7,7 +7,8 @@ import PrimaryButton from "@/modules/core/components/PrimaryButton"
 import { CNPJ_MASK, PHONE_MASK } from "@/modules/core/schemas/br-fields"
 import { StateCityFields, useAddressOptions } from "@/modules/location"
 import { useSignupForm } from "@/modules/signup/hooks/useSignupForm"
-import { planByCode, SIGNUP_STEP_1_FIELDS } from "@/modules/signup/domain"
+import { planByCode } from "@/modules/signup/domain"
+import { SIGNUP_STEP_1_FIELDS } from "@/modules/signup/domain/schema"
 
 const PAYMENT_METHODS = [
   { id: "PIX", label: "Pix", icon: QrCode },

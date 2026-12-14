@@ -37,27 +37,15 @@ export default function OrderEdit() {
     form,
     onSubmit,
     loading,
+    order,
     products,
     services,
-    status,
-    total,
-    productsTotal,
-    servicesTotal,
-    billingDate,
-    payment,
-    budgetId,
-    relatedClient,
-    relatedVehicle,
     financialEntryId,
     handleDelete,
     handleFinish,
   } = useOrderEditForm()
   const { productItems, serviceItems } = useOrderLines(id, products)
 
-  const canEditItems = orderCanEditItems(status)
-  // OS faturada: back já barra a edição, aqui só reflete isso na tela —
-  // campos gerais e submit ficam travados, só exibindo o valor.
-  const locked = orderIsBilled(status)
   const {
     register,
     watch,
@@ -80,9 +68,17 @@ export default function OrderEdit() {
   }
 
   if (loading) return <div className="p-6 text-center">Carregando...</div>
+  if (!order)
+    return <div className="p-6 text-center">Não foi possível carregar a ordem de serviço.</div>
 
-  const extraClientOption = relatedClientOption(relatedClient)
-  const extraVehicleOption = relatedVehicleOption(relatedVehicle)
+  const canEditItems = orderCanEditItems(order.status)
+  // OS faturada: back já barra a edição, aqui só reflete isso na tela —
+  // campos gerais e submit ficam travados, só exibindo o valor.
+  const locked = orderIsBilled(order.status)
+
+  const budgetId = idOf(order.budget)
+  const extraClientOption = relatedClientOption(order.client)
+  const extraVehicleOption = relatedVehicleOption(order.vehicle)
 
   return (
     <div className="p-6 space-y-8">
@@ -90,24 +86,24 @@ export default function OrderEdit() {
       <DocumentHeader
         title="Editar Ordem de Serviço"
         subtitle="Gestão técnica e faturamento"
-        status={status}
-        statusTone={orderStatusTone(status)}
+        status={order.status}
+        statusTone={orderStatusTone(order.status)}
         badges={[
-          { label: billingDate && `Faturado em ${formatDate(billingDate)}` },
-          { label: payment && `Pago: ${paymentLabel(payment)}`, tone: "success" },
+          { label: order.billing_date && `Faturado em ${formatDate(order.billing_date)}` },
+          { label: order.payment && `Pago: ${paymentLabel(order.payment)}`, tone: "success" },
         ]}
       >
         <RecordPdfButton
           request={() => OrderService.getOrderPdf(id)}
           label="Gerar ordem de serviço"
         />
-        <WhatsAppButton phone={relatedClient?.phone} label="WhatsApp" />
-        {orderCanFinish(status) && (
+        <WhatsAppButton phone={order.client?.phone} label="WhatsApp" />
+        {orderCanFinish(order.status) && (
           <HeaderAction variant="primary" icon={CheckCircle2} onClick={handleFinish}>
             Finalizar serviço
           </HeaderAction>
         )}
-        {orderCanInvoice(status) && (
+        {orderCanInvoice(order.status) && (
           <HeaderAction variant="success" onClick={() => setInvoiceOpen(true)}>
             Faturar OS
           </HeaderAction>
@@ -180,10 +176,10 @@ export default function OrderEdit() {
           {/* cada cartão só aparece se a OS faturada tiver pelo menos um item
           ativo do tipo correspondente — produto e serviço são rastreados
           (e emitidos) independentemente um do outro */}
-          {orderIsBilled(status) && products.length > 0 && (
+          {orderIsBilled(order.status) && products.length > 0 && (
             <FiscalDocumentPanel orderId={id} kind="product" />
           )}
-          {orderIsBilled(status) && services.length > 0 && (
+          {orderIsBilled(order.status) && services.length > 0 && (
             <FiscalDocumentPanel orderId={id} kind="service" />
           )}
 
@@ -208,7 +204,7 @@ export default function OrderEdit() {
             lines={products}
             items={productItems}
             editable={canEditItems}
-            subtotal={productsTotal}
+            subtotal={order.products_total}
             stockForLine={stockForLine}
             allowCreateProduct={canCreateProduct}
           />
@@ -217,18 +213,18 @@ export default function OrderEdit() {
             lines={services}
             items={serviceItems}
             editable={canEditItems}
-            subtotal={servicesTotal}
+            subtotal={order.services_total}
             services={allServices}
           />
 
           <div className="card-premium flex justify-between items-center">
             <span className="text-lg font-bold text-slate-800">Total geral</span>
-            <span className="text-2xl font-extrabold text-brand">{formatMoney(total)}</span>
+            <span className="text-2xl font-extrabold text-brand">{formatMoney(order.total)}</span>
           </div>
         </div>
       </div>
       <InvoiceOrderDialog
-        order={invoiceOpen ? { id, total } : null}
+        order={invoiceOpen ? { id, total: order.total } : null}
         onClose={() => setInvoiceOpen(false)}
       />
     </div>

@@ -1,7 +1,7 @@
 import { useAuth } from "@/modules/auth/context/auth-context"
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { SupplierService } from "@/modules/supplier/services/supplier"
-import { supplierSchema, supplierDefaults } from "../domain"
+import { supplierSchema, supplierDefaults } from "../domain/schema"
 import { domainEvents } from "@/modules/core/domain-events"
 
 export function useSupplierForm({ redirectTo = "/fornecedores", onSuccess } = {}) {

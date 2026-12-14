@@ -1,11 +1,8 @@
 import { useEffect } from "react"
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { VehicleModelService } from "@/modules/vehiclemodel"
-import {
-  vehicleModelSchema,
-  vehicleModelDefaults,
-  vehicleModelKeys,
-} from "@/modules/vehiclemodel/domain"
+import { vehicleModelKeys } from "@/modules/vehiclemodel/domain"
+import { vehicleModelSchema, vehicleModelDefaults } from "@/modules/vehiclemodel/domain/schema"
 import { manufacturerKeys } from "@/modules/manufacturer/domain"
 import { useManufacturerOptions } from "@/modules/core/hooks/options"
 import Modal from "@/modules/core/components/Modal"

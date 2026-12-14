@@ -3,7 +3,8 @@ import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf, toDateTimeLocalInput, activeItems } from "@/api/dto"
 import { BudgetService } from "@/modules/budget/services/budgets"
-import { budgetSchema, budgetDefaults, toBudgetPayload, budgetKeys } from "../domain"
+import { budgetKeys } from "../domain"
+import { budgetSchema, budgetDefaults, toBudgetPayload } from "../domain/schema"
 import { domainEvents } from "@/modules/core/domain-events"
 
 // dto da API -> shape do form (ids como string, valid_until como
@@ -87,17 +88,9 @@ export function useBudgetEditForm() {
     form,
     onSubmit,
     loading,
+    budget: data,
     products: activeItems(data?.budget_products),
     services: activeItems(data?.budget_services),
-    status: data?.status ?? "",
-    total: data?.total ?? "0.00",
-    productsTotal: data?.products_total ?? "0.00",
-    servicesTotal: data?.services_total ?? "0.00",
-    approvedAt: data?.approved_at ?? null,
-    cancelledAt: data?.cancelled_at ?? null,
-    validUntil: data?.valid_until ?? null,
-    relatedClient: data?.client ?? null,
-    relatedVehicle: data?.vehicle ?? null,
     handleDelete: remove.run,
     handleApprove: approve.run,
     approving: approve.pending,

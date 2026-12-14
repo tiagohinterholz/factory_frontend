@@ -10,7 +10,8 @@ import PrimaryButton from "@/modules/core/components/PrimaryButton"
 import { Plus, Trash2, PackageCheck, XCircle, Eye } from "lucide-react"
 import { formatDateTime, formatMoney } from "@/modules/core/utils/format"
 import DocumentHeader, { HeaderAction } from "@/modules/core/components/DocumentHeader"
-import { purchaseOrderStatusTone, purchaseOrderIsOpen, purchaseOrderItemDefaults } from "../domain"
+import { purchaseOrderStatusTone, purchaseOrderIsOpen, purchaseOrderStatusDate } from "../domain"
+import { purchaseOrderItemDefaults } from "../domain/schema"
 
 export default function PurchaseOrderEdit() {
   const { id } = useParams()
@@ -19,12 +20,7 @@ export default function PurchaseOrderEdit() {
     form,
     onSubmit,
     loading,
-    items,
-    status,
-    total,
-    receivedAt,
-    cancelledAt,
-    relatedSupplier,
+    purchaseOrder,
     addItem,
     savingItem,
     removeItem,
@@ -45,15 +41,17 @@ export default function PurchaseOrderEdit() {
   const { products: supplierProducts } = useSupplierRelations(supplierId)
 
   if (loading) return <div className="p-6 text-center">Carregando...</div>
+  if (!purchaseOrder)
+    return <div className="p-6 text-center">Não foi possível carregar o pedido de compra.</div>
 
-  const open = purchaseOrderIsOpen(status)
-  const statusDate =
-    status === "recebido" ? receivedAt : status === "cancelado" ? cancelledAt : null
+  const open = purchaseOrderIsOpen(purchaseOrder.status)
+  const statusDate = purchaseOrderStatusDate(purchaseOrder)
+  const items = purchaseOrder.items ?? []
 
   const supplierLabel = (supplier) => supplier?.corporate_name || `Fornecedor #${idOf(supplier)}`
-  const relatedSupplierOption = relatedSupplier && {
-    id: idOf(relatedSupplier),
-    name: supplierLabel(relatedSupplier),
+  const relatedSupplierOption = purchaseOrder.supplier && {
+    id: idOf(purchaseOrder.supplier),
+    name: supplierLabel(purchaseOrder.supplier),
   }
 
   const productOptions = supplierProducts.map((p) => ({
@@ -87,8 +85,8 @@ export default function PurchaseOrderEdit() {
       <DocumentHeader
         title={`Pedido de Compra #${id}`}
         subtitle="Ajuste os detalhes e itens"
-        status={status}
-        statusTone={purchaseOrderStatusTone(status)}
+        status={purchaseOrder.status}
+        statusTone={purchaseOrderStatusTone(purchaseOrder.status)}
         badges={[{ label: statusDate && formatDateTime(statusDate) }]}
       >
         {open && (
@@ -115,7 +113,7 @@ export default function PurchaseOrderEdit() {
             <h2 className="text-lg font-bold text-slate-800 mb-6">Informações Gerais</h2>
             {!open && (
               <p className="text-[13px] text-slate-500 -mt-4 mb-4">
-                Pedido {status} — edição bloqueada, só exibindo os dados.
+                Pedido {purchaseOrder.status} — edição bloqueada, só exibindo os dados.
               </p>
             )}
             <form onSubmit={onSubmit} className="space-y-4">
@@ -236,7 +234,9 @@ export default function PurchaseOrderEdit() {
 
           <div className="card-premium flex justify-between items-center">
             <span className="text-lg font-bold text-slate-800">Total geral</span>
-            <span className="text-2xl font-extrabold text-brand">{formatMoney(total)}</span>
+            <span className="text-2xl font-extrabold text-brand">
+              {formatMoney(purchaseOrder.total)}
+            </span>
           </div>
         </div>
       </div>

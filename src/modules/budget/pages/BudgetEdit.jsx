@@ -29,17 +29,9 @@ export default function BudgetEdit() {
     form,
     onSubmit,
     loading,
+    budget,
     products,
     services,
-    status,
-    total,
-    productsTotal,
-    servicesTotal,
-    approvedAt,
-    cancelledAt,
-    validUntil,
-    relatedClient,
-    relatedVehicle,
     handleDelete,
     handleApprove,
     approving,
@@ -73,20 +65,19 @@ export default function BudgetEdit() {
   }
 
   if (loading) return <div className="p-6 text-center">Carregando...</div>
+  if (!budget) return <div className="p-6 text-center">Não foi possível carregar o orçamento.</div>
 
-  const extraClientOption = relatedClientOption(relatedClient)
-  const extraVehicleOption = relatedVehicleOption(relatedVehicle)
+  const extraClientOption = relatedClientOption(budget.client)
+  const extraVehicleOption = relatedVehicleOption(budget.vehicle)
 
-  const isPending = budgetIsPending(status)
-  const canDuplicate = budgetCanDuplicate(status)
+  const isPending = budgetIsPending(budget.status)
+  const canDuplicate = budgetCanDuplicate(budget.status)
   // aprovado/cancelado/expirado: back já barra a edição, aqui só reflete isso
   // na tela — campos gerais e submit ficam travados, só exibindo o valor.
   const locked = !isPending
   // data da situação: aprovado -> approved_at, cancelado -> cancelled_at,
   // expirado -> valid_until (quando expirou). Pendente não tem data.
-  const actionDateLabel = formatDateTime(
-    budgetStatusDate(status, { approvedAt, cancelledAt, validUntil }),
-  )
+  const actionDateLabel = formatDateTime(budgetStatusDate(budget))
 
   return (
     <div className="p-6 space-y-8">
@@ -94,14 +85,14 @@ export default function BudgetEdit() {
       <DocumentHeader
         title="Editar Orçamento"
         subtitle="Ajuste os detalhes e itens"
-        status={status}
-        statusTone={budgetStatusTone(status)}
+        status={budget.status}
+        statusTone={budgetStatusTone(budget.status)}
         badges={[{ label: actionDateLabel }]}
       >
         <WhatsAppButton
-          phone={relatedClient?.phone}
+          phone={budget.client?.phone}
           label="Informar cliente"
-          message={`Olá${relatedClient?.first_name ? `, ${relatedClient.first_name}` : ""}! Seu orçamento #${id} está ${status} no valor de ${formatMoney(total)}.`}
+          message={`Olá${budget.client?.first_name ? `, ${budget.client.first_name}` : ""}! Seu orçamento #${id} está ${budget.status} no valor de ${formatMoney(budget.total)}.`}
         />
         <RecordPdfButton request={() => BudgetService.getBudgetPdf(id)} label="Gerar orçamento" />
         {canDuplicate && (
@@ -130,7 +121,7 @@ export default function BudgetEdit() {
             <h2 className="text-lg font-bold text-slate-800 mb-6">Informações Gerais</h2>
             {locked && (
               <p className="text-[13px] text-slate-500 -mt-4 mb-4">
-                Orçamento {status} — edição bloqueada, só exibindo os dados.
+                Orçamento {budget.status} — edição bloqueada, só exibindo os dados.
               </p>
             )}
             <form onSubmit={onSubmit} className="space-y-4">
@@ -176,7 +167,7 @@ export default function BudgetEdit() {
             lines={products}
             items={productItems}
             editable={isPending}
-            subtotal={productsTotal}
+            subtotal={budget.products_total}
             stockForLine={stockForLine}
             shortageNote="O orçamento não reserva estoque; a falta é anotada na OS quando ele for aprovado."
             allowCreateProduct={canCreateProduct}
@@ -186,13 +177,13 @@ export default function BudgetEdit() {
             lines={services}
             items={serviceItems}
             editable={isPending}
-            subtotal={servicesTotal}
+            subtotal={budget.services_total}
             services={allServices}
           />
 
           <div className="card-premium flex justify-between items-center">
             <span className="text-lg font-bold text-slate-800">Total geral</span>
-            <span className="text-2xl font-extrabold text-brand">{formatMoney(total)}</span>
+            <span className="text-2xl font-extrabold text-brand">{formatMoney(budget.total)}</span>
           </div>
         </div>
       </div>

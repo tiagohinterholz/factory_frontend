@@ -1,11 +1,11 @@
 import { useEffect } from "react"
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { ProductSubcategoryService } from "@/modules/productsubcategory/services/productsubcategory"
+import { productSubcategoryKeys } from "@/modules/productsubcategory/domain"
 import {
   productSubcategorySchema,
   productSubcategoryDefaults,
-  productSubcategoryKeys,
-} from "@/modules/productsubcategory/domain"
+} from "@/modules/productsubcategory/domain/schema"
 import { productCategoryKeys } from "@/modules/productcategory/domain"
 import { useProductCategoryOptions } from "@/modules/core/hooks/options"
 import Modal from "@/modules/core/components/Modal"

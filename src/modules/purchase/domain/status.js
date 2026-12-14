@@ -18,6 +18,14 @@ export const purchaseOrderStatusTone = (status) =>
 
 export const purchaseOrderIsOpen = (status) => status === PURCHASE_ORDER_STATUS.OPEN
 
+export function purchaseOrderStatusDate(purchaseOrder) {
+  if (purchaseOrder?.status === PURCHASE_ORDER_STATUS.RECEIVED)
+    return purchaseOrder.received_at ?? null
+  if (purchaseOrder?.status === PURCHASE_ORDER_STATUS.CANCELLED)
+    return purchaseOrder.cancelled_at ?? null
+  return null
+}
+
 // tipo/tom de cada linha do kardex (StockMovement) — mesmo espírito das
 // outras tabelas de status do domínio.
 const MOVEMENT_TYPE_LABELS = {

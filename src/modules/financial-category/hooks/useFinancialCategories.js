@@ -7,13 +7,8 @@ import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
 import { fetchAllPages } from "@/api/fetch-all-pages"
 import { idOf } from "@/api/dto"
 import { FinancialCategoryService } from "../services/financial-category"
-import {
-  financialCategoryKeys,
-  financialTagKeys,
-  financialSubcategoryKeys,
-  financialSubcategorySchema,
-  financialSubcategoryDefaults,
-} from "../domain"
+import { financialCategoryKeys, financialTagKeys, financialSubcategoryKeys } from "../domain"
+import { financialSubcategorySchema, financialSubcategoryDefaults } from "../domain/schema"
 
 export function useFinancialCategories() {
   const list = useResourceList({

@@ -3,7 +3,8 @@ import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf } from "@/api/dto"
 import { VehicleModelService } from "@/modules/vehiclemodel/services/vehiclemodel"
-import { vehicleModelSchema, vehicleModelDefaults, vehicleModelKeys } from "../domain"
+import { vehicleModelKeys } from "../domain"
+import { vehicleModelSchema, vehicleModelDefaults } from "../domain/schema"
 
 export function useVehicleModelEditForm() {
   const { id } = useParams()
