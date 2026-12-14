@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom"
 import { Edit2, Trash2 } from "lucide-react"
 import { useWorkService } from "../hooks/useWorkService"
-import { useSupplierOptions } from "@/modules/core/hooks/options"
+import { useSupplierOptions } from "@/modules/supplier"
 import { WorkServiceService } from "@/modules/workservice/services/workservice"
 import ListHeader from "@/modules/core/components/ListHeader"
 import ListTable from "@/modules/core/components/ListTable"

@@ -4,7 +4,7 @@ import FormField from "@/modules/core/components/FormField"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"
 import RelatedDataCard from "@/modules/core/components/RelatedDataCard"
 import { useProductCategoryEditForm } from "@/modules/productcategory/hooks/useProductCategoryEditForm"
-import { useProductSubcategoryOptionsByCategory } from "@/modules/core/hooks/options"
+import { useProductSubcategoryOptionsByCategory } from "../hooks/options"
 import { Tag, Layers, Trash2, Edit2 } from "lucide-react"
 
 export default function ProductCategoryEdit() {

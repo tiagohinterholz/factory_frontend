@@ -4,7 +4,7 @@ import Modal from "@/modules/core/components/Modal"
 import FormField from "@/modules/core/components/FormField"
 import SelectField from "@/modules/core/components/SelectField"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"
-import { useManufacturerOptions, useModelOptionsByManufacturer } from "@/modules/core/hooks/options"
+import { useManufacturerOptions, useModelOptionsByManufacturer } from "@/modules/manufacturer"
 import { fuelOptions, manufactureYearOptions, modelYearOptions } from "../constants/vehicle"
 
 export default function VehicleQuickCreateModal({ open, onClose, onCreated, clientId }) {

@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { useModelOptionsByManufacturer } from "@/modules/core/hooks/options"
+import { useModelOptionsByManufacturer } from "@/modules/manufacturer"
 import LiveSelect from "@/modules/core/components/LiveSelect"
 import ModelQuickCreateModal from "./ModelQuickCreateModal"
 

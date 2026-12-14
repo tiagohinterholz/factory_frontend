@@ -75,6 +75,25 @@ const appShell = {
   },
 }
 
+const coreHooks = {
+  files: ["src/modules/core/hooks/**/*.{js,jsx}"],
+  ignores: ["**/*.test.{js,jsx}"],
+  rules: {
+    "no-restricted-imports": [
+      "error",
+      {
+        patterns: [
+          {
+            regex: "^@/modules/(?!core/|auth/)",
+            message:
+              "core/hooks é genérico: o hook que conhece service/keys de um módulo mora no próprio módulo.",
+          },
+        ],
+      },
+    ],
+  },
+}
+
 const lightDomain = {
   files: ["src/modules/**/domain/*.js"],
   ignores: ["src/modules/**/domain/schema.js", "**/*.test.js"],
@@ -134,4 +153,5 @@ export default defineConfig([
   ...moduleBoundaries,
   appShell,
   lightDomain,
+  coreHooks,
 ])

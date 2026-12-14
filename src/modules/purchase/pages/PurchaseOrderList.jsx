@@ -4,7 +4,7 @@ import { usePurchaseOrder } from "../hooks/usePurchaseOrder"
 import ListHeader from "@/modules/core/components/ListHeader"
 import ListTable from "@/modules/core/components/ListTable"
 import ListFilters from "@/modules/core/components/ListFilters"
-import { useSupplierOptions } from "@/modules/core/hooks/options"
+import { useSupplierOptions } from "@/modules/supplier"
 import { formatDate, formatMoney } from "@/modules/core/utils/format"
 import { purchaseOrderStatusTone, purchaseOrderIsOpen } from "../domain"
 

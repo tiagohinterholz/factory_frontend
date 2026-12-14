@@ -2,3 +2,4 @@
 export { SupplierService } from "./services/supplier"
 export { default as SupplierLiveSelect } from "./components/SupplierLiveSelect"
 export { useSupplierRelations } from "./hooks/useSupplierRelations"
+export { useSupplierOptions } from "./hooks/options"

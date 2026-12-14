@@ -4,3 +4,4 @@
 export { OrderService } from "./services/order"
 export { useFinishOrder } from "./hooks/useFinishOrder"
 export { default as FiscalNoteDocuments } from "./components/FiscalNoteDocuments"
+export { useOrderOptionsByVehicle } from "./hooks/options"

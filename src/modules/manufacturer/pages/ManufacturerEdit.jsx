@@ -4,7 +4,7 @@ import FormField from "@/modules/core/components/FormField"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"
 import RelatedDataCard from "@/modules/core/components/RelatedDataCard"
 import { useManufacturerEditForm } from "@/modules/manufacturer/hooks/useManufacturerEditForm"
-import { useModelOptionsByManufacturer } from "@/modules/core/hooks/options"
+import { useModelOptionsByManufacturer } from "../hooks/options"
 import { Tag, Layers, Trash2, Edit2 } from "lucide-react"
 
 export default function ManufacturerEdit() {

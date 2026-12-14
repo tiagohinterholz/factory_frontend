@@ -7,7 +7,7 @@ import {
   productSubcategoryDefaults,
 } from "@/modules/productsubcategory/domain/schema"
 import { productCategoryKeys } from "@/modules/productcategory/domain"
-import { useProductCategoryOptions } from "@/modules/core/hooks/options"
+import { useProductCategoryOptions } from "@/modules/productcategory"
 import Modal from "@/modules/core/components/Modal"
 import FormField from "@/modules/core/components/FormField"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"
