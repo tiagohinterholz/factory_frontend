@@ -7,6 +7,7 @@ import { server } from "@/test/msw/server"
 import { API } from "@/test/msw/handlers"
 import { AuthProvider } from "./AuthProvider"
 import { useAuth } from "./auth-context"
+import { authStorage } from "@/api/auth-storage"
 
 let queryClient
 
@@ -62,12 +63,13 @@ describe("useAuth", () => {
 
     expect(result.current.user.email).toBe("x@x.com")
     expect(result.current.isAuthenticated).toBe(true)
-    expect(localStorage.getItem("access")).toBe("AT")
+    expect(authStorage.getAccess()).toBe("AT")
+    expect(localStorage.getItem("access")).toBe(null)
     expect(localStorage.getItem("refresh")).toBe(null)
   })
 
   it("logout() limpa a sessão", async () => {
-    localStorage.setItem("access", "AT")
+    authStorage.setAccess("AT")
     localStorage.setItem("user", JSON.stringify({ email: "y@y.com" }))
     server.use(http.post(`${API}/usuarios/logout/`, () => new HttpResponse(null, { status: 204 })))
 
@@ -79,12 +81,12 @@ describe("useAuth", () => {
     })
 
     expect(result.current.user).toBe(null)
-    expect(localStorage.getItem("access")).toBe(null)
+    expect(authStorage.getAccess()).toBe(null)
     expect(localStorage.getItem("user")).toBe(null)
   })
 
   it("logout() descarta o cache de dados da sessão anterior", async () => {
-    localStorage.setItem("access", "AT")
+    authStorage.setAccess("AT")
     localStorage.setItem("user", JSON.stringify({ email: "y@y.com", business_id: 1 }))
     server.use(http.post(`${API}/usuarios/logout/`, () => new HttpResponse(null, { status: 204 })))
     queryClient.setQueryData(["clients", "options"], [{ id: 1, display_name: "Cliente A" }])
@@ -133,5 +135,40 @@ describe("useAuth", () => {
 
     expect(queryClient.getQueryData(["landing"])).toEqual({ ok: true })
     expect(result.current.isAuthenticated).toBe(false)
+  })
+
+  it("logout em outra aba derruba a sessão desta", () => {
+    localStorage.setItem("user", JSON.stringify({ email: "y@y.com", business_id: 1 }))
+    authStorage.setAccess("AT")
+    queryClient.setQueryData(["clients", "options"], [{ id: 1 }])
+    const { result } = renderHook(() => useAuth(), { wrapper })
+
+    act(() => {
+      localStorage.removeItem("user")
+      window.dispatchEvent(
+        new StorageEvent("storage", { key: "user", newValue: null, storageArea: localStorage }),
+      )
+    })
+
+    expect(result.current.isAuthenticated).toBe(false)
+    expect(authStorage.getAccess()).toBe(null)
+    expect(queryClient.getQueryCache().getAll()).toHaveLength(0)
+  })
+
+  it("login com outro usuário em outra aba troca o usuário desta", () => {
+    localStorage.setItem("user", JSON.stringify({ email: "y@y.com", business_id: 1 }))
+    authStorage.setAccess("AT")
+    const { result } = renderHook(() => useAuth(), { wrapper })
+
+    const other = JSON.stringify({ email: "z@z.com", business_id: 2 })
+    act(() => {
+      localStorage.setItem("user", other)
+      window.dispatchEvent(
+        new StorageEvent("storage", { key: "user", newValue: other, storageArea: localStorage }),
+      )
+    })
+
+    expect(result.current.user.email).toBe("z@z.com")
+    expect(authStorage.getAccess()).toBe(null)
   })
 })

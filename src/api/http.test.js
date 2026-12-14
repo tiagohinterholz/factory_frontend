@@ -91,4 +91,38 @@ describe("http interceptors", () => {
     await expect(api.get("/boom")).rejects.toMatchObject({ response: { status: 500 } })
     expect(refreshCalls).toBe(0)
   })
+
+  it("sem access em memória e com usuário salvo, renova antes do primeiro request", async () => {
+    authStorage.setAccess(null)
+    localStorage.setItem("user", JSON.stringify({ email: "a@a" }))
+    let refreshCalls = 0
+    server.use(
+      http.get(`${API}/protected`, ({ request }) =>
+        request.headers.get("Authorization") === "Bearer NEW"
+          ? HttpResponse.json({ ok: true })
+          : new HttpResponse(null, { status: 401 }),
+      ),
+      http.post(`${API}/usuarios/refresh-token/`, () => {
+        refreshCalls++
+        return HttpResponse.json({ access: "NEW" })
+      }),
+    )
+
+    const results = await Promise.all([api.get("/protected"), api.get("/protected")])
+    expect(results.every((r) => r.data.ok)).toBe(true)
+    expect(refreshCalls).toBe(1)
+    expect(localStorage.getItem("access")).toBe(null)
+  })
+
+  it("sem sessão nenhuma, segue sem Authorization e sem refresh", async () => {
+    authStorage.setAccess(null)
+    server.use(
+      http.get(`${API}/ping`, ({ request }) =>
+        HttpResponse.json({ auth: request.headers.get("Authorization") }),
+      ),
+    )
+
+    const { data } = await api.get("/ping")
+    expect(data.auth).toBe(null)
+  })
 })
