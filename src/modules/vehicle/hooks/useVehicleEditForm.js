@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from "react-router-dom"
-import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
+import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
+import { vehicleKeys } from "@/modules/vehicle/domain/query-keys"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf } from "@/api/dto"
 import { VehicleService } from "@/modules/vehicle/services/vehicle"
@@ -28,10 +29,12 @@ export function useVehicleEditForm() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  const { form, onSubmit, loading } = useResourceForm({
+  const { form, onSubmit, loading } = useDetailForm({
     schema: vehicleSchema,
     defaultValues: vehicleDefaults,
-    load: async () => toVehicleForm(await VehicleService.getVehicleById(id)),
+    queryKey: vehicleKeys.detail(id),
+    queryFn: () => VehicleService.getVehicleById(id),
+    toForm: toVehicleForm,
     submit: (values) => VehicleService.updateVehicle(id, values),
     redirectTo: "/veiculos",
     invalidate: domainEvents.vehicleChanged(),

@@ -4,5 +4,6 @@ export const manufacturerKeys = {
   all: ["manufacturers"],
   lists: () => [...manufacturerKeys.all, "list"],
   list: (params) => [...manufacturerKeys.lists(), params],
+  detail: (id) => [...manufacturerKeys.all, "detail", id],
   modelsByManufacturer: (manufacturerId) => [...manufacturerKeys.all, "models", manufacturerId],
 }

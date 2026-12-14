@@ -1,29 +1,25 @@
 import { useState } from "react"
 import { Link, useParams } from "react-router-dom"
-import { useQueryClient } from "@tanstack/react-query"
 import { useOrderEditForm } from "../hooks/useOrderEditForm"
+import { useOrderLines } from "../hooks/useOrderLines"
 import { OrderService } from "../services/order"
 import BackLink from "@/modules/core/components/BackLink"
 import RecordPdfButton from "@/modules/core/components/RecordPdfButton"
 import WhatsAppButton from "@/modules/core/components/WhatsAppButton"
-import FiscalNotePanel from "@/modules/order/components/FiscalNotePanel"
+import FiscalDocumentPanel from "@/modules/order/components/FiscalDocumentPanel"
 import InvoiceOrderDialog from "@/modules/order/components/InvoiceOrderDialog"
-import ServiceFiscalNotePanel from "@/modules/order/components/ServiceFiscalNotePanel"
 import { useWorkServiceOptions } from "@/modules/core/hooks/options"
-import { useToast } from "@/modules/core/feedback/toast-context"
-import { parseApiError } from "@/api/parse-api-error"
 import { idOf } from "@/api/dto"
 import { formatMoney, formatDate } from "@/modules/core/utils/format"
 import FormField from "@/modules/core/components/FormField"
-import SelectField from "@/modules/core/components/SelectField"
 import { ClientLiveSelect } from "@/modules/client"
+import { relatedClientOption } from "@/modules/client/domain"
 import { useProductsStock } from "@/modules/product"
 import { VehicleLiveSelect } from "@/modules/vehicle"
+import { relatedVehicleOption } from "@/modules/vehicle/domain"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"
-import ServiceItemForm from "@/modules/core/components/ServiceItemForm"
-import ProductItemForm from "@/modules/core/components/ProductItemForm"
+import { ProductLinesCard, ServiceLinesCard } from "@/modules/core/components/LineItemCards"
 import { usePermissions } from "@/modules/auth/hooks/usePermissions"
-import EditableItemLine from "@/modules/core/components/EditableItemLine"
 import {
   paymentLabel,
   orderStatusTone,
@@ -32,13 +28,10 @@ import {
   orderCanInvoice,
   orderIsBilled,
 } from "@/modules/order/domain"
-import { domainEvents, invalidateKeys } from "@/modules/core/domain-events"
-import { CheckCircle2, Plus, Trash2, Wallet } from "lucide-react"
+import { CheckCircle2, Wallet } from "lucide-react"
 
 export default function OrderEdit() {
   const { id } = useParams()
-  const toast = useToast()
-  const queryClient = useQueryClient()
   const {
     form,
     onSubmit,
@@ -57,8 +50,8 @@ export default function OrderEdit() {
     financialEntryId,
     handleDelete,
     handleFinish,
-    refresh,
   } = useOrderEditForm()
+  const { productItems, serviceItems } = useOrderLines(id, products)
 
   const canEditItems = orderCanEditItems(status)
   // OS faturada: back já barra a edição, aqui só reflete isso na tela —
@@ -77,120 +70,18 @@ export default function OrderEdit() {
   const stockByProduct = useProductsStock(products.map((item) => idOf(item.product)))
   const { canCreateProduct } = usePermissions()
   const { workservice: allServices } = useWorkServiceOptions()
-
-  const [savingItem, setSavingItem] = useState(false)
+  const [invoiceOpen, setInvoiceOpen] = useState(false)
 
   function stockForLine(item) {
     const stock = stockByProduct.get(idOf(item.product))
     if (stock === undefined) return undefined
     return stock + Number(item.quantity)
   }
-  const [invoiceOpen, setInvoiceOpen] = useState(false)
-
-  function invalidateOrderCaches(productId) {
-    invalidateKeys(queryClient, domainEvents.orderItemChanged(productId))
-  }
-
-  function productOfLine(itemId) {
-    return idOf(products.find((item) => String(item.id) === String(itemId))?.product)
-  }
-
-  async function handleAddProduct(payload) {
-    setSavingItem(true)
-    try {
-      await OrderService.orderProductCreate(id, { ...payload, order_id: id })
-      refresh()
-      invalidateOrderCaches(payload.product_id)
-      return true
-    } catch (error) {
-      console.error(error)
-      toast.error(parseApiError(error, "Erro ao adicionar produto").message)
-      return false
-    } finally {
-      setSavingItem(false)
-    }
-  }
-
-  async function handleAddService(payload) {
-    setSavingItem(true)
-    try {
-      await OrderService.orderServiceCreate(id, { ...payload, order_id: id })
-      refresh()
-      invalidateOrderCaches()
-      return true
-    } catch (error) {
-      console.error(error)
-      toast.error(parseApiError(error, "Erro ao adicionar serviço").message)
-      return false
-    } finally {
-      setSavingItem(false)
-    }
-  }
-
-  async function handleUpdateProduct(itemId, payload) {
-    try {
-      await OrderService.orderProductUpdate(id, payload, itemId)
-      refresh()
-      invalidateOrderCaches(productOfLine(itemId))
-      return true
-    } catch (error) {
-      console.error(error)
-      toast.error(parseApiError(error, "Erro ao atualizar o produto").message)
-      return false
-    }
-  }
-
-  async function handleUpdateService(itemId, payload) {
-    try {
-      await OrderService.orderServiceUpdate(id, payload, itemId)
-      refresh()
-      invalidateOrderCaches()
-      return true
-    } catch (error) {
-      console.error(error)
-      toast.error(parseApiError(error, "Erro ao atualizar o serviço").message)
-      return false
-    }
-  }
-
-  async function handleDeleteProduct(itemId) {
-    try {
-      const productId = productOfLine(itemId)
-      await OrderService.orderProductDelete(id, itemId)
-      refresh()
-      invalidateOrderCaches(productId)
-    } catch (error) {
-      console.error(error)
-      toast.error(parseApiError(error, "Erro ao remover produto").message)
-    }
-  }
-
-  async function handleDeleteService(itemId) {
-    try {
-      await OrderService.orderServiceDelete(id, itemId)
-      refresh()
-      invalidateOrderCaches()
-    } catch (error) {
-      console.error(error)
-      toast.error(parseApiError(error, "Erro ao remover serviço").message)
-    }
-  }
 
   if (loading) return <div className="p-6 text-center">Carregando...</div>
 
-  const clientLabel = (client) => client?.display_name || `Cliente #${idOf(client)}`
-  const vehicleLabel = (vehicle) =>
-    vehicle?.manufacturer || vehicle?.model
-      ? `${vehicle.manufacturer ?? ""} ${vehicle.model ?? ""}`.trim()
-      : `Veículo #${idOf(vehicle)}`
-  const extraClientOption = relatedClient && {
-    id: idOf(relatedClient),
-    name: clientLabel(relatedClient),
-  }
-  const extraVehicleOption = relatedVehicle && {
-    id: idOf(relatedVehicle),
-    name: vehicleLabel(relatedVehicle),
-  }
+  const extraClientOption = relatedClientOption(relatedClient)
+  const extraVehicleOption = relatedVehicleOption(relatedVehicle)
 
   return (
     <div className="p-6 space-y-8">
@@ -310,8 +201,12 @@ export default function OrderEdit() {
           {/* cada cartão só aparece se a OS faturada tiver pelo menos um item
           ativo do tipo correspondente — produto e serviço são rastreados
           (e emitidos) independentemente um do outro */}
-          {orderIsBilled(status) && products.length > 0 && <FiscalNotePanel orderId={id} />}
-          {orderIsBilled(status) && services.length > 0 && <ServiceFiscalNotePanel orderId={id} />}
+          {orderIsBilled(status) && products.length > 0 && (
+            <FiscalDocumentPanel orderId={id} kind="product" />
+          )}
+          {orderIsBilled(status) && services.length > 0 && (
+            <FiscalDocumentPanel orderId={id} kind="service" />
+          )}
 
           {financialEntryId && (
             <Link
@@ -329,85 +224,23 @@ export default function OrderEdit() {
               Itens travados — a OS não está mais em andamento.
             </p>
           )}
-          <div className="card-premium">
-            <h2 className="text-lg font-bold text-slate-800 mb-6 flex items-center gap-2">
-              <Plus size={20} className="text-brand" /> Peças e Produtos
-            </h2>
+          <ProductLinesCard
+            title="Peças e Produtos"
+            lines={products}
+            items={productItems}
+            editable={canEditItems}
+            subtotal={productsTotal}
+            stockForLine={stockForLine}
+            allowCreateProduct={canCreateProduct}
+          />
 
-            {canEditItems && (
-              <ProductItemForm
-                saving={savingItem}
-                allowCreateProduct={canCreateProduct}
-                onAdd={handleAddProduct}
-              />
-            )}
-
-            <div className="divide-y divide-slate-100">
-              {products.map((item) => (
-                <EditableItemLine
-                  key={item.id}
-                  itemName={item.product?.name ?? "Produto"}
-                  quantity={item.quantity}
-                  unitPrice={item.unit_price}
-                  total={item.total}
-                  editable={canEditItems}
-                  availableStock={stockForLine(item)}
-                  onSave={(payload) => handleUpdateProduct(item.id, payload)}
-                  onDelete={() => handleDeleteProduct(item.id)}
-                />
-              ))}
-              {products.length === 0 && (
-                <p className="text-slate-400 py-4 text-center">Nenhum produto adicionado.</p>
-              )}
-            </div>
-
-            <div className="mt-4 pt-4 border-t border-slate-200 flex justify-between items-center text-sm">
-              <span className="font-semibold text-slate-500">Subtotal produtos</span>
-              <span className="font-bold text-slate-800">{formatMoney(productsTotal)}</span>
-            </div>
-          </div>
-
-          <div className="card-premium">
-            <h2 className="text-lg font-bold text-slate-800 mb-6 flex items-center gap-2">
-              <Plus size={20} className="text-brand" /> Mão de Obra e Serviços
-            </h2>
-
-            {canEditItems && (
-              <ServiceItemForm
-                services={allServices}
-                saving={savingItem}
-                onAdd={handleAddService}
-              />
-            )}
-
-            <div className="divide-y divide-slate-100">
-              {services.map((item) => (
-                <EditableItemLine
-                  key={item.id}
-                  itemName={item.name ?? item.service?.name ?? "Serviço"}
-                  badge={
-                    !item.service && (
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase text-slate-500">
-                        Personalizado
-                      </span>
-                    )
-                  }
-                  unitPrice={item.unit_price}
-                  editable={canEditItems}
-                  onSave={(payload) => handleUpdateService(item.id, payload)}
-                  onDelete={() => handleDeleteService(item.id)}
-                />
-              ))}
-              {services.length === 0 && (
-                <p className="text-slate-400 py-4 text-center">Nenhum serviço adicionado.</p>
-              )}
-            </div>
-
-            <div className="mt-4 pt-4 border-t border-slate-200 flex justify-between items-center text-sm">
-              <span className="font-semibold text-slate-500">Subtotal serviços</span>
-              <span className="font-bold text-slate-800">{formatMoney(servicesTotal)}</span>
-            </div>
-          </div>
+          <ServiceLinesCard
+            lines={services}
+            items={serviceItems}
+            editable={canEditItems}
+            subtotal={servicesTotal}
+            services={allServices}
+          />
 
           <div className="card-premium flex justify-between items-center">
             <span className="text-lg font-bold text-slate-800">Total geral</span>
@@ -418,7 +251,6 @@ export default function OrderEdit() {
       <InvoiceOrderDialog
         order={invoiceOpen ? { id, total } : null}
         onClose={() => setInvoiceOpen(false)}
-        onInvoiced={() => refresh()}
       />
     </div>
   )

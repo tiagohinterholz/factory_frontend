@@ -1,6 +1,5 @@
-import { useState, useCallback } from "react"
 import { useParams } from "react-router-dom"
-import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
+import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf, toDateInput } from "@/api/dto"
 import { FinancialEntryService } from "@/modules/financial-entry/services/financial-entry"
@@ -8,6 +7,7 @@ import {
   financialEntryEditSchema,
   toFinancialEntryUpdatePayload,
   financialEntryIsAutomatic,
+  financialEntryKeys,
 } from "../domain"
 import { domainEvents } from "@/modules/core/domain-events"
 
@@ -29,39 +29,10 @@ function toFinancialEntryForm(data) {
 export function useFinancialEntryEditForm() {
   const { id } = useParams()
 
-  // status, tipo, vínculo de origem e datas de ação são somente leitura
-  // aqui; vivem fora do form.
-  const [meta, setMeta] = useState({
-    entryType: "",
-    status: "",
-    paymentDate: null,
-    paymentMethod: null,
-    installments: null,
-    cancelledAt: null,
-    order: null,
-    supplier: null,
-    financialCategory: null,
-  })
-
-  const fetchMeta = useCallback(async () => {
-    const data = await FinancialEntryService.getFinancialEntryById(id)
-    setMeta({
-      entryType: data.entry_type ?? "",
-      status: data.status ?? "",
-      paymentDate: data.payment_date ?? null,
-      paymentMethod: data.payment_method ?? null,
-      installments: data.installments ?? null,
-      cancelledAt: data.cancelled_at ?? null,
-      order: data.order ?? null,
-      supplier: data.supplier ?? null,
-      financialCategory: data.financial_category ?? null,
-    })
-    return data
-  }, [id])
-
-  const isAutomatic = financialEntryIsAutomatic(meta)
-
-  const { form, onSubmit, loading } = useResourceForm({
+  const { form, onSubmit, loading, data } = useDetailForm({
+    queryKey: financialEntryKeys.detail(id),
+    queryFn: () => FinancialEntryService.getFinancialEntryById(id),
+    toForm: toFinancialEntryForm,
     schema: financialEntryEditSchema,
     defaultValues: {
       category: "",
@@ -72,7 +43,6 @@ export function useFinancialEntryEditForm() {
       amount: "",
       due_date: "",
     },
-    load: async () => toFinancialEntryForm(await fetchMeta()),
     submit: (values) =>
       FinancialEntryService.updateFinancialEntry(
         id,
@@ -83,6 +53,19 @@ export function useFinancialEntryEditForm() {
     errorFallback: "Erro ao atualizar o lançamento",
   })
 
+  const meta = {
+    entryType: data?.entry_type ?? "",
+    status: data?.status ?? "",
+    paymentDate: data?.payment_date ?? null,
+    paymentMethod: data?.payment_method ?? null,
+    installments: data?.installments ?? null,
+    cancelledAt: data?.cancelled_at ?? null,
+    order: data?.order ?? null,
+    supplier: data?.supplier ?? null,
+    financialCategory: data?.financial_category ?? null,
+  }
+  const isAutomatic = financialEntryIsAutomatic(meta)
+
   const cancel = useResourceAction({
     mutationFn: () => FinancialEntryService.cancelFinancialEntry(id),
     confirm: {
@@ -92,7 +75,6 @@ export function useFinancialEntryEditForm() {
       danger: true,
     },
     invalidate: domainEvents.financialEntryChanged(),
-    onSuccess: () => fetchMeta(),
     errorFallback: "Erro ao cancelar o lançamento.",
   })
 
@@ -112,6 +94,5 @@ export function useFinancialEntryEditForm() {
     financialCategory: meta.financialCategory,
     isAutomatic,
     handleCancel: cancel.run,
-    refetchMeta: fetchMeta,
   }
 }

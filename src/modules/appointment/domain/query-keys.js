@@ -5,4 +5,5 @@ export const appointmentKeys = {
   all: ["appointments"],
   lists: () => [...appointmentKeys.all, "list"],
   list: (params) => [...appointmentKeys.lists(), params],
+  detail: (id) => [...appointmentKeys.all, "detail", id],
 }

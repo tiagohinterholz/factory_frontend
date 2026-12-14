@@ -1,35 +1,29 @@
 import { useState } from "react"
 import { useParams } from "react-router-dom"
-import { useQueryClient } from "@tanstack/react-query"
 import { useBudgetEditForm } from "../hooks/useBudgetEditForm"
-import { domainEvents, invalidateKeys } from "@/modules/core/domain-events"
+import { useBudgetLines } from "../hooks/useBudgetLines"
 import { BudgetService } from "../services/budgets"
 import BackLink from "@/modules/core/components/BackLink"
 import RecordPdfButton from "@/modules/core/components/RecordPdfButton"
 import WhatsAppButton from "@/modules/core/components/WhatsAppButton"
 import ApproveBudgetModal from "../components/ApproveBudgetModal"
 import { useWorkServiceOptions } from "@/modules/core/hooks/options"
-import { useToast } from "@/modules/core/feedback/toast-context"
-import { parseApiError } from "@/api/parse-api-error"
 import { idOf } from "@/api/dto"
 import FormField from "@/modules/core/components/FormField"
-import SelectField from "@/modules/core/components/SelectField"
 import { ClientLiveSelect } from "@/modules/client"
+import { relatedClientOption } from "@/modules/client/domain"
 import { useProductsStock } from "@/modules/product"
 import { VehicleLiveSelect } from "@/modules/vehicle"
+import { relatedVehicleOption } from "@/modules/vehicle/domain"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"
-import ServiceItemForm from "@/modules/core/components/ServiceItemForm"
-import ProductItemForm from "@/modules/core/components/ProductItemForm"
+import { ProductLinesCard, ServiceLinesCard } from "@/modules/core/components/LineItemCards"
 import { usePermissions } from "@/modules/auth/hooks/usePermissions"
-import EditableItemLine from "@/modules/core/components/EditableItemLine"
-import { Plus, Trash2, CheckCircle, XCircle, Copy } from "lucide-react"
+import { CheckCircle, XCircle, Copy } from "lucide-react"
 import { formatDateTime, formatMoney } from "@/modules/core/utils/format"
 import { budgetStatusTone, budgetIsPending, budgetCanDuplicate, budgetStatusDate } from "../domain"
 
 export default function BudgetEdit() {
   const { id } = useParams()
-  const toast = useToast()
-  const queryClient = useQueryClient()
   const {
     form,
     onSubmit,
@@ -50,8 +44,8 @@ export default function BudgetEdit() {
     approving,
     handleCancel,
     handleDuplicate,
-    refresh,
   } = useBudgetEditForm()
+  const { productItems, serviceItems } = useBudgetLines(id)
   const {
     register,
     watch,
@@ -64,14 +58,12 @@ export default function BudgetEdit() {
 
   const stockByProduct = useProductsStock(products.map((item) => idOf(item.product)))
   const { canCreateProduct } = usePermissions()
+  const { workservice: allServices } = useWorkServiceOptions()
+  const [approveOpen, setApproveOpen] = useState(false)
 
   function stockForLine(item) {
     return stockByProduct.get(idOf(item.product))
   }
-  const { workservice: allServices } = useWorkServiceOptions()
-
-  const [approveOpen, setApproveOpen] = useState(false)
-  const [savingItem, setSavingItem] = useState(false)
 
   // handleApprove faz o toast/erro; retorno truthy = ok -> fecha o modal,
   // falsy -> mantém aberto pro usuário tentar de novo.
@@ -79,105 +71,10 @@ export default function BudgetEdit() {
     if (await handleApprove(serviceDate)) setApproveOpen(false)
   }
 
-  function invalidateBudgetCaches() {
-    invalidateKeys(queryClient, domainEvents.budgetItemChanged())
-  }
-
-  async function handleAddProduct(payload) {
-    setSavingItem(true)
-    try {
-      await BudgetService.budgetProductCreate(id, { ...payload, budget_id: id })
-      refresh()
-      invalidateBudgetCaches()
-      return true
-    } catch (error) {
-      console.error(error)
-      toast.error(parseApiError(error, "Erro ao adicionar produto").message)
-      return false
-    } finally {
-      setSavingItem(false)
-    }
-  }
-
-  async function handleAddService(payload) {
-    setSavingItem(true)
-    try {
-      await BudgetService.budgetServiceCreate(id, { ...payload, budget_id: id })
-      refresh()
-      invalidateBudgetCaches()
-      return true
-    } catch (error) {
-      console.error(error)
-      toast.error(parseApiError(error, "Erro ao adicionar serviço").message)
-      return false
-    } finally {
-      setSavingItem(false)
-    }
-  }
-
-  async function handleUpdateProduct(itemId, payload) {
-    try {
-      await BudgetService.budgetProductUpdate(id, payload, itemId)
-      refresh()
-      invalidateBudgetCaches()
-      return true
-    } catch (error) {
-      console.error(error)
-      toast.error(parseApiError(error, "Erro ao atualizar o produto").message)
-      return false
-    }
-  }
-
-  async function handleUpdateService(itemId, payload) {
-    try {
-      await BudgetService.budgetServiceUpdate(id, payload, itemId)
-      refresh()
-      invalidateBudgetCaches()
-      return true
-    } catch (error) {
-      console.error(error)
-      toast.error(parseApiError(error, "Erro ao atualizar o serviço").message)
-      return false
-    }
-  }
-
-  async function handleDeleteProduct(itemId) {
-    try {
-      await BudgetService.budgetProductDelete(id, itemId)
-      refresh()
-      invalidateBudgetCaches()
-    } catch (error) {
-      console.error(error)
-      toast.error(parseApiError(error, "Erro ao remover produto").message)
-    }
-  }
-
-  async function handleDeleteService(itemId) {
-    try {
-      await BudgetService.budgetServiceDelete(id, itemId)
-      refresh()
-      invalidateBudgetCaches()
-    } catch (error) {
-      console.error(error)
-      toast.error(parseApiError(error, "Erro ao remover serviço").message)
-    }
-  }
-
   if (loading) return <div className="p-6 text-center">Carregando...</div>
 
-  const clientLabel = (client) => client?.display_name || `Cliente #${idOf(client)}`
-  const vehicleLabel = (vehicle) =>
-    vehicle?.manufacturer || vehicle?.model
-      ? `${vehicle.manufacturer ?? ""} ${vehicle.model ?? ""}`.trim()
-      : `Veículo #${idOf(vehicle)}`
-  const extraClientOption = relatedClient && {
-    id: idOf(relatedClient),
-    name: clientLabel(relatedClient),
-  }
-  const extraVehicleOption = relatedVehicle && {
-    id: idOf(relatedVehicle),
-    name: vehicleLabel(relatedVehicle),
-  }
+  const extraClientOption = relatedClientOption(relatedClient)
+  const extraVehicleOption = relatedVehicleOption(relatedVehicle)
 
   const isPending = budgetIsPending(status)
   const canDuplicate = budgetCanDuplicate(status)
@@ -297,87 +194,24 @@ export default function BudgetEdit() {
         </div>
 
         <div className="lg:col-span-2 space-y-8">
-          <div className="card-premium">
-            <h2 className="text-lg font-bold text-slate-800 mb-6 flex items-center gap-2">
-              <Plus size={20} className="text-brand" /> Produtos e Peças
-            </h2>
+          <ProductLinesCard
+            title="Produtos e Peças"
+            lines={products}
+            items={productItems}
+            editable={isPending}
+            subtotal={productsTotal}
+            stockForLine={stockForLine}
+            shortageNote="O orçamento não reserva estoque; a falta é anotada na OS quando ele for aprovado."
+            allowCreateProduct={canCreateProduct}
+          />
 
-            {isPending && (
-              <ProductItemForm
-                saving={savingItem}
-                allowCreateProduct={canCreateProduct}
-                shortageNote="O orçamento não reserva estoque; a falta é anotada na OS quando ele for aprovado."
-                onAdd={handleAddProduct}
-              />
-            )}
-
-            <div className="divide-y divide-slate-100">
-              {products.map((item) => (
-                <EditableItemLine
-                  key={item.id}
-                  itemName={item.product?.name ?? "Produto"}
-                  quantity={item.quantity}
-                  unitPrice={item.unit_price}
-                  total={item.total}
-                  editable={isPending}
-                  availableStock={stockForLine(item)}
-                  shortageNote="O orçamento não reserva estoque; a falta é anotada na OS quando ele for aprovado."
-                  onSave={(payload) => handleUpdateProduct(item.id, payload)}
-                  onDelete={() => handleDeleteProduct(item.id)}
-                />
-              ))}
-              {products.length === 0 && (
-                <p className="text-slate-400 py-4 text-center">Nenhum produto adicionado.</p>
-              )}
-            </div>
-
-            <div className="mt-4 pt-4 border-t border-slate-200 flex justify-between items-center text-sm">
-              <span className="font-semibold text-slate-500">Subtotal produtos</span>
-              <span className="font-bold text-slate-800">{formatMoney(productsTotal)}</span>
-            </div>
-          </div>
-
-          <div className="card-premium">
-            <h2 className="text-lg font-bold text-slate-800 mb-6 flex items-center gap-2">
-              <Plus size={20} className="text-brand" /> Mão de Obra e Serviços
-            </h2>
-
-            {isPending && (
-              <ServiceItemForm
-                services={allServices}
-                saving={savingItem}
-                onAdd={handleAddService}
-              />
-            )}
-
-            <div className="divide-y divide-slate-100">
-              {services.map((item) => (
-                <EditableItemLine
-                  key={item.id}
-                  itemName={item.name ?? item.service?.name ?? "Serviço"}
-                  badge={
-                    !item.service && (
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase text-slate-500">
-                        Personalizado
-                      </span>
-                    )
-                  }
-                  unitPrice={item.unit_price}
-                  editable={isPending}
-                  onSave={(payload) => handleUpdateService(item.id, payload)}
-                  onDelete={() => handleDeleteService(item.id)}
-                />
-              ))}
-              {services.length === 0 && (
-                <p className="text-slate-400 py-4 text-center">Nenhum serviço adicionado.</p>
-              )}
-            </div>
-
-            <div className="mt-4 pt-4 border-t border-slate-200 flex justify-between items-center text-sm">
-              <span className="font-semibold text-slate-500">Subtotal serviços</span>
-              <span className="font-bold text-slate-800">{formatMoney(servicesTotal)}</span>
-            </div>
-          </div>
+          <ServiceLinesCard
+            lines={services}
+            items={serviceItems}
+            editable={isPending}
+            subtotal={servicesTotal}
+            services={allServices}
+          />
 
           <div className="card-premium flex justify-between items-center">
             <span className="text-lg font-bold text-slate-800">Total geral</span>

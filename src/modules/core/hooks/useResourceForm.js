@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useNavigate } from "react-router-dom"
@@ -10,7 +9,6 @@ import { invalidateKeys } from "@/api/invalidate-keys"
 // Form genérico de módulo. O módulo passa:
 //   schema        — zod
 //   defaultValues — valores iniciais (create)
-//   load          — async () => registro  (edit: carrega e faz form.reset)
 //   submit        — async (values) => resultado  (create OU update, o módulo decide)
 //   redirectTo    — pra onde navegar no sucesso: string, ou função que recebe o
 //                   resultado do submit e devolve o caminho (ex.: ir pro
@@ -26,7 +24,6 @@ import { invalidateKeys } from "@/api/invalidate-keys"
 export function useResourceForm({
   schema,
   defaultValues,
-  load,
   submit,
   redirectTo,
   invalidate,
@@ -36,29 +33,8 @@ export function useResourceForm({
   const navigate = useNavigate()
   const toast = useToast()
   const queryClient = useQueryClient()
-  const [loading, setLoading] = useState(Boolean(load))
 
   const form = useForm({ resolver: zodResolver(schema), defaultValues })
-
-  useEffect(() => {
-    if (!load) return
-    let alive = true
-    load()
-      .then((record) => {
-        if (alive) form.reset(record)
-      })
-      .catch((error) => {
-        if (alive)
-          toast.error(parseApiError(error, "Não foi possível carregar o registro.").message)
-      })
-      .finally(() => {
-        if (alive) setLoading(false)
-      })
-    return () => {
-      alive = false
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
@@ -88,5 +64,5 @@ export function useResourceForm({
     }
   })
 
-  return { form, onSubmit, loading }
+  return { form, onSubmit }
 }

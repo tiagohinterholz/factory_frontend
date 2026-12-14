@@ -5,6 +5,7 @@ import { useOrderOptionsByVehicle } from "@/modules/core/hooks/options"
 import FormField from "@/modules/core/components/FormField"
 import SelectField from "@/modules/core/components/SelectField"
 import { ClientLiveSelect } from "@/modules/client"
+import { clientLabel, relatedClientOption } from "@/modules/client/domain"
 import { VehicleLiveSelect } from "@/modules/vehicle"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"
 import WhatsAppButton from "@/modules/core/components/WhatsAppButton"
@@ -98,7 +99,6 @@ export default function AppointmentDetail() {
 
   // rótulo da <option> de fallback a partir do registro cru do detalhe (ora
   // aninhado, ora id cru — degrada pra "#id" quando não tem o nome)
-  const clientLabel = (client) => client?.display_name || `Cliente #${idOf(client)}`
   const vehicleLabel = (vehicle) =>
     vehicle?.model || vehicle?.manufacturer
       ? `${vehicle.manufacturer ?? ""} ${vehicle.model ?? ""} ${vehicle.year ?? ""}`.trim()
@@ -108,10 +108,7 @@ export default function AppointmentDetail() {
     return `OS ${idOf(order)}${plate ? ` - ${plate}` : ""}`
   }
 
-  const extraClientOption = relatedClient && {
-    id: idOf(relatedClient),
-    name: clientLabel(relatedClient),
-  }
+  const extraClientOption = relatedClientOption(relatedClient)
   const extraVehicleOption = relatedVehicle && {
     id: idOf(relatedVehicle),
     name: vehicleLabel(relatedVehicle),

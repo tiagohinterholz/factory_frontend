@@ -1,7 +1,6 @@
-import { useState } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import { Edit2, Layers, Tag, Trash2 } from "lucide-react"
-import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
+import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import BackLink from "@/modules/core/components/BackLink"
 import FormField from "@/modules/core/components/FormField"
@@ -18,16 +17,12 @@ export default function FinancialCategoryEdit() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { canManageFinancialCategories } = usePermissions()
-  const [isSystem, setIsSystem] = useState(false)
-
-  const { form, onSubmit, loading } = useResourceForm({
+  const { form, onSubmit, loading, data } = useDetailForm({
+    queryKey: financialCategoryKeys.detail(id),
+    queryFn: () => FinancialCategoryService.getCategory(id),
+    toForm: (category) => ({ name: category.name ?? "", is_active: category.is_active ?? true }),
     schema: financialCategorySchema,
     defaultValues: financialCategoryDefaults,
-    load: async () => {
-      const data = await FinancialCategoryService.getCategory(id)
-      setIsSystem(Boolean(data.is_system))
-      return { name: data.name ?? "", is_active: data.is_active ?? true }
-    },
     submit: (values) => FinancialCategoryService.updateCategory(id, values),
     invalidate: [financialCategoryKeys.all],
     errorFallback: "Erro ao atualizar categoria",
@@ -51,6 +46,7 @@ export default function FinancialCategoryEdit() {
     formState: { errors, isSubmitting },
   } = form
   const readOnly = !canManageFinancialCategories
+  const isSystem = Boolean(data?.is_system)
 
   if (loading) {
     return <p className="p-6 text-slate-500 font-medium">Carregando...</p>
