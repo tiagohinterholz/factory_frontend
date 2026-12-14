@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest"
+import { useState } from "react"
 import { screen, fireEvent } from "@testing-library/react"
 import { renderWithProviders } from "@/test/render"
 import Sidebar from "./Sidebar"
@@ -216,5 +217,47 @@ describe("<Sidebar>", () => {
       "href",
       "/financeiro/relatorios",
     )
+  })
+})
+
+describe("<Sidebar> estado dos grupos", () => {
+  beforeEach(() => {
+    localStorage.setItem(
+      "user",
+      JSON.stringify({ email: "a@a.com", business_id: 3, role: "admin" }),
+    )
+  })
+
+  it("abre já expandido o grupo da rota atual", () => {
+    renderWithProviders(
+      <Sidebar collapsed={false} onToggleCollapse={noop} mobileOpen={false} onCloseMobile={noop} />,
+      { route: "/subcategorias-produto" },
+    )
+
+    expect(screen.getByRole("link", { name: "Subcategorias" })).toHaveClass("text-white")
+    expect(screen.queryByRole("link", { name: "Marcas" })).not.toBeInTheDocument()
+  })
+
+  it("recolhida, clicar num grupo expande a sidebar e abre o grupo", () => {
+    function CollapsibleSidebar() {
+      const [collapsed, setCollapsed] = useState(true)
+      return (
+        <Sidebar
+          collapsed={collapsed}
+          onToggleCollapse={() => setCollapsed((current) => !current)}
+          mobileOpen={false}
+          onCloseMobile={noop}
+        />
+      )
+    }
+    renderWithProviders(<CollapsibleSidebar />)
+
+    fireEvent.click(screen.getByRole("button", { name: /^veículos$/i }))
+
+    expect(screen.getByRole("button", { name: "Recolher menu" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    )
+    expect(screen.getByRole("link", { name: "Marcas" })).toBeInTheDocument()
   })
 })

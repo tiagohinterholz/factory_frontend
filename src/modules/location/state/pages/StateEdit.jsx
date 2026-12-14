@@ -5,7 +5,7 @@ import PrimaryButton from "@/modules/core/components/PrimaryButton"
 import RelatedDataCard from "@/modules/core/components/RelatedDataCard"
 import { useStateEditForm } from "@/modules/location/state/hooks/useStateEditForm"
 import { usePermissions } from "@/modules/auth/hooks/usePermissions"
-import { useCityOptionsByState } from "@/modules/core/hooks/options"
+import { useCityOptionsByState } from "@/modules/location/hooks/address-options"
 
 import { MapPin, Globe, Edit2, Milestone } from "lucide-react"
 

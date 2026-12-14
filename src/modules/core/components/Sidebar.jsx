@@ -1,92 +1,28 @@
 import { Link, useLocation } from "react-router-dom"
-import { useEffect, useState } from "react"
+import { Fragment, useEffect, useState } from "react"
 import { usePermissions } from "@/modules/auth/hooks/usePermissions"
+import { Factory, ChevronDown, ChevronRight, PanelLeftClose, PanelLeftOpen, X } from "lucide-react"
 import {
-  LayoutDashboard,
-  Users,
-  Car,
-  MapPin,
-  ClipboardList,
-  Boxes,
-  Factory,
-  FileText,
-  Calendar,
-  ChevronDown,
-  ChevronRight,
-  TrendingUp,
-  Settings,
-  PanelLeftClose,
-  PanelLeftOpen,
-  Wallet,
-  X,
-} from "lucide-react"
-
-const primaryItems = [
-  { path: "/dashboard", name: "Dashboard", icon: LayoutDashboard, permission: "canViewDashboard" },
-]
-
-const preVehicleItems = [
-  { path: "/clientes", name: "Clientes", icon: Users, permission: "canViewClients" },
-  {
-    path: "/agendamentos",
-    name: "Agendamentos",
-    icon: Calendar,
-    permission: "canViewAppointments",
-  },
-]
-
-const postVehicleItems = [
-  { path: "/orcamentos", name: "Orçamentos", icon: TrendingUp, permission: "canViewBudgets" },
-  { path: "/ordens", name: "Ordens de Serviço", icon: ClipboardList, permission: "canViewOrders" },
-]
+  buildSidebarNav,
+  groupsOf,
+  isGroup,
+  isGroupActive,
+  isLinkActive,
+  isVisible,
+} from "./sidebar-nav"
 
 export default function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onCloseMobile }) {
-  const location = useLocation()
-  const permissions = usePermissions()
-  const {
-    canManageLicenses,
-    canManageUsers,
-    canManagePurchases,
-    canViewVehicles,
-    canViewLocations,
-    canViewSupplies,
-    canViewBusiness,
-    canViewFinancial,
-    canViewFiscalNotes,
-    businessId,
-    userId,
-  } = permissions
-  const allowed = (items) => items.filter((item) => permissions[item.permission])
-  // /configuracoes/* é sempre "o meu negócio" — superusuário não tem um
-  // (400 no back), então nem mostra Gestão. Licenças aponta pra própria
-  // licença quando há negócio, ou pra navegação geral (/licencas) quando é
-  // o superusuário olhando negócios de terceiros.
-  const licencaPath = businessId ? "/configuracoes/licenca" : "/licencas"
-  const [locationOpen, setLocationOpen] = useState(
-    location.pathname.startsWith("/estados") || location.pathname.startsWith("/cidades"),
-  )
-  const [settingsOpen, setSettingsOpen] = useState(
-    ["/configuracoes", "/licencas", "/usuarios"].some((path) => location.pathname.startsWith(path)),
-  )
-  const [suppliesOpen, setSuppliesOpen] = useState(
-    [
-      "/fornecedores",
-      "/produtos",
-      "/categorias-produto",
-      "/subcategorias-produto",
-      "/servicos",
-      "/compras",
-    ].some((path) => location.pathname.startsWith(path)),
-  )
-  const [financialOpen, setFinancialOpen] = useState(location.pathname.startsWith("/financeiro"))
-  const [fiscalOpen, setFiscalOpen] = useState(location.pathname.startsWith("/notas-fiscais"))
-  const [vehicleOpen, setVehicleOpen] = useState(
-    ["/veiculos", "/marcas", "/modelos"].some((path) => location.pathname.startsWith(path)),
+  const { pathname } = useLocation()
+  const nav = buildSidebarNav(usePermissions())
+  const [openGroups, setOpenGroups] = useState(
+    () =>
+      new Set(
+        groupsOf(nav)
+          .filter((group) => isGroupActive(group, pathname))
+          .map((group) => group.id),
+      ),
   )
 
-  const isActive = (path) => location.pathname.startsWith(path)
-
-  // Esc fecha o drawer no mobile
   useEffect(() => {
     if (!mobileOpen) return
     const onKey = (event) => {
@@ -96,68 +32,118 @@ export default function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onClo
     return () => window.removeEventListener("keydown", onKey)
   }, [mobileOpen, onCloseMobile])
 
-  // Recolhida, clicar num grupo re-expande a sidebar e abre o grupo.
-  const handleGroup = (setter) => () => {
-    if (collapsed) {
-      onToggleCollapse()
-      setter(true)
-    } else {
-      setter((current) => !current)
-    }
+  const toggleGroup = (id) => {
+    if (collapsed) onToggleCollapse()
+    setOpenGroups((current) => {
+      const next = new Set(current)
+      if (collapsed || !next.has(id)) next.add(id)
+      else next.delete(id)
+      return next
+    })
   }
 
-  const renderNavItem = ({ path, name, icon: Icon }) => (
-    <Link
-      key={path}
-      to={path}
-      onClick={onCloseMobile}
-      title={collapsed ? name : undefined}
-      className={`flex items-center gap-3 px-4 py-3 rounded-xl transition duration-300 group ${
-        collapsed ? "lg:justify-center lg:px-0" : ""
-      } ${
-        isActive(path) ? "bg-brand text-white" : "text-slate-400 hover:bg-white/5 hover:text-white"
-      }`}
-    >
-      <Icon
-        className={`w-5 h-5 shrink-0 ${
-          isActive(path) ? "text-white" : "text-slate-500 group-hover:text-white"
-        }`}
-      />
-      <span className={`font-medium text-[15px] ${collapsed ? "lg:hidden" : ""}`}>{name}</span>
-    </Link>
-  )
-
-  const renderGroupButton = (label, Icon, open, activePaths, onClick) => {
-    const highlighted = open || activePaths.some((path) => isActive(path))
+  const renderNavItem = ({ path, label, icon: Icon }) => {
+    const active = pathname.startsWith(path)
     return (
-      <button
-        onClick={onClick}
+      <Link
+        key={path}
+        to={path}
+        onClick={onCloseMobile}
         title={collapsed ? label : undefined}
-        className={`w-full flex justify-between items-center px-4 py-3 rounded-xl transition duration-300 group ${
+        className={`flex items-center gap-3 px-4 py-3 rounded-xl transition duration-300 group ${
           collapsed ? "lg:justify-center lg:px-0" : ""
-        } ${
-          highlighted ? "text-white bg-white/5" : "text-slate-400 hover:bg-white/5 hover:text-white"
-        }`}
+        } ${active ? "bg-brand text-white" : "text-slate-400 hover:bg-white/5 hover:text-white"}`}
       >
-        <div className="flex items-center gap-3">
-          <Icon
-            className={`w-5 h-5 shrink-0 ${
-              highlighted ? "text-white" : "text-slate-500 group-hover:text-white"
-            }`}
-          />
-          <span className={`font-medium text-[15px] ${collapsed ? "lg:hidden" : ""}`}>{label}</span>
-        </div>
-        <span className={collapsed ? "lg:hidden" : ""}>
-          {open ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-        </span>
-      </button>
+        <Icon
+          className={`w-5 h-5 shrink-0 ${
+            active ? "text-white" : "text-slate-500 group-hover:text-white"
+          }`}
+        />
+        <span className={`font-medium text-[15px] ${collapsed ? "lg:hidden" : ""}`}>{label}</span>
+      </Link>
     )
   }
 
-  const subLinkClass = (activeCondition) =>
-    `block py-2 text-sm transition duration-300 ${
-      activeCondition ? "text-white font-medium" : "text-slate-500 hover:text-white"
-    }`
+  const renderSubItems = (children) =>
+    children.filter(isVisible).map((child) =>
+      isGroup(child) ? (
+        <div key={child.id} className="ml-3 space-y-1 border-l border-slate-800 pl-3">
+          {renderSubItems(child.children)}
+        </div>
+      ) : (
+        <Link
+          key={child.path}
+          to={child.path}
+          onClick={onCloseMobile}
+          className={`block py-2 text-sm transition duration-300 ${
+            isLinkActive(child, pathname)
+              ? "text-white font-medium"
+              : "text-slate-500 hover:text-white"
+          }`}
+        >
+          {child.label}
+        </Link>
+      ),
+    )
+
+  const renderGroup = (group) => {
+    const { id, label, icon: Icon, children } = group
+    const open = openGroups.has(id)
+    const highlighted = open || isGroupActive(group, pathname)
+    return (
+      <>
+        <button
+          onClick={() => toggleGroup(id)}
+          title={collapsed ? label : undefined}
+          className={`w-full flex justify-between items-center px-4 py-3 rounded-xl transition duration-300 group ${
+            collapsed ? "lg:justify-center lg:px-0" : ""
+          } ${
+            highlighted
+              ? "text-white bg-white/5"
+              : "text-slate-400 hover:bg-white/5 hover:text-white"
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <Icon
+              className={`w-5 h-5 shrink-0 ${
+                highlighted ? "text-white" : "text-slate-500 group-hover:text-white"
+              }`}
+            />
+            <span className={`font-medium text-[15px] ${collapsed ? "lg:hidden" : ""}`}>
+              {label}
+            </span>
+          </div>
+          <span className={collapsed ? "lg:hidden" : ""}>
+            {open ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+          </span>
+        </button>
+
+        {open && !collapsed && (
+          <div className="ml-9 mt-1.5 space-y-1 border-l border-slate-800 pl-4 py-1">
+            {renderSubItems(children)}
+          </div>
+        )}
+      </>
+    )
+  }
+
+  const renderSection = (section, index) => {
+    const nodes = section.filter(isVisible)
+    if (nodes.length === 0) return null
+    if (index === 0) return <Fragment key={index}>{nodes.map(renderNavItem)}</Fragment>
+    if (!nodes.some(isGroup)) {
+      return (
+        <div key={index} className="pt-2 space-y-1.5">
+          {nodes.map(renderNavItem)}
+        </div>
+      )
+    }
+    return nodes.map((node) => (
+      <div key={node.id} className="pt-2">
+        {renderGroup(node)}
+      </div>
+    ))
+  }
 
   return (
     <>
@@ -199,298 +185,11 @@ export default function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onClo
         </div>
 
         <nav className="flex-1 space-y-1.5 overflow-y-auto no-scrollbar pr-1 scrollbar-thin">
-          {allowed(primaryItems).map(renderNavItem)}
-
-          <div className="space-y-1.5">{allowed(preVehicleItems).map(renderNavItem)}</div>
-
-          {canViewVehicles && (
-            <div className="pt-2">
-              {renderGroupButton(
-                "Veículos",
-                Car,
-                vehicleOpen,
-                ["/veiculos", "/marcas", "/modelos"],
-                handleGroup(setVehicleOpen),
-              )}
-
-              {vehicleOpen && !collapsed && (
-                <div className="ml-9 mt-1.5 space-y-1 border-l border-slate-800 pl-4 py-1">
-                  <Link
-                    to="/marcas"
-                    onClick={onCloseMobile}
-                    className={subLinkClass(isActive("/marcas"))}
-                  >
-                    Marcas
-                  </Link>
-                  <Link
-                    to="/modelos"
-                    onClick={onCloseMobile}
-                    className={subLinkClass(isActive("/modelos"))}
-                  >
-                    Modelos
-                  </Link>
-                  <Link
-                    to="/veiculos"
-                    onClick={onCloseMobile}
-                    className={subLinkClass(isActive("/veiculos"))}
-                  >
-                    Veículos
-                  </Link>
-                </div>
-              )}
-            </div>
-          )}
-
-          {canViewLocations && (
-            <div className="pt-2">
-              {renderGroupButton(
-                "Localização",
-                MapPin,
-                locationOpen,
-                ["/estados", "/cidades"],
-                handleGroup(setLocationOpen),
-              )}
-
-              {locationOpen && !collapsed && (
-                <div className="ml-9 mt-1.5 space-y-1 border-l border-slate-800 pl-4 py-1">
-                  <Link
-                    to="/estados"
-                    onClick={onCloseMobile}
-                    className={subLinkClass(isActive("/estados"))}
-                  >
-                    Estados
-                  </Link>
-                  <Link
-                    to="/cidades"
-                    onClick={onCloseMobile}
-                    className={subLinkClass(isActive("/cidades"))}
-                  >
-                    Cidades
-                  </Link>
-                </div>
-              )}
-            </div>
-          )}
-
-          {canViewSupplies && (
-            <div className="pt-2">
-              {renderGroupButton(
-                "Suprimentos",
-                Boxes,
-                suppliesOpen,
-                [
-                  "/fornecedores",
-                  "/produtos",
-                  "/categorias-produto",
-                  "/subcategorias-produto",
-                  "/servicos",
-                  "/compras",
-                ],
-                handleGroup(setSuppliesOpen),
-              )}
-
-              {suppliesOpen && !collapsed && (
-                <div className="ml-9 mt-1.5 space-y-1 border-l border-slate-800 pl-4 py-1">
-                  <Link
-                    to="/fornecedores"
-                    onClick={onCloseMobile}
-                    className={subLinkClass(isActive("/fornecedores"))}
-                  >
-                    Fornecedores
-                  </Link>
-                  <Link
-                    to="/produtos"
-                    onClick={onCloseMobile}
-                    className={subLinkClass(isActive("/produtos"))}
-                  >
-                    Produtos
-                  </Link>
-                  <div className="ml-3 space-y-1 border-l border-slate-800 pl-3">
-                    <Link
-                      to="/categorias-produto"
-                      onClick={onCloseMobile}
-                      className={subLinkClass(isActive("/categorias-produto"))}
-                    >
-                      Categorias
-                    </Link>
-                    <Link
-                      to="/subcategorias-produto"
-                      onClick={onCloseMobile}
-                      className={subLinkClass(isActive("/subcategorias-produto"))}
-                    >
-                      Subcategorias
-                    </Link>
-                  </div>
-                  <Link
-                    to="/servicos"
-                    onClick={onCloseMobile}
-                    className={subLinkClass(isActive("/servicos"))}
-                  >
-                    Serviços
-                  </Link>
-                  {canManagePurchases && (
-                    <Link
-                      to="/compras"
-                      onClick={onCloseMobile}
-                      className={subLinkClass(isActive("/compras"))}
-                    >
-                      Compras
-                    </Link>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-
-          <div className="pt-2 space-y-1.5">{allowed(postVehicleItems).map(renderNavItem)}</div>
-
-          {canViewFiscalNotes && (
-            <div className="pt-2">
-              {renderGroupButton(
-                "Notas Fiscais",
-                FileText,
-                fiscalOpen,
-                ["/notas-fiscais"],
-                handleGroup(setFiscalOpen),
-              )}
-
-              {fiscalOpen && !collapsed && (
-                <div className="ml-9 mt-1.5 space-y-1 border-l border-slate-800 pl-4 py-1">
-                  <Link
-                    to="/notas-fiscais/nfe"
-                    onClick={onCloseMobile}
-                    className={subLinkClass(isActive("/notas-fiscais/nfe"))}
-                  >
-                    NF-e
-                  </Link>
-                  <Link
-                    to="/notas-fiscais/nfse"
-                    onClick={onCloseMobile}
-                    className={subLinkClass(isActive("/notas-fiscais/nfse"))}
-                  >
-                    NFS-e
-                  </Link>
-                </div>
-              )}
-            </div>
-          )}
-
-          {canViewFinancial && (
-            <div className="pt-2">
-              {renderGroupButton(
-                "Financeiro",
-                Wallet,
-                financialOpen,
-                ["/financeiro"],
-                handleGroup(setFinancialOpen),
-              )}
-
-              {financialOpen && !collapsed && (
-                <div className="ml-9 mt-1.5 space-y-1 border-l border-slate-800 pl-4 py-1">
-                  <Link
-                    to="/financeiro"
-                    onClick={onCloseMobile}
-                    className={subLinkClass(
-                      isActive("/financeiro") &&
-                        ![
-                          "/financeiro/categorias",
-                          "/financeiro/tags",
-                          "/financeiro/relatorios",
-                        ].some((path) => location.pathname.startsWith(path)),
-                    )}
-                  >
-                    Lançamentos
-                  </Link>
-                  <Link
-                    to="/financeiro/categorias"
-                    onClick={onCloseMobile}
-                    className={subLinkClass(isActive("/financeiro/categorias"))}
-                  >
-                    Categorias
-                  </Link>
-                  <Link
-                    to="/financeiro/tags"
-                    onClick={onCloseMobile}
-                    className={subLinkClass(isActive("/financeiro/tags"))}
-                  >
-                    Tags
-                  </Link>
-                  <Link
-                    to="/financeiro/relatorios"
-                    onClick={onCloseMobile}
-                    className={subLinkClass(isActive("/financeiro/relatorios"))}
-                  >
-                    Relatórios
-                  </Link>
-                </div>
-              )}
-            </div>
-          )}
+          {nav.main.map(renderSection)}
         </nav>
 
         <div className="mt-8 pt-6 border-t border-white/5 space-y-1">
-          <div>
-            {renderGroupButton(
-              "Configurações",
-              Settings,
-              settingsOpen,
-              ["/configuracoes", "/licencas", "/usuarios"],
-              handleGroup(setSettingsOpen),
-            )}
-
-            {settingsOpen && !collapsed && (
-              <div className="ml-9 mt-1.5 space-y-1 border-l border-slate-800 pl-4 py-1">
-                {businessId && canViewBusiness && (
-                  <Link
-                    to="/configuracoes"
-                    onClick={onCloseMobile}
-                    className={subLinkClass(
-                      isActive("/configuracoes") &&
-                        !location.pathname.startsWith("/configuracoes/"),
-                    )}
-                  >
-                    Gestão
-                  </Link>
-                )}
-                {canManageLicenses && (
-                  <Link
-                    to={licencaPath}
-                    onClick={onCloseMobile}
-                    className={subLinkClass(isActive(licencaPath))}
-                  >
-                    Licenças
-                  </Link>
-                )}
-                {businessId && canViewBusiness && (
-                  <Link
-                    to="/configuracoes/certificado"
-                    onClick={onCloseMobile}
-                    className={subLinkClass(isActive("/configuracoes/certificado"))}
-                  >
-                    Certificado digital
-                  </Link>
-                )}
-                {canManageUsers && businessId && (
-                  <Link
-                    to="/usuarios"
-                    onClick={onCloseMobile}
-                    className={subLinkClass(isActive("/usuarios"))}
-                  >
-                    Usuários
-                  </Link>
-                )}
-                {!canManageUsers && businessId && userId && (
-                  <Link
-                    to={`/usuarios/${userId}`}
-                    onClick={onCloseMobile}
-                    className={subLinkClass(isActive(`/usuarios/${userId}`))}
-                  >
-                    Usuário
-                  </Link>
-                )}
-              </div>
-            )}
-          </div>
+          <div>{renderGroup(nav.footer)}</div>
 
           <button
             onClick={onToggleCollapse}

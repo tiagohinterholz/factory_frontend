@@ -6,9 +6,6 @@ import { OrderService } from "@/modules/order"
 import { orderKeys } from "@/modules/order/domain"
 import { WorkServiceService } from "@/modules/workservice"
 import { workServiceKeys } from "@/modules/workservice/domain"
-import { StateService } from "@/modules/location"
-import { stateKeys } from "@/modules/location/state/domain"
-import { cityKeys } from "@/modules/location/city/domain"
 import { ManufacturerService } from "@/modules/manufacturer"
 import { manufacturerKeys } from "@/modules/manufacturer/domain"
 import { ProductCategoryService } from "@/modules/productcategory"
@@ -48,23 +45,6 @@ export function useOrderOptionsByVehicle(vehicleId) {
     staleTime: OPTIONS_STALE,
   })
   return { orders: query.data ?? [], loading: Boolean(vehicleId) && query.isPending }
-}
-
-export function useStateOptions() {
-  const query = useOptions(stateKeys, (params) => StateService.getStates(params))
-  return { states: query.data ?? [], loading: query.isPending }
-}
-
-export function useCityOptionsByState(stateId) {
-  const query = useQuery({
-    queryKey: [...cityKeys.byState(stateId), "options"],
-    queryFn: () => fetchAllPages((params) => StateService.getCitiesByState(stateId, params)),
-    enabled: Boolean(stateId),
-    staleTime: Infinity,
-    gcTime: Infinity,
-    select: (list) => [...list].sort((a, b) => (a.name || "").localeCompare(b.name || "")),
-  })
-  return { citiesByState: query.data ?? [], loading: Boolean(stateId) && query.isPending }
 }
 
 export function useManufacturerOptions() {
