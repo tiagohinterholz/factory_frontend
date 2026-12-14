@@ -4,16 +4,8 @@ import ListHeader from "@/modules/core/components/ListHeader"
 import ListTable from "@/modules/core/components/ListTable"
 
 export default function FinancialSubcategoryList() {
-  const {
-    subcategories,
-    loading,
-    currentPage,
-    setCurrentPage,
-    totalItems,
-    refetch,
-    remove,
-    error,
-  } = useFinancialSubcategories()
+  const list = useFinancialSubcategories()
+  const { subcategories, remove } = list
 
   const columns = [
     { header: "Subcategoria", accessor: (item) => item.name },
@@ -40,14 +32,8 @@ export default function FinancialSubcategoryList() {
       <ListTable
         columns={columns}
         data={subcategories}
-        editLinkPrefix="/subcategorias-financeiro"
-        onDelete={remove}
-        loading={loading}
-        error={error}
-        onRetry={refetch}
-        currentPage={currentPage}
-        handlePageChange={setCurrentPage}
-        totalItems={totalItems}
+        list={list}
+        rowActions={{ editLinkPrefix: "/subcategorias-financeiro", onDelete: remove }}
       />
     </div>
   )

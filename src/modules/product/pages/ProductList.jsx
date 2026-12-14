@@ -14,21 +14,8 @@ import { formatMoney } from "@/modules/core/utils/format"
 import { purchaseRequestMessage } from "@/modules/product/constants/product"
 
 export default function ProductList() {
-  const {
-    product,
-    loading,
-    filters,
-    applyFilters,
-    ordering,
-    toggleSort,
-    currentPage,
-    setCurrentPage,
-    totalItems,
-    refetch,
-    remove,
-    error,
-    setSearch,
-  } = useProduct()
+  const list = useProduct()
+  const { product, filters, applyFilters, remove, setSearch } = list
 
   const { supplier: suppliers } = useSupplierOptions()
   const { productCategories } = useProductCategoryOptions()
@@ -127,14 +114,7 @@ export default function ProductList() {
       <ListTable
         columns={columns}
         data={product}
-        loading={loading}
-        error={error}
-        onRetry={refetch}
-        currentPage={currentPage}
-        handlePageChange={setCurrentPage}
-        totalItems={totalItems}
-        ordering={ordering}
-        onSort={toggleSort}
+        list={list}
         renderActions={(item) => (
           <div className="flex items-center justify-end gap-1">
             <WhatsAppButton

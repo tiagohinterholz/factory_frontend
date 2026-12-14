@@ -22,11 +22,11 @@ export default function FinancialTagList() {
   const [editing, setEditing] = useState(null)
   const [saving, setSaving] = useState(false)
 
-  const { items, loading, error, refetch, currentPage, setCurrentPage, totalItems } =
-    useResourceList({
-      keyFactory: financialTagKeys,
-      fetchPage: (params) => FinancialCategoryService.getTags(params),
-    })
+  const list = useResourceList({
+    keyFactory: financialTagKeys,
+    fetchPage: (params) => FinancialCategoryService.getTags(params),
+  })
+  const { items } = list
 
   const remove = useResourceAction({
     mutationFn: (tag) => FinancialCategoryService.deleteTag(tag.id),
@@ -130,12 +130,7 @@ export default function FinancialTagList() {
       <ListTable
         columns={columns}
         data={items}
-        loading={loading}
-        error={error}
-        onRetry={refetch}
-        currentPage={currentPage}
-        handlePageChange={setCurrentPage}
-        totalItems={totalItems}
+        list={list}
         renderActions={
           canChangeFinancialEntry
             ? (tag) =>

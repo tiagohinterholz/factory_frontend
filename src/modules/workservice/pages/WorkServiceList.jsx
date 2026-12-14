@@ -10,21 +10,8 @@ import PdfIconButton from "@/modules/core/components/PdfIconButton"
 import { formatMoney } from "@/modules/core/utils/format"
 
 export default function WorkServiceList() {
-  const {
-    workservice,
-    loading,
-    filters,
-    applyFilters,
-    ordering,
-    toggleSort,
-    currentPage,
-    setCurrentPage,
-    totalItems,
-    refetch,
-    remove,
-    error,
-    setSearch,
-  } = useWorkService()
+  const list = useWorkService()
+  const { workservice, filters, applyFilters, remove, setSearch } = list
 
   const { supplier: suppliers } = useSupplierOptions()
 
@@ -74,14 +61,7 @@ export default function WorkServiceList() {
       <ListTable
         columns={columns}
         data={workservice}
-        loading={loading}
-        error={error}
-        onRetry={refetch}
-        currentPage={currentPage}
-        handlePageChange={setCurrentPage}
-        totalItems={totalItems}
-        ordering={ordering}
-        onSort={toggleSort}
+        list={list}
         renderActions={(item) => (
           <div className="flex items-center justify-end gap-1">
             <PdfIconButton

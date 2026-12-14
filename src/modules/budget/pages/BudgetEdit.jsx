@@ -20,6 +20,7 @@ import { ProductLinesCard, ServiceLinesCard } from "@/modules/core/components/Li
 import { usePermissions } from "@/modules/auth/hooks/usePermissions"
 import { CheckCircle, XCircle, Copy } from "lucide-react"
 import { formatDateTime, formatMoney } from "@/modules/core/utils/format"
+import DocumentHeader, { HeaderAction } from "@/modules/core/components/DocumentHeader"
 import { budgetStatusTone, budgetIsPending, budgetCanDuplicate, budgetStatusDate } from "../domain"
 
 export default function BudgetEdit() {
@@ -90,62 +91,38 @@ export default function BudgetEdit() {
   return (
     <div className="p-6 space-y-8">
       <BackLink to="/orcamentos" />
-      <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center mb-4">
-        <div>
-          <h1 className="text-xl font-semibold text-ink tracking-tight">Editar Orçamento</h1>
-          <div className="flex items-center gap-3 mt-1 text-sm uppercase font-bold tracking-wider">
-            <p className="text-slate-400">Ajuste os detalhes e itens</p>
-            <span className={`px-2 py-0.5 rounded-md ${budgetStatusTone(status)}`}>{status}</span>
-            {actionDateLabel && (
-              <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 font-medium normal-case tracking-normal">
-                {actionDateLabel}
-              </span>
-            )}
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <WhatsAppButton
-            phone={relatedClient?.phone}
-            label="Informar cliente"
-            message={`Olá${relatedClient?.first_name ? `, ${relatedClient.first_name}` : ""}! Seu orçamento #${id} está ${status} no valor de ${formatMoney(total)}.`}
-          />
-          <RecordPdfButton request={() => BudgetService.getBudgetPdf(id)} label="Gerar orçamento" />
-          {canDuplicate && (
-            <button
-              type="button"
-              onClick={handleDuplicate}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-brand rounded-xl hover:bg-brand-subtle font-bold text-sm shadow-sm transition-all"
-            >
-              <Copy size={18} /> Duplicar
-            </button>
-          )}
-          {isPending && (
-            <>
-              <button
-                type="button"
-                onClick={() => setApproveOpen(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 font-bold text-sm shadow-sm transition-all"
-              >
-                <CheckCircle size={18} /> Aprovar
-              </button>
-              <button
-                type="button"
-                onClick={handleCancel}
-                className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-600 rounded-xl hover:bg-slate-50 font-bold text-sm shadow-sm transition-all"
-              >
-                <XCircle size={18} /> Cancelar
-              </button>
-            </>
-          )}
-          <button
-            type="button"
-            onClick={handleDelete}
-            className="p-3 bg-danger-subtle text-danger rounded-xl hover:bg-rose-100 font-bold text-sm"
-          >
-            Deletar
-          </button>
-        </div>
-      </div>
+      <DocumentHeader
+        title="Editar Orçamento"
+        subtitle="Ajuste os detalhes e itens"
+        status={status}
+        statusTone={budgetStatusTone(status)}
+        badges={[{ label: actionDateLabel }]}
+      >
+        <WhatsAppButton
+          phone={relatedClient?.phone}
+          label="Informar cliente"
+          message={`Olá${relatedClient?.first_name ? `, ${relatedClient.first_name}` : ""}! Seu orçamento #${id} está ${status} no valor de ${formatMoney(total)}.`}
+        />
+        <RecordPdfButton request={() => BudgetService.getBudgetPdf(id)} label="Gerar orçamento" />
+        {canDuplicate && (
+          <HeaderAction variant="secondary-brand" icon={Copy} onClick={handleDuplicate}>
+            Duplicar
+          </HeaderAction>
+        )}
+        {isPending && (
+          <>
+            <HeaderAction variant="success" icon={CheckCircle} onClick={() => setApproveOpen(true)}>
+              Aprovar
+            </HeaderAction>
+            <HeaderAction icon={XCircle} onClick={handleCancel}>
+              Cancelar
+            </HeaderAction>
+          </>
+        )}
+        <HeaderAction variant="danger" onClick={handleDelete}>
+          Deletar
+        </HeaderAction>
+      </DocumentHeader>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-1 space-y-6">

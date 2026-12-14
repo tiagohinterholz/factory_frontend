@@ -21,25 +21,18 @@ import {
 } from "../domain"
 
 export default function BudgetList() {
+  const list = useBudget()
   const {
     budgets,
-    loading,
     filters,
     applyFilters,
-    ordering,
-    toggleSort,
-    currentPage,
-    setCurrentPage,
-    totalItems,
-    refetch,
     remove,
     approve,
     cancel,
     duplicate,
     approving,
-    error,
     setSearch,
-  } = useBudget()
+  } = list
 
   const [approveTarget, setApproveTarget] = useState(null)
 
@@ -144,14 +137,7 @@ export default function BudgetList() {
         dense
         columns={columns}
         data={budgets}
-        loading={loading}
-        error={error}
-        onRetry={refetch}
-        currentPage={currentPage}
-        handlePageChange={setCurrentPage}
-        totalItems={totalItems}
-        ordering={ordering}
-        onSort={toggleSort}
+        list={list}
         renderActions={(item) => (
           <div className="flex items-center justify-end gap-1">
             <PdfIconButton

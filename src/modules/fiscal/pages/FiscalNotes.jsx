@@ -21,17 +21,8 @@ export default function FiscalNotes() {
   const { kind: kindParam } = useParams()
   const { apiKind, label } = KIND_BY_ROUTE_PARAM[kindParam] ?? KIND_BY_ROUTE_PARAM.nfe
 
-  const {
-    notes,
-    loading,
-    error,
-    refetch,
-    filters,
-    applyFilters,
-    currentPage,
-    setCurrentPage,
-    totalItems,
-  } = useFiscalNotes(apiKind)
+  const list = useFiscalNotes(apiKind)
+  const { notes, filters, applyFilters } = list
   const filterFields = [
     { name: "status", label: "Status", type: "select", options: FISCAL_STATUS_OPTIONS },
     {
@@ -87,12 +78,7 @@ export default function FiscalNotes() {
         dense
         columns={columns}
         data={notes}
-        loading={loading}
-        error={error}
-        onRetry={refetch}
-        currentPage={currentPage}
-        handlePageChange={setCurrentPage}
-        totalItems={totalItems}
+        list={list}
         renderActions={(note) => (
           <div className="flex items-center justify-end gap-1">
             {note.status === "failed" && (

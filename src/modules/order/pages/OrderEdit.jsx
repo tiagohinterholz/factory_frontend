@@ -19,6 +19,7 @@ import { VehicleLiveSelect } from "@/modules/vehicle"
 import { relatedVehicleOption } from "@/modules/vehicle/domain"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"
 import { ProductLinesCard, ServiceLinesCard } from "@/modules/core/components/LineItemCards"
+import DocumentHeader, { HeaderAction } from "@/modules/core/components/DocumentHeader"
 import { usePermissions } from "@/modules/auth/hooks/usePermissions"
 import {
   paymentLabel,
@@ -86,57 +87,35 @@ export default function OrderEdit() {
   return (
     <div className="p-6 space-y-8">
       <BackLink to="/ordens" />
-      <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center mb-4">
-        <div>
-          <h1 className="text-xl font-semibold text-ink tracking-tight">Editar Ordem de Serviço</h1>
-          <div className="flex items-center gap-3 mt-1 text-sm uppercase font-bold tracking-wider">
-            <p className="text-slate-400">Gestão técnica e faturamento</p>
-            <span className={`px-2 py-0.5 rounded-md ${orderStatusTone(status)}`}>{status}</span>
-            {billingDate && (
-              <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 font-medium normal-case tracking-normal">
-                Faturado em {formatDate(billingDate)}
-              </span>
-            )}
-            {payment && (
-              <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-medium normal-case tracking-normal">
-                Pago: {paymentLabel(payment)}
-              </span>
-            )}
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <RecordPdfButton
-            request={() => OrderService.getOrderPdf(id)}
-            label="Gerar ordem de serviço"
-          />
-          <WhatsAppButton phone={relatedClient?.phone} label="WhatsApp" />
-          {orderCanFinish(status) && (
-            <button
-              type="button"
-              onClick={handleFinish}
-              className="flex items-center gap-2 px-4 py-2 bg-brand text-brand-fg rounded-xl hover:bg-brand-hover font-bold text-sm shadow-sm transition-all"
-            >
-              <CheckCircle2 size={18} /> Finalizar serviço
-            </button>
-          )}
-          {orderCanInvoice(status) && (
-            <button
-              type="button"
-              onClick={() => setInvoiceOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 font-bold text-sm shadow-sm transition-all"
-            >
-              Faturar OS
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={handleDelete}
-            className="p-3 bg-danger-subtle text-danger rounded-xl hover:bg-rose-100 font-bold text-sm"
-          >
-            Deletar OS
-          </button>
-        </div>
-      </div>
+      <DocumentHeader
+        title="Editar Ordem de Serviço"
+        subtitle="Gestão técnica e faturamento"
+        status={status}
+        statusTone={orderStatusTone(status)}
+        badges={[
+          { label: billingDate && `Faturado em ${formatDate(billingDate)}` },
+          { label: payment && `Pago: ${paymentLabel(payment)}`, tone: "success" },
+        ]}
+      >
+        <RecordPdfButton
+          request={() => OrderService.getOrderPdf(id)}
+          label="Gerar ordem de serviço"
+        />
+        <WhatsAppButton phone={relatedClient?.phone} label="WhatsApp" />
+        {orderCanFinish(status) && (
+          <HeaderAction variant="primary" icon={CheckCircle2} onClick={handleFinish}>
+            Finalizar serviço
+          </HeaderAction>
+        )}
+        {orderCanInvoice(status) && (
+          <HeaderAction variant="success" onClick={() => setInvoiceOpen(true)}>
+            Faturar OS
+          </HeaderAction>
+        )}
+        <HeaderAction variant="danger" onClick={handleDelete}>
+          Deletar OS
+        </HeaderAction>
+      </DocumentHeader>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-1 space-y-6">

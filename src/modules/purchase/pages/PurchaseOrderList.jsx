@@ -15,22 +15,8 @@ const STATUS_OPTIONS = [
 ]
 
 export default function PurchaseOrderList() {
-  const {
-    purchaseOrders,
-    loading,
-    filters,
-    applyFilters,
-    ordering,
-    toggleSort,
-    currentPage,
-    setCurrentPage,
-    totalItems,
-    refetch,
-    receive,
-    cancel,
-    error,
-    setSearch,
-  } = usePurchaseOrder()
+  const list = usePurchaseOrder()
+  const { purchaseOrders, filters, applyFilters, receive, cancel, setSearch } = list
 
   const { supplier: suppliers } = useSupplierOptions()
 
@@ -94,14 +80,7 @@ export default function PurchaseOrderList() {
         dense
         columns={columns}
         data={purchaseOrders}
-        loading={loading}
-        error={error}
-        onRetry={refetch}
-        currentPage={currentPage}
-        handlePageChange={setCurrentPage}
-        totalItems={totalItems}
-        ordering={ordering}
-        onSort={toggleSort}
+        list={list}
         renderActions={(item) => (
           <div className="flex items-center justify-end gap-1">
             {purchaseOrderIsOpen(item.status) && (

@@ -27,21 +27,8 @@ const STATUS_OPTIONS = [
 ]
 
 export default function FinancialEntryList() {
-  const {
-    entries,
-    loading,
-    filters,
-    applyFilters,
-    ordering,
-    toggleSort,
-    currentPage,
-    setCurrentPage,
-    totalItems,
-    refetch,
-    error,
-    cancel,
-    setSearch,
-  } = useFinancialEntry()
+  const list = useFinancialEntry()
+  const { entries, filters, applyFilters, cancel, setSearch } = list
   const {
     canCreateFinancialEntry,
     canChangeFinancialEntry,
@@ -151,14 +138,7 @@ export default function FinancialEntryList() {
         dense
         columns={columns}
         data={entries}
-        loading={loading}
-        error={error}
-        onRetry={refetch}
-        currentPage={currentPage}
-        handlePageChange={setCurrentPage}
-        totalItems={totalItems}
-        ordering={ordering}
-        onSort={toggleSort}
+        list={list}
         renderActions={(item) => (
           <div className="flex items-center justify-end gap-1">
             {financialEntryCanAct(item.status) && canMarkFinancialEntryPaid && (

@@ -4,16 +4,8 @@ import ListHeader from "@/modules/core/components/ListHeader"
 import ListTable from "@/modules/core/components/ListTable"
 
 export default function VehicleModelList() {
-  const {
-    vehicleModels,
-    loading,
-    currentPage,
-    setCurrentPage,
-    totalItems,
-    refetch,
-    remove,
-    error,
-  } = useVehicleModels()
+  const list = useVehicleModels()
+  const { vehicleModels, remove } = list
 
   const columns = [
     { header: "Modelo", accessor: (item) => item.name },
@@ -33,14 +25,8 @@ export default function VehicleModelList() {
       <ListTable
         columns={columns}
         data={vehicleModels}
-        editLinkPrefix="/modelos"
-        onDelete={remove}
-        loading={loading}
-        error={error}
-        onRetry={refetch}
-        currentPage={currentPage}
-        handlePageChange={setCurrentPage}
-        totalItems={totalItems}
+        list={list}
+        rowActions={{ editLinkPrefix: "/modelos", onDelete: remove }}
       />
     </div>
   )

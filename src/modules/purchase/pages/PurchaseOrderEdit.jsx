@@ -9,6 +9,7 @@ import SelectField from "@/modules/core/components/SelectField"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"
 import { Plus, Trash2, PackageCheck, XCircle, Eye } from "lucide-react"
 import { formatDateTime, formatMoney } from "@/modules/core/utils/format"
+import DocumentHeader, { HeaderAction } from "@/modules/core/components/DocumentHeader"
 import { purchaseOrderStatusTone, purchaseOrderIsOpen, purchaseOrderItemDefaults } from "../domain"
 
 export default function PurchaseOrderEdit() {
@@ -83,42 +84,30 @@ export default function PurchaseOrderEdit() {
   return (
     <div className="p-6 space-y-8">
       <BackLink to="/compras" />
-      <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center mb-4">
-        <div>
-          <h1 className="text-xl font-semibold text-ink tracking-tight">Pedido de Compra #{id}</h1>
-          <div className="flex items-center gap-3 mt-1 text-sm uppercase font-bold tracking-wider">
-            <p className="text-slate-400">Ajuste os detalhes e itens</p>
-            <span className={`px-2 py-0.5 rounded-md ${purchaseOrderStatusTone(status)}`}>
-              {status}
-            </span>
-            {statusDate && (
-              <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 font-medium normal-case tracking-normal">
-                {formatDateTime(statusDate)}
-              </span>
-            )}
-          </div>
-        </div>
+      <DocumentHeader
+        title={`Pedido de Compra #${id}`}
+        subtitle="Ajuste os detalhes e itens"
+        status={status}
+        statusTone={purchaseOrderStatusTone(status)}
+        badges={[{ label: statusDate && formatDateTime(statusDate) }]}
+      >
         {open && (
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
+          <>
+            <HeaderAction
+              variant="success"
+              icon={PackageCheck}
               onClick={handleReceive}
               disabled={receiving || items.length === 0}
               title={items.length === 0 ? "Adicione ao menos um item primeiro" : undefined}
-              className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 font-bold text-sm shadow-sm transition-all disabled:opacity-50"
             >
-              <PackageCheck size={18} /> Receber
-            </button>
-            <button
-              type="button"
-              onClick={handleCancel}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-600 rounded-xl hover:bg-slate-50 font-bold text-sm shadow-sm transition-all"
-            >
-              <XCircle size={18} /> Cancelar
-            </button>
-          </div>
+              Receber
+            </HeaderAction>
+            <HeaderAction icon={XCircle} onClick={handleCancel}>
+              Cancelar
+            </HeaderAction>
+          </>
         )}
-      </div>
+      </DocumentHeader>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-1 space-y-6">
