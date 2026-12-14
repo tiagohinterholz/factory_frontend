@@ -9,10 +9,10 @@ export const ORDER_STATUS = {
 }
 
 export const ORDER_STATUS_TONE = {
-  "em andamento": "bg-amber-100 text-amber-700",
-  "a faturar": "bg-brand-subtle text-brand",
-  faturado: "bg-emerald-100 text-emerald-700",
-  cancelado: "bg-rose-100 text-rose-700",
+  [ORDER_STATUS.IN_PROGRESS]: "bg-amber-100 text-amber-700",
+  [ORDER_STATUS.TO_BILL]: "bg-brand-subtle text-brand",
+  [ORDER_STATUS.BILLED]: "bg-emerald-100 text-emerald-700",
+  [ORDER_STATUS.CANCELLED]: "bg-rose-100 text-rose-700",
 }
 
 export const orderStatusTone = (status) =>

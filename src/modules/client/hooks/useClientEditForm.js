@@ -4,7 +4,7 @@ import { clientKeys } from "@/modules/client/domain/query-keys"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf } from "@/api/dto"
 import { ClientService } from "@/modules/client/services/client"
-import { clientSchema, clientDefaults, toClientPayload } from "../domain"
+import { clientSchema, clientDefaults, toClientPayload } from "../domain/schema"
 import { domainEvents } from "@/modules/core/domain-events"
 
 // dto da API -> shape do form (ids como string)

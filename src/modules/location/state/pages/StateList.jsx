@@ -4,7 +4,8 @@ import ListTable from "@/modules/core/components/ListTable"
 import { usePermissions } from "@/modules/auth/hooks/usePermissions"
 
 export default function StateList() {
-  const { states, loading, currentPage, setCurrentPage, totalItems, refetch, error } = useStates()
+  const list = useStates()
+  const { states } = list
   const { isSuperUser } = usePermissions()
 
   const columns = [
@@ -20,14 +21,8 @@ export default function StateList() {
       <ListTable
         columns={columns}
         data={states}
-        editLinkPrefix="/estados"
-        readOnly={!isSuperUser}
-        loading={loading}
-        error={error}
-        onRetry={refetch}
-        currentPage={currentPage}
-        handlePageChange={setCurrentPage}
-        totalItems={totalItems}
+        list={list}
+        rowActions={{ editLinkPrefix: "/estados", readOnly: !isSuperUser }}
       />
     </div>
   )

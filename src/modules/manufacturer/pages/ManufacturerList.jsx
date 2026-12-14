@@ -3,16 +3,8 @@ import ListHeader from "@/modules/core/components/ListHeader"
 import ListTable from "@/modules/core/components/ListTable"
 
 export default function ManufacturerList() {
-  const {
-    manufacturers,
-    loading,
-    currentPage,
-    setCurrentPage,
-    totalItems,
-    refetch,
-    remove,
-    error,
-  } = useManufacturers()
+  const list = useManufacturers()
+  const { manufacturers, remove } = list
 
   const columns = [
     { header: "Marca", accessor: (item) => item.name },
@@ -25,14 +17,8 @@ export default function ManufacturerList() {
       <ListTable
         columns={columns}
         data={manufacturers}
-        editLinkPrefix="/marcas"
-        onDelete={remove}
-        loading={loading}
-        error={error}
-        onRetry={refetch}
-        currentPage={currentPage}
-        handlePageChange={setCurrentPage}
-        totalItems={totalItems}
+        list={list}
+        rowActions={{ editLinkPrefix: "/marcas", onDelete: remove }}
       />
     </div>
   )

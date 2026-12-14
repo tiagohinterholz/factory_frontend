@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { useWatch } from "react-hook-form"
 import { fetchAllPages } from "@/api/fetch-all-pages"
+import { useOptions } from "@/modules/core/hooks/options"
 import { StateService } from "../state/services/state"
 import { stateKeys } from "../state/domain"
 import { cityKeys } from "../city/domain"
@@ -8,11 +9,7 @@ import { cityKeys } from "../city/domain"
 const byName = (a, b) => (a.name || "").localeCompare(b.name || "")
 
 export function useStateOptions() {
-  const query = useQuery({
-    queryKey: [...stateKeys.all, "options"],
-    queryFn: () => fetchAllPages((params) => StateService.getStates(params)),
-    staleTime: 5 * 60_000,
-  })
+  const query = useOptions(stateKeys, (params) => StateService.getStates(params))
   return { states: query.data ?? [], loading: query.isPending }
 }
 

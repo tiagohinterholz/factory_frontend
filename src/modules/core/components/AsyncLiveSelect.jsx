@@ -3,6 +3,7 @@ import { useQuery, keepPreviousData } from "@tanstack/react-query"
 import LiveSelect from "@/modules/core/components/LiveSelect"
 import { useDebouncedValue } from "@/modules/core/hooks/useDebouncedValue"
 import { normalizeList } from "@/api/normalize-list"
+import { sameId } from "@/api/dto"
 
 export const LIVE_SEARCH_PAGE_SIZE = 20
 
@@ -31,8 +32,8 @@ export default function AsyncLiveSelect({
     enabled: !disabled,
   })
   const records = list.data ?? []
-  const inResults = records.some((record) => String(record.id) === selectedId)
-  const extraMatches = Boolean(extraOption) && String(extraOption.id) === selectedId
+  const inResults = records.some((record) => sameId(record.id, selectedId))
+  const extraMatches = Boolean(extraOption) && sameId(extraOption.id, selectedId)
 
   const selected = useQuery({
     queryKey: [...queryKey, "live-option", selectedId],
@@ -40,14 +41,12 @@ export default function AsyncLiveSelect({
     enabled: Boolean(selectedId) && !inResults && !extraMatches && (disabled || !list.isPending),
   })
   const fetchedSelected =
-    !inResults && !extraMatches && String(selected.data?.id ?? "") === selectedId
-      ? selected.data
-      : null
+    !inResults && !extraMatches && sameId(selected.data?.id, selectedId) ? selected.data : null
 
   function handleChange(id) {
     const record =
-      records.find((item) => String(item.id) === String(id)) ??
-      (String(fetchedSelected?.id ?? "") === String(id) ? fetchedSelected : undefined)
+      records.find((item) => sameId(item.id, id)) ??
+      (sameId(fetchedSelected?.id, id) ? fetchedSelected : undefined)
     onChange?.(id, record)
   }
 

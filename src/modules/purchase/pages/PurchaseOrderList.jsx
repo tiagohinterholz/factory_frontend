@@ -4,33 +4,19 @@ import { usePurchaseOrder } from "../hooks/usePurchaseOrder"
 import ListHeader from "@/modules/core/components/ListHeader"
 import ListTable from "@/modules/core/components/ListTable"
 import ListFilters from "@/modules/core/components/ListFilters"
-import { useSupplierOptions } from "@/modules/core/hooks/options"
+import { useSupplierOptions } from "@/modules/supplier"
 import { formatDate, formatMoney } from "@/modules/core/utils/format"
-import { purchaseOrderStatusTone, purchaseOrderIsOpen } from "../domain"
+import { PURCHASE_ORDER_STATUS, purchaseOrderStatusTone, purchaseOrderIsOpen } from "../domain"
 
 const STATUS_OPTIONS = [
-  { id: "aberto", name: "Aberto" },
-  { id: "recebido", name: "Recebido" },
-  { id: "cancelado", name: "Cancelado" },
+  { id: PURCHASE_ORDER_STATUS.OPEN, name: "Aberto" },
+  { id: PURCHASE_ORDER_STATUS.RECEIVED, name: "Recebido" },
+  { id: PURCHASE_ORDER_STATUS.CANCELLED, name: "Cancelado" },
 ]
 
 export default function PurchaseOrderList() {
-  const {
-    purchaseOrders,
-    loading,
-    filters,
-    applyFilters,
-    ordering,
-    toggleSort,
-    currentPage,
-    setCurrentPage,
-    totalItems,
-    refetch,
-    receive,
-    cancel,
-    error,
-    setSearch,
-  } = usePurchaseOrder()
+  const list = usePurchaseOrder()
+  const { purchaseOrders, filters, applyFilters, receive, cancel, setSearch } = list
 
   const { supplier: suppliers } = useSupplierOptions()
 
@@ -94,14 +80,7 @@ export default function PurchaseOrderList() {
         dense
         columns={columns}
         data={purchaseOrders}
-        loading={loading}
-        error={error}
-        onRetry={refetch}
-        currentPage={currentPage}
-        handlePageChange={setCurrentPage}
-        totalItems={totalItems}
-        ordering={ordering}
-        onSort={toggleSort}
+        list={list}
         renderActions={(item) => (
           <div className="flex items-center justify-end gap-1">
             {purchaseOrderIsOpen(item.status) && (

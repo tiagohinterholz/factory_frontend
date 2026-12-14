@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { useProductSubcategoryOptionsByCategory } from "@/modules/core/hooks/options"
+import { useProductSubcategoryOptionsByCategory } from "@/modules/productcategory"
 import LiveSelect from "@/modules/core/components/LiveSelect"
 import ProductSubcategoryQuickCreateModal from "./ProductSubcategoryQuickCreateModal"
 

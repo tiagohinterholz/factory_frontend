@@ -3,7 +3,8 @@ import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf } from "@/api/dto"
 import { UserService } from "@/modules/user/services/user"
-import { userEditSchema, userEditDefaults, toUserEditPayload, userKeys } from "../domain"
+import { userKeys } from "../domain"
+import { userEditSchema, userEditDefaults, toUserEditPayload } from "../domain/schema"
 
 function toUserForm(data) {
   return {

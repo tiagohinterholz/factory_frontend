@@ -4,7 +4,7 @@ import { supplierKeys } from "@/modules/supplier/domain/query-keys"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf } from "@/api/dto"
 import { SupplierService } from "@/modules/supplier/services/supplier"
-import { supplierSchema, supplierDefaults } from "../domain"
+import { supplierSchema, supplierDefaults } from "../domain/schema"
 import { domainEvents } from "@/modules/core/domain-events"
 
 // dto da API -> shape do form (ids como string)

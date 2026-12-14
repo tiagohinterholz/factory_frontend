@@ -5,8 +5,8 @@ import ListTable from "@/modules/core/components/ListTable"
 import { usePermissions } from "@/modules/auth/hooks/usePermissions"
 
 export default function CityList() {
-  const { cities, loading, currentPage, setCurrentPage, totalItems, refetch, remove, error } =
-    useCities()
+  const list = useCities()
+  const { cities, remove } = list
   const { isSuperUser } = usePermissions()
 
   const columns = [
@@ -32,15 +32,12 @@ export default function CityList() {
       <ListTable
         columns={columns}
         data={cities}
-        editLinkPrefix="/cidades"
-        onDelete={isSuperUser ? remove : undefined}
-        readOnly={!isSuperUser}
-        loading={loading}
-        error={error}
-        onRetry={refetch}
-        currentPage={currentPage}
-        handlePageChange={setCurrentPage}
-        totalItems={totalItems}
+        list={list}
+        rowActions={{
+          editLinkPrefix: "/cidades",
+          onDelete: isSuperUser ? remove : undefined,
+          readOnly: !isSuperUser,
+        }}
       />
     </div>
   )

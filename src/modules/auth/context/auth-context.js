@@ -9,7 +9,6 @@ export function useAuth() {
   }
   return {
     user: context.user,
-    loading: context.loading,
     login: context.login,
     logout: context.logout,
     isAuthenticated: !!context.user,

@@ -9,21 +9,8 @@ const FILTER_FIELDS = [
 ]
 
 export default function SupplierList() {
-  const {
-    supplier,
-    loading,
-    filters,
-    applyFilters,
-    ordering,
-    toggleSort,
-    currentPage,
-    setCurrentPage,
-    totalItems,
-    refetch,
-    remove,
-    error,
-    setSearch,
-  } = useSupplier()
+  const list = useSupplier()
+  const { supplier, filters, applyFilters, remove, setSearch } = list
 
   const columns = [
     { header: "Razão Social", sortKey: "corporate_name", accessor: (item) => item.corporate_name },
@@ -44,16 +31,8 @@ export default function SupplierList() {
       <ListTable
         columns={columns}
         data={supplier}
-        editLinkPrefix="/fornecedores"
-        onDelete={remove}
-        loading={loading}
-        error={error}
-        onRetry={refetch}
-        currentPage={currentPage}
-        handlePageChange={setCurrentPage}
-        totalItems={totalItems}
-        ordering={ordering}
-        onSort={toggleSort}
+        list={list}
+        rowActions={{ editLinkPrefix: "/fornecedores", onDelete: remove }}
       />
     </div>
   )

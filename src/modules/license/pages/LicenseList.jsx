@@ -9,8 +9,8 @@ import { formatDate } from "@/modules/core/utils/format"
 // renovar por ID saiu do contrato (não tem endpoint substituto ainda).
 export default function LicenseList() {
   const navigate = useNavigate()
-  const { licenses, loading, error, refetch, currentPage, setCurrentPage, totalItems } =
-    useLicenses()
+  const list = useLicenses()
+  const { licenses } = list
 
   const columns = [
     { header: "Razão Social", accessor: (item) => item.business?.corporate_name },
@@ -66,12 +66,7 @@ export default function LicenseList() {
       <ListTable
         columns={columns}
         data={licenses}
-        loading={loading}
-        error={error}
-        onRetry={refetch}
-        currentPage={currentPage}
-        handlePageChange={setCurrentPage}
-        totalItems={totalItems}
+        list={list}
         renderActions={(item) => (
           <button
             onClick={() => navigate(`/licencas/${item.id}`)}

@@ -3,12 +3,12 @@ import { useNavigate } from "react-router-dom"
 import { useQueryClient } from "@tanstack/react-query"
 import { useAuth } from "@/modules/auth/context/auth-context"
 import { useToast } from "@/modules/core/feedback/toast-context"
-import { parseApiError } from "@/api/parse-api-error"
+import { reportError } from "@/api/report-error"
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { OrderService } from "@/modules/order/services/order"
 import { BudgetService } from "@/modules/budget"
 import { AppointmentService } from "@/modules/appointment"
-import { orderSchema, orderDefaults, toOrderPayload } from "../domain"
+import { orderSchema, orderDefaults, toOrderPayload } from "../domain/schema"
 import { domainEvents, invalidateKeys } from "@/modules/core/domain-events"
 
 // `clientId` / `vehicleId`: pré-preenchimento vindo, por exemplo, do botão
@@ -56,8 +56,7 @@ export function useOrderForm({ clientId, vehicleId, appointmentId } = {}) {
       invalidateKeys(queryClient, domainEvents.budgetApproved())
       navigate(order?.id ? `/ordens/${order.id}` : "/ordens")
     } catch (error) {
-      console.error(error)
-      toast.error(parseApiError(error, "Erro ao aprovar o orçamento").message)
+      toast.error(reportError(error, "Erro ao aprovar o orçamento").message)
     } finally {
       setApprovingBudget(false)
     }

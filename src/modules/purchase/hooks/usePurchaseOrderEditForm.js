@@ -4,12 +4,12 @@ import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { useLineItems } from "@/modules/core/hooks/useLineItems"
 import { idOf } from "@/api/dto"
 import { PurchaseOrderService } from "@/modules/purchase/services/purchase-orders"
+import { purchaseOrderKeys } from "../domain"
 import {
   purchaseOrderSchema,
   purchaseOrderDefaults,
   toPurchaseOrderPayload,
-  purchaseOrderKeys,
-} from "../domain"
+} from "../domain/schema"
 import { domainEvents } from "@/modules/core/domain-events"
 
 function toPurchaseOrderForm(data) {
@@ -71,12 +71,7 @@ export function usePurchaseOrderEditForm() {
     form,
     onSubmit,
     loading,
-    items: data?.items ?? [],
-    status: data?.status ?? "",
-    total: data?.total ?? "0.00",
-    receivedAt: data?.received_at ?? null,
-    cancelledAt: data?.cancelled_at ?? null,
-    relatedSupplier: data?.supplier ?? null,
+    purchaseOrder: data,
     addItem: items.add,
     savingItem: items.saving,
     removeItem: items.remove,

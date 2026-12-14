@@ -4,7 +4,7 @@ import { productKeys } from "@/modules/product/domain/query-keys"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf } from "@/api/dto"
 import { ProductService } from "@/modules/product/services/product"
-import { productSchema, productDefaults, toProductPayload } from "../domain"
+import { productSchema, productDefaults, toProductPayload } from "../domain/schema"
 import { domainEvents } from "@/modules/core/domain-events"
 
 function toProductForm(data) {

@@ -3,16 +3,8 @@ import ListHeader from "@/modules/core/components/ListHeader"
 import ListTable from "@/modules/core/components/ListTable"
 
 export default function ProductCategoryList() {
-  const {
-    productCategories,
-    loading,
-    currentPage,
-    setCurrentPage,
-    totalItems,
-    refetch,
-    remove,
-    error,
-  } = useProductCategories()
+  const list = useProductCategories()
+  const { productCategories, remove } = list
 
   const columns = [
     { header: "Categoria", accessor: (item) => item.name },
@@ -29,14 +21,8 @@ export default function ProductCategoryList() {
       <ListTable
         columns={columns}
         data={productCategories}
-        editLinkPrefix="/categorias-produto"
-        onDelete={remove}
-        loading={loading}
-        error={error}
-        onRetry={refetch}
-        currentPage={currentPage}
-        handlePageChange={setCurrentPage}
-        totalItems={totalItems}
+        list={list}
+        rowActions={{ editLinkPrefix: "/categorias-produto", onDelete: remove }}
       />
     </div>
   )

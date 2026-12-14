@@ -1,3 +1,5 @@
+import { ORDER_STATUS, ORDER_STATUS_TONE } from "@/modules/order/domain"
+
 // Rótulo do card de agendamento — regra única do front (08/09/2026).
 //
 //   se tem OS e ela já saiu de "em andamento"  -> mostra o status da OS
@@ -18,7 +20,7 @@ export const APPOINTMENT_STATUS = {
 
 export function appointmentStatusLabel(item) {
   const orderStatus = item?.order?.status
-  if (orderStatus && orderStatus !== "em andamento") return orderStatus
+  if (orderStatus && orderStatus !== ORDER_STATUS.IN_PROGRESS) return orderStatus
 
   const when = new Date(`${item?.date ?? ""}T${item?.time || "00:00:00"}`)
   if (!Number.isNaN(when.getTime()) && when.getTime() > Date.now())
@@ -28,9 +30,7 @@ export function appointmentStatusLabel(item) {
 
 // tom do badge por rótulo. Os status da OS reaproveitam as cores da OS.
 export const APPOINTMENT_STATUS_TONE = {
+  ...ORDER_STATUS_TONE,
   [APPOINTMENT_STATUS.AWAITING]: "bg-slate-100 text-slate-600",
-  [APPOINTMENT_STATUS.IN_PROGRESS]: "bg-amber-100 text-amber-700",
-  "a faturar": "bg-brand-subtle text-brand",
-  faturado: "bg-emerald-100 text-emerald-700",
-  cancelado: "bg-rose-100 text-rose-700",
+  [APPOINTMENT_STATUS.IN_PROGRESS]: ORDER_STATUS_TONE[ORDER_STATUS.IN_PROGRESS],
 }

@@ -1,7 +1,8 @@
 import { useLocation } from "react-router-dom"
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { VehicleModelService } from "@/modules/vehiclemodel/services/vehiclemodel"
-import { vehicleModelSchema, vehicleModelDefaults, vehicleModelKeys } from "../domain"
+import { vehicleModelKeys } from "../domain"
+import { vehicleModelSchema, vehicleModelDefaults } from "../domain/schema"
 
 export function useVehicleModelForm() {
   const location = useLocation()

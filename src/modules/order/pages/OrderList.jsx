@@ -22,22 +22,8 @@ import { REPORT_STATUS_OPTIONS } from "@/modules/core/constants/report"
 import { formatMoney, formatDateTime } from "@/modules/core/utils/format"
 
 export default function OrderList() {
-  const {
-    orders,
-    loading,
-    filters,
-    applyFilters,
-    ordering,
-    toggleSort,
-    currentPage,
-    setCurrentPage,
-    totalItems,
-    refetch,
-    remove,
-    finish,
-    error,
-    setSearch,
-  } = useOrder()
+  const list = useOrder()
+  const { orders, filters, applyFilters, remove, finish, setSearch } = list
 
   const [invoiceTarget, setInvoiceTarget] = useState(null)
 
@@ -157,14 +143,7 @@ export default function OrderList() {
       <ListTable
         columns={columns}
         data={orders}
-        loading={loading}
-        error={error}
-        onRetry={refetch}
-        currentPage={currentPage}
-        handlePageChange={setCurrentPage}
-        totalItems={totalItems}
-        ordering={ordering}
-        onSort={toggleSort}
+        list={list}
         renderActions={(item) => (
           <div className="flex items-center justify-end gap-1">
             <PdfIconButton

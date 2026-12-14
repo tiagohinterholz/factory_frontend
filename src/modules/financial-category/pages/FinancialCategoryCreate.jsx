@@ -4,11 +4,8 @@ import FormField from "@/modules/core/components/FormField"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"
 import { Tag, Save } from "lucide-react"
 import { FinancialCategoryService } from "../services/financial-category"
-import {
-  financialCategoryDefaults,
-  financialCategoryKeys,
-  financialCategorySchema,
-} from "../domain"
+import { financialCategoryKeys } from "../domain"
+import { financialCategoryDefaults, financialCategorySchema } from "../domain/schema"
 
 export default function FinancialCategoryCreate() {
   const { form, onSubmit } = useResourceForm({

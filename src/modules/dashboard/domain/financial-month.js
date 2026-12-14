@@ -3,11 +3,13 @@
 // status, cada célula { count, total }. Protótipo aprovado:
 // https://claude.ai/artifact/RNgaPxiZGnRLgomc2r4Dyy
 
+import { FINANCIAL_ENTRY_STATUS } from "@/modules/financial-entry/domain"
+
 export const FINANCIAL_MONTH_STATUS_META = {
-  pago: { label: "Pago", tone: "ok" },
-  pendente: { label: "Pendente", tone: "info" },
-  atrasado: { label: "Atrasado", tone: "danger" },
-  cancelado: { label: "Cancelado", tone: "muted" },
+  [FINANCIAL_ENTRY_STATUS.PAID]: { label: "Pago", tone: "ok" },
+  [FINANCIAL_ENTRY_STATUS.PENDING]: { label: "Pendente", tone: "info" },
+  [FINANCIAL_ENTRY_STATUS.OVERDUE]: { label: "Atrasado", tone: "danger" },
+  [FINANCIAL_ENTRY_STATUS.CANCELLED]: { label: "Cancelado", tone: "muted" },
 }
 
 export const FINANCIAL_MONTH_TYPE_LABELS = {
@@ -17,7 +19,7 @@ export const FINANCIAL_MONTH_TYPE_LABELS = {
 
 // "em aberto" pro lado de quem cobra e pra quem paga — mesmo critério dos
 // mini-stats do protótipo (soma pendente + atrasado).
-const OPEN_STATUSES = ["pendente", "atrasado"]
+const OPEN_STATUSES = [FINANCIAL_ENTRY_STATUS.PENDING, FINANCIAL_ENTRY_STATUS.OVERDUE]
 
 function toNumber(value) {
   const number = Number(value ?? 0)
@@ -38,7 +40,7 @@ function sumTotals(breakdown, type, statuses) {
 export function financialMonthMiniStats(breakdown) {
   return {
     toBill: sumTotals(breakdown, "a_receber", OPEN_STATUSES),
-    billed: sumTotals(breakdown, "a_receber", ["pago"]),
+    billed: sumTotals(breakdown, "a_receber", [FINANCIAL_ENTRY_STATUS.PAID]),
     payablesOpen: sumTotals(breakdown, "a_pagar", OPEN_STATUSES),
   }
 }
@@ -76,7 +78,7 @@ export function financialMonthNextStatus(breakdown, type, currentStatus) {
   const withEntries = Object.keys(FINANCIAL_MONTH_STATUS_META).find(
     (status) => toNumber(cell(breakdown, type, status).count) > 0,
   )
-  return withEntries ?? "pendente"
+  return withEntries ?? FINANCIAL_ENTRY_STATUS.PENDING
 }
 
 // primeiro/último dia do mês corrente, no formato que a API espera

@@ -8,7 +8,7 @@ import RecordPdfButton from "@/modules/core/components/RecordPdfButton"
 import WhatsAppButton from "@/modules/core/components/WhatsAppButton"
 import FiscalDocumentPanel from "@/modules/order/components/FiscalDocumentPanel"
 import InvoiceOrderDialog from "@/modules/order/components/InvoiceOrderDialog"
-import { useWorkServiceOptions } from "@/modules/core/hooks/options"
+import { useWorkServiceOptions } from "@/modules/workservice"
 import { idOf } from "@/api/dto"
 import { formatMoney, formatDate } from "@/modules/core/utils/format"
 import FormField from "@/modules/core/components/FormField"
@@ -19,6 +19,7 @@ import { VehicleLiveSelect } from "@/modules/vehicle"
 import { relatedVehicleOption } from "@/modules/vehicle/domain"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"
 import { ProductLinesCard, ServiceLinesCard } from "@/modules/core/components/LineItemCards"
+import DocumentHeader, { HeaderAction } from "@/modules/core/components/DocumentHeader"
 import { usePermissions } from "@/modules/auth/hooks/usePermissions"
 import {
   paymentLabel,
@@ -36,27 +37,15 @@ export default function OrderEdit() {
     form,
     onSubmit,
     loading,
+    order,
     products,
     services,
-    status,
-    total,
-    productsTotal,
-    servicesTotal,
-    billingDate,
-    payment,
-    budgetId,
-    relatedClient,
-    relatedVehicle,
     financialEntryId,
     handleDelete,
     handleFinish,
   } = useOrderEditForm()
   const { productItems, serviceItems } = useOrderLines(id, products)
 
-  const canEditItems = orderCanEditItems(status)
-  // OS faturada: back já barra a edição, aqui só reflete isso na tela —
-  // campos gerais e submit ficam travados, só exibindo o valor.
-  const locked = orderIsBilled(status)
   const {
     register,
     watch,
@@ -79,64 +68,50 @@ export default function OrderEdit() {
   }
 
   if (loading) return <div className="p-6 text-center">Carregando...</div>
+  if (!order)
+    return <div className="p-6 text-center">Não foi possível carregar a ordem de serviço.</div>
 
-  const extraClientOption = relatedClientOption(relatedClient)
-  const extraVehicleOption = relatedVehicleOption(relatedVehicle)
+  const canEditItems = orderCanEditItems(order.status)
+  // OS faturada: back já barra a edição, aqui só reflete isso na tela —
+  // campos gerais e submit ficam travados, só exibindo o valor.
+  const locked = orderIsBilled(order.status)
+
+  const budgetId = idOf(order.budget)
+  const extraClientOption = relatedClientOption(order.client)
+  const extraVehicleOption = relatedVehicleOption(order.vehicle)
 
   return (
     <div className="p-6 space-y-8">
       <BackLink to="/ordens" />
-      <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center mb-4">
-        <div>
-          <h1 className="text-xl font-semibold text-ink tracking-tight">Editar Ordem de Serviço</h1>
-          <div className="flex items-center gap-3 mt-1 text-sm uppercase font-bold tracking-wider">
-            <p className="text-slate-400">Gestão técnica e faturamento</p>
-            <span className={`px-2 py-0.5 rounded-md ${orderStatusTone(status)}`}>{status}</span>
-            {billingDate && (
-              <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 font-medium normal-case tracking-normal">
-                Faturado em {formatDate(billingDate)}
-              </span>
-            )}
-            {payment && (
-              <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-medium normal-case tracking-normal">
-                Pago: {paymentLabel(payment)}
-              </span>
-            )}
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <RecordPdfButton
-            request={() => OrderService.getOrderPdf(id)}
-            label="Gerar ordem de serviço"
-          />
-          <WhatsAppButton phone={relatedClient?.phone} label="WhatsApp" />
-          {orderCanFinish(status) && (
-            <button
-              type="button"
-              onClick={handleFinish}
-              className="flex items-center gap-2 px-4 py-2 bg-brand text-brand-fg rounded-xl hover:bg-brand-hover font-bold text-sm shadow-sm transition-all"
-            >
-              <CheckCircle2 size={18} /> Finalizar serviço
-            </button>
-          )}
-          {orderCanInvoice(status) && (
-            <button
-              type="button"
-              onClick={() => setInvoiceOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 font-bold text-sm shadow-sm transition-all"
-            >
-              Faturar OS
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={handleDelete}
-            className="p-3 bg-danger-subtle text-danger rounded-xl hover:bg-rose-100 font-bold text-sm"
-          >
-            Deletar OS
-          </button>
-        </div>
-      </div>
+      <DocumentHeader
+        title="Editar Ordem de Serviço"
+        subtitle="Gestão técnica e faturamento"
+        status={order.status}
+        statusTone={orderStatusTone(order.status)}
+        badges={[
+          { label: order.billing_date && `Faturado em ${formatDate(order.billing_date)}` },
+          { label: order.payment && `Pago: ${paymentLabel(order.payment)}`, tone: "success" },
+        ]}
+      >
+        <RecordPdfButton
+          request={() => OrderService.getOrderPdf(id)}
+          label="Gerar ordem de serviço"
+        />
+        <WhatsAppButton phone={order.client?.phone} label="WhatsApp" />
+        {orderCanFinish(order.status) && (
+          <HeaderAction variant="primary" icon={CheckCircle2} onClick={handleFinish}>
+            Finalizar serviço
+          </HeaderAction>
+        )}
+        {orderCanInvoice(order.status) && (
+          <HeaderAction variant="success" onClick={() => setInvoiceOpen(true)}>
+            Faturar OS
+          </HeaderAction>
+        )}
+        <HeaderAction variant="danger" onClick={handleDelete}>
+          Deletar OS
+        </HeaderAction>
+      </DocumentHeader>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-1 space-y-6">
@@ -201,10 +176,10 @@ export default function OrderEdit() {
           {/* cada cartão só aparece se a OS faturada tiver pelo menos um item
           ativo do tipo correspondente — produto e serviço são rastreados
           (e emitidos) independentemente um do outro */}
-          {orderIsBilled(status) && products.length > 0 && (
+          {orderIsBilled(order.status) && products.length > 0 && (
             <FiscalDocumentPanel orderId={id} kind="product" />
           )}
-          {orderIsBilled(status) && services.length > 0 && (
+          {orderIsBilled(order.status) && services.length > 0 && (
             <FiscalDocumentPanel orderId={id} kind="service" />
           )}
 
@@ -229,7 +204,7 @@ export default function OrderEdit() {
             lines={products}
             items={productItems}
             editable={canEditItems}
-            subtotal={productsTotal}
+            subtotal={order.products_total}
             stockForLine={stockForLine}
             allowCreateProduct={canCreateProduct}
           />
@@ -238,18 +213,18 @@ export default function OrderEdit() {
             lines={services}
             items={serviceItems}
             editable={canEditItems}
-            subtotal={servicesTotal}
+            subtotal={order.services_total}
             services={allServices}
           />
 
           <div className="card-premium flex justify-between items-center">
             <span className="text-lg font-bold text-slate-800">Total geral</span>
-            <span className="text-2xl font-extrabold text-brand">{formatMoney(total)}</span>
+            <span className="text-2xl font-extrabold text-brand">{formatMoney(order.total)}</span>
           </div>
         </div>
       </div>
       <InvoiceOrderDialog
-        order={invoiceOpen ? { id, total } : null}
+        order={invoiceOpen ? { id, total: order.total } : null}
         onClose={() => setInvoiceOpen(false)}
       />
     </div>

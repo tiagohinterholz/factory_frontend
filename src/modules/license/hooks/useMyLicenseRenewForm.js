@@ -1,6 +1,6 @@
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { LicenseService } from "@/modules/license/services/license"
-import { licenseRenewSchema, licenseRenewDefaults } from "../domain"
+import { licenseRenewSchema, licenseRenewDefaults } from "../domain/schema"
 
 // Renovação/upgrade de licença (4.4.2): sem business_id (sempre o próprio
 // negócio) e sem `load` — não é editar nada existente, é sempre gerar uma

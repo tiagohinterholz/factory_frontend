@@ -4,8 +4,8 @@ import ListTable from "@/modules/core/components/ListTable"
 import { usePermissions } from "@/modules/auth/hooks/usePermissions"
 
 export default function FinancialCategoryList() {
-  const { categories, loading, currentPage, setCurrentPage, totalItems, refetch, remove, error } =
-    useFinancialCategories()
+  const list = useFinancialCategories()
+  const { categories, remove } = list
   const { canManageFinancialCategories } = usePermissions()
 
   const columns = [
@@ -35,14 +35,11 @@ export default function FinancialCategoryList() {
       <ListTable
         columns={columns}
         data={categories}
-        editLinkPrefix="/financeiro/categorias"
-        onDelete={canManageFinancialCategories ? remove : undefined}
-        loading={loading}
-        error={error}
-        onRetry={refetch}
-        currentPage={currentPage}
-        handlePageChange={setCurrentPage}
-        totalItems={totalItems}
+        list={list}
+        rowActions={{
+          editLinkPrefix: "/financeiro/categorias",
+          onDelete: canManageFinancialCategories ? remove : undefined,
+        }}
       />
     </div>
   )

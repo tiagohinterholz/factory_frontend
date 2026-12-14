@@ -3,11 +3,8 @@ import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf } from "@/api/dto"
 import { ProductSubcategoryService } from "@/modules/productsubcategory/services/productsubcategory"
-import {
-  productSubcategorySchema,
-  productSubcategoryDefaults,
-  productSubcategoryKeys,
-} from "../domain"
+import { productSubcategoryKeys } from "../domain"
+import { productSubcategorySchema, productSubcategoryDefaults } from "../domain/schema"
 
 export function useProductSubcategoryEditForm() {
   const { id } = useParams()

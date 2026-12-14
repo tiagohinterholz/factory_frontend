@@ -2,7 +2,7 @@ import { useNavigate, useParams } from "react-router-dom"
 import { useProductEditForm } from "@/modules/product/hooks/useProductEditForm"
 import BackLink from "@/modules/core/components/BackLink"
 import RecordPdfButton from "@/modules/core/components/RecordPdfButton"
-import { useSupplierOptions } from "@/modules/core/hooks/options"
+import { useSupplierOptions } from "@/modules/supplier"
 import { useBrandSuggestions } from "@/modules/product/hooks/useBrandSuggestions"
 import FormField from "@/modules/core/components/FormField"
 import MoneyField from "@/modules/core/components/MoneyField"
@@ -15,6 +15,7 @@ import { ProductService } from "@/modules/product/services/product"
 import { StockMovementHistory } from "@/modules/purchase"
 import { unitOfMeasureOptions, purchaseRequestMessage } from "@/modules/product/constants/product"
 import { Package, Edit2, Trash2, Eye } from "lucide-react"
+import { sameId } from "@/api/dto"
 
 export default function ProductDetail() {
   const { id } = useParams()
@@ -34,7 +35,7 @@ export default function ProductDetail() {
   const productName = watch("name")
   const { supplier: suppliers, loading: loadingSuppliers } = useSupplierOptions()
   const brandOptions = useBrandSuggestions(watch("brand"))
-  const supplierPhone = suppliers.find((s) => String(s.id) === String(supplierId))?.phone
+  const supplierPhone = suppliers.find((s) => sameId(s.id, supplierId))?.phone
 
   if (loading || loadingSuppliers) {
     return (

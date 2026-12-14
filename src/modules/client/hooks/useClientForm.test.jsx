@@ -6,7 +6,7 @@ import { ToastProvider } from "@/modules/core/feedback/ToastProvider"
 import { AuthProvider } from "@/modules/auth/context/AuthProvider"
 import { useClientForm } from "./useClientForm"
 import { ClientService } from "../services/client"
-import { clientDefaults } from "../domain"
+import { clientDefaults } from "../domain/schema"
 
 const validPfValues = {
   ...clientDefaults,

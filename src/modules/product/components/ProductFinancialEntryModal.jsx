@@ -5,7 +5,7 @@ import Modal from "@/modules/core/components/Modal"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"
 import { formatMoney } from "@/modules/core/utils/format"
 import { FinancialEntryService } from "@/modules/financial-entry"
-import { parseApiError } from "@/api/parse-api-error"
+import { reportError } from "@/api/report-error"
 import { domainEvents, invalidateKeys } from "@/modules/core/domain-events"
 
 function todayIso() {
@@ -42,7 +42,7 @@ export default function ProductFinancialEntryModal({ open, product, onClose, onC
       onConfirm?.(entry)
       onClose?.()
     } catch (apiError) {
-      setError(parseApiError(apiError, "Erro ao registrar a saída financeira.").message)
+      setError(reportError(apiError, "Erro ao registrar a saída financeira.").message)
     } finally {
       setSubmitting(false)
     }

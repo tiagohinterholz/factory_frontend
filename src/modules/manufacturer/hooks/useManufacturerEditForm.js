@@ -2,7 +2,8 @@ import { useNavigate, useParams } from "react-router-dom"
 import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { ManufacturerService } from "@/modules/manufacturer/services/manufacturer"
-import { manufacturerSchema, manufacturerDefaults, manufacturerKeys } from "../domain"
+import { manufacturerKeys } from "../domain"
+import { manufacturerSchema, manufacturerDefaults } from "../domain/schema"
 
 export function useManufacturerEditForm() {
   const { id } = useParams()

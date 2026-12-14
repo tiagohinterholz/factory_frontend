@@ -1,3 +1,5 @@
+import { FISCAL_NOTE_STATUS, fiscalStatusInfo } from "@/modules/order/domain"
+
 export const fiscalNoteKeys = {
   all: ["fiscal-notes"],
   lists: () => [...fiscalNoteKeys.all, "list"],
@@ -5,19 +7,12 @@ export const fiscalNoteKeys = {
 }
 
 export const FISCAL_STATUS_OPTIONS = [
-  { id: "issued", name: "Emitida" },
-  { id: "processing", name: "Processando" },
-  { id: "pending", name: "Pendente" },
-  { id: "failed", name: "Falhou" },
-  { id: "cancelled", name: "Cancelada" },
-]
+  FISCAL_NOTE_STATUS.ISSUED,
+  FISCAL_NOTE_STATUS.PROCESSING,
+  FISCAL_NOTE_STATUS.PENDING,
+  FISCAL_NOTE_STATUS.FAILED,
+  FISCAL_NOTE_STATUS.CANCELLED,
+].map((status) => ({ id: status, name: fiscalStatusInfo(status).label }))
 
-const STATUS_TONE = {
-  issued: "bg-emerald-100 text-emerald-700",
-  processing: "bg-sky-100 text-sky-700",
-  pending: "bg-amber-100 text-amber-700",
-  failed: "bg-rose-100 text-rose-700",
-  cancelled: "bg-slate-100 text-slate-600",
-}
-
-export const fiscalNoteStatusTone = (status) => STATUS_TONE[status] ?? "bg-slate-100 text-slate-600"
+export const fiscalNoteStatusTone = (status) =>
+  fiscalStatusInfo(status)?.tone ?? "bg-slate-100 text-slate-600"

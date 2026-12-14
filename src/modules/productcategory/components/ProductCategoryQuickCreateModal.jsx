@@ -1,10 +1,10 @@
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { ProductCategoryService } from "@/modules/productcategory"
+import { productCategoryKeys } from "@/modules/productcategory/domain"
 import {
   productCategorySchema,
   productCategoryDefaults,
-  productCategoryKeys,
-} from "@/modules/productcategory/domain"
+} from "@/modules/productcategory/domain/schema"
 import Modal from "@/modules/core/components/Modal"
 import FormField from "@/modules/core/components/FormField"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"

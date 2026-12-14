@@ -35,7 +35,7 @@ describe("financialEntrySchema", () => {
   })
 
   it("descrição e subcategoria são opcionais", () => {
-    const { description: _description, ...rest } = valid
+    const { description, ...rest } = valid
     expect(financialEntrySchema.safeParse({ ...rest, financial_subcategory_id: "" }).success).toBe(
       true,
     )

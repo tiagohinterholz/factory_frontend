@@ -2,14 +2,16 @@ import { useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import { usePurchaseOrderEditForm } from "../hooks/usePurchaseOrderEditForm"
 import BackLink from "@/modules/core/components/BackLink"
-import { idOf } from "@/api/dto"
+import { idOf, sameId } from "@/api/dto"
 import { SupplierLiveSelect, useSupplierRelations } from "@/modules/supplier"
 import FormField from "@/modules/core/components/FormField"
 import SelectField from "@/modules/core/components/SelectField"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"
 import { Plus, Trash2, PackageCheck, XCircle, Eye } from "lucide-react"
 import { formatDateTime, formatMoney } from "@/modules/core/utils/format"
-import { purchaseOrderStatusTone, purchaseOrderIsOpen, purchaseOrderItemDefaults } from "../domain"
+import DocumentHeader, { HeaderAction } from "@/modules/core/components/DocumentHeader"
+import { purchaseOrderStatusTone, purchaseOrderIsOpen, purchaseOrderStatusDate } from "../domain"
+import { purchaseOrderItemDefaults } from "../domain/schema"
 
 export default function PurchaseOrderEdit() {
   const { id } = useParams()
@@ -18,12 +20,7 @@ export default function PurchaseOrderEdit() {
     form,
     onSubmit,
     loading,
-    items,
-    status,
-    total,
-    receivedAt,
-    cancelledAt,
-    relatedSupplier,
+    purchaseOrder,
     addItem,
     savingItem,
     removeItem,
@@ -44,15 +41,17 @@ export default function PurchaseOrderEdit() {
   const { products: supplierProducts } = useSupplierRelations(supplierId)
 
   if (loading) return <div className="p-6 text-center">Carregando...</div>
+  if (!purchaseOrder)
+    return <div className="p-6 text-center">Não foi possível carregar o pedido de compra.</div>
 
-  const open = purchaseOrderIsOpen(status)
-  const statusDate =
-    status === "recebido" ? receivedAt : status === "cancelado" ? cancelledAt : null
+  const open = purchaseOrderIsOpen(purchaseOrder.status)
+  const statusDate = purchaseOrderStatusDate(purchaseOrder)
+  const items = purchaseOrder.items ?? []
 
   const supplierLabel = (supplier) => supplier?.corporate_name || `Fornecedor #${idOf(supplier)}`
-  const relatedSupplierOption = relatedSupplier && {
-    id: idOf(relatedSupplier),
-    name: supplierLabel(relatedSupplier),
+  const relatedSupplierOption = purchaseOrder.supplier && {
+    id: idOf(purchaseOrder.supplier),
+    name: supplierLabel(purchaseOrder.supplier),
   }
 
   const productOptions = supplierProducts.map((p) => ({
@@ -61,7 +60,7 @@ export default function PurchaseOrderEdit() {
   }))
 
   function handleProductChange(productId) {
-    const product = supplierProducts.find((p) => String(p.id) === String(productId))
+    const product = supplierProducts.find((p) => sameId(p.id, productId))
     setItemForm((current) => ({
       ...current,
       product_id: productId,
@@ -83,42 +82,30 @@ export default function PurchaseOrderEdit() {
   return (
     <div className="p-6 space-y-8">
       <BackLink to="/compras" />
-      <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center mb-4">
-        <div>
-          <h1 className="text-xl font-semibold text-ink tracking-tight">Pedido de Compra #{id}</h1>
-          <div className="flex items-center gap-3 mt-1 text-sm uppercase font-bold tracking-wider">
-            <p className="text-slate-400">Ajuste os detalhes e itens</p>
-            <span className={`px-2 py-0.5 rounded-md ${purchaseOrderStatusTone(status)}`}>
-              {status}
-            </span>
-            {statusDate && (
-              <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 font-medium normal-case tracking-normal">
-                {formatDateTime(statusDate)}
-              </span>
-            )}
-          </div>
-        </div>
+      <DocumentHeader
+        title={`Pedido de Compra #${id}`}
+        subtitle="Ajuste os detalhes e itens"
+        status={purchaseOrder.status}
+        statusTone={purchaseOrderStatusTone(purchaseOrder.status)}
+        badges={[{ label: statusDate && formatDateTime(statusDate) }]}
+      >
         {open && (
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
+          <>
+            <HeaderAction
+              variant="success"
+              icon={PackageCheck}
               onClick={handleReceive}
               disabled={receiving || items.length === 0}
               title={items.length === 0 ? "Adicione ao menos um item primeiro" : undefined}
-              className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 font-bold text-sm shadow-sm transition-all disabled:opacity-50"
             >
-              <PackageCheck size={18} /> Receber
-            </button>
-            <button
-              type="button"
-              onClick={handleCancel}
-              className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-600 rounded-xl hover:bg-slate-50 font-bold text-sm shadow-sm transition-all"
-            >
-              <XCircle size={18} /> Cancelar
-            </button>
-          </div>
+              Receber
+            </HeaderAction>
+            <HeaderAction icon={XCircle} onClick={handleCancel}>
+              Cancelar
+            </HeaderAction>
+          </>
         )}
-      </div>
+      </DocumentHeader>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-1 space-y-6">
@@ -126,7 +113,7 @@ export default function PurchaseOrderEdit() {
             <h2 className="text-lg font-bold text-slate-800 mb-6">Informações Gerais</h2>
             {!open && (
               <p className="text-[13px] text-slate-500 -mt-4 mb-4">
-                Pedido {status} — edição bloqueada, só exibindo os dados.
+                Pedido {purchaseOrder.status} — edição bloqueada, só exibindo os dados.
               </p>
             )}
             <form onSubmit={onSubmit} className="space-y-4">
@@ -247,7 +234,9 @@ export default function PurchaseOrderEdit() {
 
           <div className="card-premium flex justify-between items-center">
             <span className="text-lg font-bold text-slate-800">Total geral</span>
-            <span className="text-2xl font-extrabold text-brand">{formatMoney(total)}</span>
+            <span className="text-2xl font-extrabold text-brand">
+              {formatMoney(purchaseOrder.total)}
+            </span>
           </div>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { useSupplierOptions } from "@/modules/core/hooks/options"
+import { useSupplierOptions } from "../hooks/options"
 import LiveSelect from "@/modules/core/components/LiveSelect"
 import SupplierQuickCreateModal from "./SupplierQuickCreateModal"
 

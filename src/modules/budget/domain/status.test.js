@@ -22,16 +22,17 @@ describe("budget status", () => {
 
   it("budgetStatusDate: a data da situação conforme o status", () => {
     const dates = {
-      approvedAt: "2026-09-06T12:00:00Z",
-      cancelledAt: "2026-09-05T12:00:00Z",
-      validUntil: "2026-09-04T12:00:00Z",
+      approved_at: "2026-09-06T12:00:00Z",
+      cancelled_at: "2026-09-05T12:00:00Z",
+      valid_until: "2026-09-04T12:00:00Z",
     }
-    expect(budgetStatusDate(BUDGET_STATUS.APPROVED, dates)).toBe(dates.approvedAt)
-    expect(budgetStatusDate(BUDGET_STATUS.CANCELLED, dates)).toBe(dates.cancelledAt)
-    expect(budgetStatusDate(BUDGET_STATUS.EXPIRED, dates)).toBe(dates.validUntil)
-    expect(budgetStatusDate(BUDGET_STATUS.PENDING, dates)).toBeNull()
-    expect(budgetStatusDate(BUDGET_STATUS.APPROVED, {})).toBeNull()
-    expect(budgetStatusDate(BUDGET_STATUS.APPROVED)).toBeNull()
+    const at = (status) => budgetStatusDate({ ...dates, status })
+    expect(at(BUDGET_STATUS.APPROVED)).toBe(dates.approved_at)
+    expect(at(BUDGET_STATUS.CANCELLED)).toBe(dates.cancelled_at)
+    expect(at(BUDGET_STATUS.EXPIRED)).toBe(dates.valid_until)
+    expect(at(BUDGET_STATUS.PENDING)).toBeNull()
+    expect(budgetStatusDate({ status: BUDGET_STATUS.APPROVED })).toBeNull()
+    expect(budgetStatusDate(undefined)).toBeNull()
   })
 
   it("budgetStatusTone: um tom por status, fallback pra desconhecido", () => {

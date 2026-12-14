@@ -1,7 +1,8 @@
 import { useLocation } from "react-router-dom"
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { CityService } from "@/modules/location/city/services/city"
-import { citySchema, cityDefaults, cityKeys } from "../domain"
+import { cityKeys } from "../domain"
+import { citySchema, cityDefaults } from "../domain/schema"
 
 export function useCityForm() {
   const location = useLocation()

@@ -2,7 +2,7 @@ import { useLocation } from "react-router-dom"
 import { useAuth } from "@/modules/auth/context/auth-context"
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { ProductService } from "@/modules/product/services/product"
-import { productSchema, productDefaults, toProductPayload } from "../domain"
+import { productSchema, productDefaults, toProductPayload } from "../domain/schema"
 import { domainEvents } from "@/modules/core/domain-events"
 
 export function useProductForm({ redirectTo = "/produtos", onSuccess } = {}) {

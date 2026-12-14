@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { useToast } from "@/modules/core/feedback/toast-context"
-import { parseApiError } from "@/api/parse-api-error"
+import { reportError } from "@/api/report-error"
 
 function sameValues(current, baseline) {
   const keys = new Set([...Object.keys(current ?? {}), ...Object.keys(baseline ?? {})])
@@ -24,7 +24,7 @@ export function useDetailForm({ queryKey, queryFn, toForm, mergeServerChanges, .
   })
 
   const reportLoadError = useEffectEvent((error) => {
-    toast.error(parseApiError(error, "Não foi possível carregar o registro.").message)
+    toast.error(reportError(error, "Não foi possível carregar o registro.").message)
   })
 
   useEffect(() => {

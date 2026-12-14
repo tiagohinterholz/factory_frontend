@@ -8,15 +8,23 @@ export const PURCHASE_ORDER_STATUS = {
 }
 
 const PURCHASE_ORDER_STATUS_TONE = {
-  aberto: "bg-amber-100 text-amber-700",
-  recebido: "bg-emerald-100 text-emerald-700",
-  cancelado: "bg-rose-100 text-rose-700",
+  [PURCHASE_ORDER_STATUS.OPEN]: "bg-amber-100 text-amber-700",
+  [PURCHASE_ORDER_STATUS.RECEIVED]: "bg-emerald-100 text-emerald-700",
+  [PURCHASE_ORDER_STATUS.CANCELLED]: "bg-rose-100 text-rose-700",
 }
 
 export const purchaseOrderStatusTone = (status) =>
   PURCHASE_ORDER_STATUS_TONE[status] ?? "bg-slate-100 text-slate-700"
 
 export const purchaseOrderIsOpen = (status) => status === PURCHASE_ORDER_STATUS.OPEN
+
+export function purchaseOrderStatusDate(purchaseOrder) {
+  if (purchaseOrder?.status === PURCHASE_ORDER_STATUS.RECEIVED)
+    return purchaseOrder.received_at ?? null
+  if (purchaseOrder?.status === PURCHASE_ORDER_STATUS.CANCELLED)
+    return purchaseOrder.cancelled_at ?? null
+  return null
+}
 
 // tipo/tom de cada linha do kardex (StockMovement) — mesmo espírito das
 // outras tabelas de status do domínio.

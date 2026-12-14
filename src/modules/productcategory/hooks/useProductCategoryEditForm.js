@@ -2,7 +2,8 @@ import { useNavigate, useParams } from "react-router-dom"
 import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { ProductCategoryService } from "@/modules/productcategory/services/productcategory"
-import { productCategorySchema, productCategoryDefaults, productCategoryKeys } from "../domain"
+import { productCategoryKeys } from "../domain"
+import { productCategorySchema, productCategoryDefaults } from "../domain/schema"
 
 export function useProductCategoryEditForm() {
   const { id } = useParams()

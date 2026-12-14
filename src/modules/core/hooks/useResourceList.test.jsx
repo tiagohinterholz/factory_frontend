@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { renderHook, act, waitFor } from "@testing-library/react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { useResourceList } from "./useResourceList"
+import { LIST_PAGE_SIZE, useResourceList } from "./useResourceList"
 
 // key factory de teste no mesmo formato dos módulos
 const testKeys = {
@@ -58,14 +58,25 @@ describe("useResourceList", () => {
       emptyFilters: { name: "", status: "" },
     })
     await waitFor(() => expect(fetchPage).toHaveBeenCalled())
-    expect(fetchPage).toHaveBeenLastCalledWith({ page: 1 })
+    expect(fetchPage).toHaveBeenLastCalledWith({ page: 1, page_size: LIST_PAGE_SIZE })
 
     act(() => result.current.applyFilters({ name: "ana", status: "" }))
-    await waitFor(() => expect(fetchPage).toHaveBeenLastCalledWith({ page: 1, name: "ana" }))
+    await waitFor(() =>
+      expect(fetchPage).toHaveBeenLastCalledWith({
+        page: 1,
+        page_size: LIST_PAGE_SIZE,
+        name: "ana",
+      }),
+    )
 
     act(() => result.current.toggleSort("total"))
     await waitFor(() =>
-      expect(fetchPage).toHaveBeenLastCalledWith({ page: 1, name: "ana", ordering: "total" }),
+      expect(fetchPage).toHaveBeenLastCalledWith({
+        page: 1,
+        page_size: LIST_PAGE_SIZE,
+        name: "ana",
+        ordering: "total",
+      }),
     )
   })
 
@@ -100,7 +111,7 @@ describe("useResourceList", () => {
 
     expect(result.current.filters).toBeUndefined()
     expect(result.current.applyFilters).toBeUndefined()
-    expect(fetchPage).toHaveBeenLastCalledWith({ page: 1 })
+    expect(fetchPage).toHaveBeenLastCalledWith({ page: 1, page_size: LIST_PAGE_SIZE })
   })
 
   it("query key: sem filtros usa { page }; com filtros usa { page, filters, ordering }", async () => {
@@ -139,6 +150,8 @@ describe("useResourceList", () => {
     await waitFor(() => expect(fetchPage).toHaveBeenCalled())
 
     act(() => result.current.setCurrentPage(2))
-    await waitFor(() => expect(fetchPage).toHaveBeenLastCalledWith({ page: 2 }))
+    await waitFor(() =>
+      expect(fetchPage).toHaveBeenLastCalledWith({ page: 2, page_size: LIST_PAGE_SIZE }),
+    )
   })
 })

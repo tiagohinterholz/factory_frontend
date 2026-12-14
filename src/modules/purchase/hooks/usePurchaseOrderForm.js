@@ -1,11 +1,11 @@
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { PurchaseOrderService } from "@/modules/purchase/services/purchase-orders"
+import { purchaseOrderKeys } from "../domain"
 import {
   purchaseOrderSchema,
   purchaseOrderDefaults,
   toPurchaseOrderPayload,
-  purchaseOrderKeys,
-} from "../domain"
+} from "../domain/schema"
 
 // Criação: só o fornecedor (status/total nascem do back). Depois de criado,
 // vai direto pra edição pra adicionar os itens — mesmo padrão do orçamento

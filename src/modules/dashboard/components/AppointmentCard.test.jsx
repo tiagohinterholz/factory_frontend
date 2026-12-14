@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest"
-import { screen, fireEvent, waitFor } from "@testing-library/react"
+import { screen, fireEvent, waitFor, within } from "@testing-library/react"
 import { Routes, Route, useLocation } from "react-router-dom"
 import { renderWithProviders } from "@/test/render"
 import AppointmentCard from "./AppointmentCard"
@@ -55,12 +55,8 @@ describe("<AppointmentCard>", () => {
     vi.useRealTimers()
 
     fireEvent.click(screen.getByRole("button", { name: "Finalizar" }))
-    // diálogo de confirmação também tem um botão "Finalizar" — pega o último
-    await waitFor(() =>
-      expect(screen.getAllByRole("button", { name: "Finalizar" }).length).toBeGreaterThan(1),
-    )
-    const buttons = screen.getAllByRole("button", { name: "Finalizar" })
-    fireEvent.click(buttons[buttons.length - 1])
+    const dialog = await screen.findByRole("dialog")
+    fireEvent.click(within(dialog).getByRole("button", { name: "Finalizar" }))
 
     await waitFor(() => expect(finish).toHaveBeenCalledWith(10))
     finish.mockRestore()

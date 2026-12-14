@@ -3,12 +3,8 @@ import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf, toDateInput } from "@/api/dto"
 import { FinancialEntryService } from "@/modules/financial-entry/services/financial-entry"
-import {
-  financialEntryEditSchema,
-  toFinancialEntryUpdatePayload,
-  financialEntryIsAutomatic,
-  financialEntryKeys,
-} from "../domain"
+import { financialEntryIsAutomatic, financialEntryKeys } from "../domain"
+import { financialEntryEditSchema, toFinancialEntryUpdatePayload } from "../domain/schema"
 import { domainEvents } from "@/modules/core/domain-events"
 
 // dto da API -> shape do form. entry_type nunca é editável (trocar de pagar
