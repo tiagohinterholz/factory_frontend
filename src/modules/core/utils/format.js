@@ -6,6 +6,20 @@ const moneyFormatter = new Intl.NumberFormat("pt-BR", {
   maximumFractionDigits: 2,
 })
 
+const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+})
+
+const dateTimeFormatter = new Intl.DateTimeFormat("pt-BR", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+})
+
 // Número (ou string numérica) -> "R$ 1.500,00". Valor ausente/inválido = 0.
 // Espaço normal depois do "R$ " (não o NBSP do Intl currency) pra casar com os
 // testes e o resto da UI.
@@ -25,22 +39,12 @@ function toDate(value) {
 export function formatDate(value) {
   const date = toDate(value)
   if (!date) return ""
-  return date.toLocaleDateString("pt-BR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  })
+  return dateFormatter.format(date)
 }
 
 // datetime ISO -> "dd/mm/aaaa hh:mm". Vazio/nulo/inválido -> "".
 export function formatDateTime(value) {
   const date = toDate(value)
   if (!date) return ""
-  return date.toLocaleString("pt-BR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  })
+  return dateTimeFormatter.format(date)
 }
