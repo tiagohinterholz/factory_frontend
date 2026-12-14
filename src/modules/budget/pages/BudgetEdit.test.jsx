@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest"
-import { screen, fireEvent, waitFor } from "@testing-library/react"
+import { screen, fireEvent, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { http, HttpResponse } from "msw"
 import { Routes, Route } from "react-router-dom"
@@ -340,14 +340,9 @@ describe("<BudgetEdit> — duplicar", () => {
       .mockResolvedValue({ id: 42, status: "pendente" })
     renderPage()
 
-    // botão do header
     fireEvent.click(await screen.findByRole("button", { name: "Duplicar" }))
-    // botão de confirmar no diálogo (mesmo nome — pega o último)
-    await waitFor(() =>
-      expect(screen.getAllByRole("button", { name: "Duplicar" }).length).toBeGreaterThan(1),
-    )
-    const buttons = screen.getAllByRole("button", { name: "Duplicar" })
-    fireEvent.click(buttons[buttons.length - 1])
+    const dialog = await screen.findByRole("dialog", { name: "Duplicar orçamento?" })
+    fireEvent.click(within(dialog).getByRole("button", { name: "Duplicar" }))
 
     await waitFor(() => expect(duplicate).toHaveBeenCalledWith("1"))
     await waitFor(() => expect(navigateSpy).toHaveBeenCalledWith("/orcamentos/42"))

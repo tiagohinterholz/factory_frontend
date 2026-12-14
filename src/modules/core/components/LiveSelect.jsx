@@ -84,6 +84,7 @@ export default function LiveSelect({
         </div>
         <ComboboxOptions
           anchor="bottom start"
+          modal={false}
           className="z-[120] w-[var(--input-width)] rounded-lg border border-line bg-surface shadow-pop py-1 text-sm [--anchor-gap:4px] focus:outline-none empty:hidden"
         >
           {showCreateShortcut && (
