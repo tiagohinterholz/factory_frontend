@@ -1,20 +1,23 @@
 import { useNavigate, useParams } from "react-router-dom"
-import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
+import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { CityService } from "@/modules/location/city/services/city"
-import { citySchema, cityDefaults, cityKeys } from "../domain"
+import { cityKeys } from "../domain"
+import { citySchema, cityDefaults } from "../domain/schema"
 
 export function useCityEditForm() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  const { form, onSubmit, loading } = useResourceForm({
+  const { form, onSubmit, loading } = useDetailForm({
     schema: citySchema,
     defaultValues: cityDefaults,
-    load: async () => {
-      const data = await CityService.getCity(id)
-      return { name: data.name ?? "", state_id: String(data.state?.id ?? data.state ?? "") }
-    },
+    queryKey: cityKeys.detail(id),
+    queryFn: () => CityService.getCity(id),
+    toForm: (data) => ({
+      name: data.name ?? "",
+      state_id: String(data.state?.id ?? data.state ?? ""),
+    }),
     submit: (values) => CityService.updateCity(id, values),
     redirectTo: "/cidades",
     invalidate: [cityKeys.all],

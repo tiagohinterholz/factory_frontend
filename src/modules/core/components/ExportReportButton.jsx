@@ -2,11 +2,9 @@ import { useEffect, useState } from "react"
 import { FileDown, Loader2, ChevronDown, X } from "lucide-react"
 import { useReportExport } from "@/modules/core/hooks/useReportExport"
 import { usePermissions } from "@/modules/auth/hooks/usePermissions"
-import {
-  useClientOptions,
-  useVehicleOptions,
-  useSupplierOptions,
-} from "@/modules/core/hooks/options"
+import { useSupplierOptions } from "@/modules/supplier"
+import { ClientLiveSelect } from "@/modules/client"
+import { VehicleLiveSelect } from "@/modules/vehicle"
 import FilterSelect from "@/modules/core/components/FilterSelect"
 import FormField from "@/modules/core/components/FormField"
 import {
@@ -27,15 +25,8 @@ const EMPTY = {
 const CASHFLOW_EMPTY = { entry_type: "", date_from: "", date_to: "" }
 
 function RecordFilterFields({ type, filters, setValue }) {
-  const { client } = useClientOptions()
-  const { vehicle } = useVehicleOptions()
   const { supplier } = useSupplierOptions()
 
-  const clientOpts = client.map((c) => ({ id: c.id, name: c.display_name }))
-  const vehicleOpts = vehicle.map((v) => ({
-    id: v.id,
-    name: `${v.manufacturer?.name} ${v.model?.name} (${v.plate})`,
-  }))
   const supplierOpts = supplier.map((s) => ({ id: s.id, name: s.trade_name || s.corporate_name }))
 
   return (
@@ -46,15 +37,19 @@ function RecordFilterFields({ type, filters, setValue }) {
         value={filters.status}
         onChange={setValue("status")}
       />
-      <FilterSelect
+      <ClientLiveSelect
         label="Cliente"
-        options={clientOpts}
+        allowCreate={false}
         value={filters.client_id}
-        onChange={setValue("client_id")}
+        onChange={(value) => {
+          setValue("client_id")(value)
+          setValue("vehicle_id")("")
+        }}
       />
-      <FilterSelect
+      <VehicleLiveSelect
         label="Veículo"
-        options={vehicleOpts}
+        requireClient={false}
+        clientId={filters.client_id}
         value={filters.vehicle_id}
         onChange={setValue("vehicle_id")}
       />

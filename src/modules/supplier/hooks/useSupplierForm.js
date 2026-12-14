@@ -1,8 +1,8 @@
 import { useAuth } from "@/modules/auth/context/auth-context"
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { SupplierService } from "@/modules/supplier/services/supplier"
-import { supplierSchema, supplierDefaults, supplierKeys } from "../domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
+import { supplierSchema, supplierDefaults } from "../domain/schema"
+import { domainEvents } from "@/modules/core/domain-events"
 
 export function useSupplierForm({ redirectTo = "/fornecedores", onSuccess } = {}) {
   const { businessId } = useAuth()
@@ -16,7 +16,7 @@ export function useSupplierForm({ redirectTo = "/fornecedores", onSuccess } = {}
     submit: (values) => SupplierService.createSupplier(values),
     redirectTo,
     onSuccess,
-    invalidate: [supplierKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.supplierChanged(),
     errorFallback: "Erro ao criar fornecedor",
   })
 }

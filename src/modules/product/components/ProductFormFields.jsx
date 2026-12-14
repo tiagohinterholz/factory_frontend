@@ -1,10 +1,10 @@
-import { useProductOptions } from "@/modules/core/hooks/options"
 import FormField from "@/modules/core/components/FormField"
 import MoneyField from "@/modules/core/components/MoneyField"
 import { SupplierLiveSelect } from "@/modules/supplier"
 import { ProductCategoryLiveSelect } from "@/modules/productcategory"
 import { ProductSubcategoryLiveSelect } from "@/modules/productsubcategory"
 import { unitOfMeasureOptions } from "@/modules/product/constants/product"
+import { useBrandSuggestions } from "@/modules/product/hooks/useBrandSuggestions"
 
 export default function ProductFormFields({ form }) {
   const {
@@ -19,8 +19,7 @@ export default function ProductFormFields({ form }) {
   const subcategoryId = watch("subcategory_id")
   const supplierId = watch("supplier_id")
 
-  const { product: products } = useProductOptions()
-  const brandOptions = [...new Set(products.map((p) => p.brand).filter(Boolean))].sort()
+  const brandOptions = useBrandSuggestions(watch("brand"))
 
   return (
     <>

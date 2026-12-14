@@ -1,10 +1,11 @@
 import { useNavigate, useParams } from "react-router-dom"
-import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
+import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
+import { workServiceKeys } from "@/modules/workservice/domain/query-keys"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf } from "@/api/dto"
 import { WorkServiceService } from "@/modules/workservice/services/workservice"
-import { serviceSchema, serviceDefaults, toServicePayload, workServiceKeys } from "../domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
+import { serviceSchema, serviceDefaults, toServicePayload } from "../domain/schema"
+import { domainEvents } from "@/modules/core/domain-events"
 
 function toServiceForm(data) {
   return {
@@ -21,13 +22,15 @@ export function useWorkServiceEditForm() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  const { form, onSubmit, loading } = useResourceForm({
+  const { form, onSubmit, loading } = useDetailForm({
     schema: serviceSchema,
     defaultValues: serviceDefaults,
-    load: async () => toServiceForm(await WorkServiceService.getWorkServiceById(id)),
+    queryKey: workServiceKeys.detail(id),
+    queryFn: () => WorkServiceService.getWorkServiceById(id),
+    toForm: toServiceForm,
     submit: (values) => WorkServiceService.updateWorkService(id, toServicePayload(values)),
     redirectTo: "/servicos",
-    invalidate: [workServiceKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.workServiceChanged(),
     errorFallback: "Erro ao atualizar serviço",
   })
 
@@ -39,7 +42,7 @@ export function useWorkServiceEditForm() {
       confirmText: "Excluir",
       danger: true,
     },
-    invalidate: [workServiceKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.workServiceChanged(),
     onSuccess: () => navigate("/servicos"),
     errorFallback: "Erro ao excluir serviço",
   })

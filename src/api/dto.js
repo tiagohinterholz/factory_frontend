@@ -6,6 +6,10 @@ export function idOf(value) {
   return String(value?.id ?? value ?? "")
 }
 
+export function sameId(a, b) {
+  return String(a ?? "") === String(b ?? "")
+}
+
 // datetime ISO da API -> "YYYY-MM-DD" para <input type="date">.
 export function toDateInput(value) {
   return value ? value.slice(0, 10) : ""
@@ -49,7 +53,7 @@ export function activeItems(list) {
 export function withSelectedOption(options, selectedId, fallbackOption) {
   const id = String(selectedId ?? "")
   if (!id) return options
-  if (options.some((option) => String(option.id) === id)) return options
-  if (fallbackOption?.id == null || String(fallbackOption.id) !== id) return options
+  if (options.some((option) => sameId(option.id, id))) return options
+  if (fallbackOption?.id == null || !sameId(fallbackOption.id, id)) return options
   return [fallbackOption, ...options]
 }

@@ -1,13 +1,11 @@
-import { useState, useCallback } from "react"
 import { useNavigate, useParams } from "react-router-dom"
-import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
+import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf, toDateTimeLocalInput, activeItems } from "@/api/dto"
 import { BudgetService } from "@/modules/budget/services/budgets"
-import { budgetSchema, budgetDefaults, toBudgetPayload, budgetKeys } from "../domain"
-import { orderKeys } from "@/modules/order/domain"
-import { appointmentKeys } from "@/modules/appointment/domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
+import { budgetKeys } from "../domain"
+import { budgetSchema, budgetDefaults, toBudgetPayload } from "../domain/schema"
+import { domainEvents } from "@/modules/core/domain-events"
 
 // dto da API -> shape do form (ids como string, valid_until como
 // "YYYY-MM-DDTHH:mm" local pro <input type="datetime-local">)
@@ -24,50 +22,14 @@ export function useBudgetEditForm() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  // itens de linha, status, totais e datas de ação são somente leitura aqui;
-  // vivem fora do form. products_total/services_total vêm calculados do back
-  // (só itens ativos); total é a soma dos dois.
-  const [meta, setMeta] = useState({
-    products: [],
-    services: [],
-    status: "",
-    total: "",
-    productsTotal: "",
-    servicesTotal: "",
-    approvedAt: null,
-    cancelledAt: null,
-    validUntil: null,
-    client: null,
-    vehicle: null,
-  })
-
-  const fetchMeta = useCallback(async () => {
-    const data = await BudgetService.getBudgetById(id)
-    setMeta({
-      products: activeItems(data.budget_products),
-      services: activeItems(data.budget_services),
-      status: data.status ?? "",
-      total: data.total ?? "0.00",
-      productsTotal: data.products_total ?? "0.00",
-      servicesTotal: data.services_total ?? "0.00",
-      approvedAt: data.approved_at ?? null,
-      cancelledAt: data.cancelled_at ?? null,
-      validUntil: data.valid_until ?? null,
-      // registros crus do detalhe: garantem a <option> do select mesmo com o
-      // cache de opções velho ou cortado por filtro em cascata
-      client: data.client ?? null,
-      vehicle: data.vehicle ?? null,
-    })
-    return data
-  }, [id])
-
-  const { form, onSubmit, loading } = useResourceForm({
+  const { form, onSubmit, loading, data } = useDetailForm({
+    queryKey: budgetKeys.detail(id),
+    queryFn: () => BudgetService.getBudgetById(id),
+    toForm: toBudgetForm,
     schema: budgetSchema,
     defaultValues: budgetDefaults,
-    load: async () => toBudgetForm(await fetchMeta()),
     submit: (values) => BudgetService.updateBudget(id, toBudgetPayload(values)),
-    onSuccess: () => fetchMeta(),
-    invalidate: [budgetKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.budgetChanged(),
     errorFallback: "Erro ao atualizar o orçamento",
   })
 
@@ -79,7 +41,7 @@ export function useBudgetEditForm() {
       confirmText: "Excluir",
       danger: true,
     },
-    invalidate: [budgetKeys.all, appointmentKeys.all, dashboardKeys.all], // Appointment.budget é CASCADE
+    invalidate: domainEvents.budgetChanged(),
     onSuccess: () => navigate("/orcamentos"),
     errorFallback: "Erro ao excluir orçamento",
   })
@@ -90,10 +52,9 @@ export function useBudgetEditForm() {
   const approve = useResourceAction({
     mutationFn: (serviceDate) =>
       BudgetService.approveBudget(id, serviceDate ? { service_date: serviceDate } : undefined),
-    invalidate: [budgetKeys.all, orderKeys.all, appointmentKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.budgetApproved(),
     success: (serviceDate) =>
       serviceDate ? "Orçamento aprovado com a data do serviço." : "Orçamento aprovado com sucesso!",
-    onSuccess: () => fetchMeta(),
     errorFallback: "Erro ao aprovar orçamento",
   })
 
@@ -105,8 +66,7 @@ export function useBudgetEditForm() {
       confirmText: "Sim, cancelar",
       danger: true,
     },
-    invalidate: [budgetKeys.all, dashboardKeys.all],
-    onSuccess: () => fetchMeta(),
+    invalidate: domainEvents.budgetChanged(),
     errorFallback: "Erro ao cancelar orçamento",
   })
 
@@ -118,7 +78,7 @@ export function useBudgetEditForm() {
       message: "Cria um novo orçamento pendente com os itens ativos deste.",
       confirmText: "Duplicar",
     },
-    invalidate: [budgetKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.budgetChanged(),
     success: (_arg, created) => `Orçamento #${created.id} criado.`,
     onSuccess: (created) => navigate(`/orcamentos/${created.id}`),
     errorFallback: "Erro ao duplicar orçamento",
@@ -128,18 +88,9 @@ export function useBudgetEditForm() {
     form,
     onSubmit,
     loading,
-    products: meta.products,
-    services: meta.services,
-    status: meta.status,
-    total: meta.total,
-    productsTotal: meta.productsTotal,
-    servicesTotal: meta.servicesTotal,
-    approvedAt: meta.approvedAt,
-    cancelledAt: meta.cancelledAt,
-    validUntil: meta.validUntil,
-    relatedClient: meta.client,
-    relatedVehicle: meta.vehicle,
-    refresh: fetchMeta,
+    budget: data,
+    products: activeItems(data?.budget_products),
+    services: activeItems(data?.budget_services),
     handleDelete: remove.run,
     handleApprove: approve.run,
     approving: approve.pending,

@@ -1,11 +1,16 @@
 import { useId, useState } from "react"
 import { Plus } from "lucide-react"
-import LiveSelect from "@/modules/core/components/LiveSelect"
+import AsyncLiveSelect from "@/modules/core/components/AsyncLiveSelect"
 import { formatMoney } from "@/modules/core/utils/format"
-import { ProductQuickCreateModal } from "@/modules/product"
+import { ProductQuickCreateModal, ProductService } from "@/modules/product"
+import { productKeys } from "@/modules/product/domain"
+
+const toProductOption = (product) => ({
+  id: product.id,
+  name: `${product.brand ? `${product.brand} - ` : ""}${product.name} (${formatMoney(product.unit_price)}) · estoque ${product.stock_quantity ?? 0}`,
+})
 
 export default function ProductItemForm({
-  products = [],
   saving = false,
   shortageNote = "O item entra mesmo assim e a peça fica anotada para comprar.",
   allowCreateProduct = false,
@@ -13,25 +18,11 @@ export default function ProductItemForm({
 }) {
   const quantityId = useId()
   const [productId, setProductId] = useState("")
+  const [selectedProduct, setSelectedProduct] = useState(null)
   const [quantity, setQuantity] = useState("1")
   const [error, setError] = useState("")
   const [creatingProduct, setCreatingProduct] = useState(false)
-  const [createdProduct, setCreatedProduct] = useState(null)
 
-  const catalog =
-    createdProduct && !products.some((product) => String(product.id) === String(createdProduct.id))
-      ? [...products, createdProduct]
-      : products
-
-  const options = catalog.map((product) => ({
-    id: product.id,
-    name: `${product.brand ? `${product.brand} - ` : ""}${product.name} (${formatMoney(product.unit_price)}) · estoque ${product.stock_quantity ?? 0}`,
-    searchText: [product.brand, product.name, product.reference, product.sku]
-      .filter(Boolean)
-      .join(" "),
-  }))
-
-  const selectedProduct = catalog.find((item) => String(item.id) === String(productId))
   const requested = Number(quantity)
   const available = selectedProduct?.stock_quantity ?? 0
   const missing =
@@ -39,8 +30,13 @@ export default function ProductItemForm({
       ? requested - Math.max(0, available)
       : 0
 
+  function handleProductChange(id, product) {
+    setProductId(id)
+    setSelectedProduct(product ?? null)
+  }
+
   function handleProductCreated(product) {
-    setCreatedProduct(product)
+    setSelectedProduct(product)
     setProductId(String(product.id))
     setError("")
   }
@@ -53,15 +49,15 @@ export default function ProductItemForm({
       setError("Informe uma quantidade inteira maior que zero.")
       return
     }
-    const product = selectedProduct
     setError("")
     const added = await onAdd({
       product_id: productId,
       quantity: amount,
-      unit_price: product?.unit_price,
+      unit_price: selectedProduct?.unit_price,
     })
     if (added !== false) {
       setProductId("")
+      setSelectedProduct(null)
       setQuantity("1")
     }
   }
@@ -73,12 +69,14 @@ export default function ProductItemForm({
         className="flex flex-wrap gap-4 items-end mb-8 bg-slate-50 p-4 rounded-xl"
       >
         <div className="flex-1 min-w-[200px]">
-          <LiveSelect
+          <AsyncLiveSelect
             label="Produto"
-            options={options}
+            queryKey={productKeys.lists()}
+            fetchList={(params) => ProductService.getProduct(params)}
+            fetchOne={(id) => ProductService.getProductById(id)}
+            toOption={toProductOption}
             value={productId}
-            onChange={setProductId}
-            getSearchText={(option) => option.searchText ?? option.name}
+            onChange={handleProductChange}
             createLabel="Cadastrar novo produto"
             onCreateNew={allowCreateProduct ? () => setCreatingProduct(true) : undefined}
           />

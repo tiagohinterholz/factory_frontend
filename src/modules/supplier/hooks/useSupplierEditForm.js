@@ -1,12 +1,11 @@
 import { useNavigate, useParams } from "react-router-dom"
-import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
+import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
+import { supplierKeys } from "@/modules/supplier/domain/query-keys"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf } from "@/api/dto"
 import { SupplierService } from "@/modules/supplier/services/supplier"
-import { supplierSchema, supplierDefaults, supplierKeys } from "../domain"
-import { productKeys } from "@/modules/product/domain"
-import { workServiceKeys } from "@/modules/workservice/domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
+import { supplierSchema, supplierDefaults } from "../domain/schema"
+import { domainEvents } from "@/modules/core/domain-events"
 
 // dto da API -> shape do form (ids como string)
 function toSupplierForm(data) {
@@ -29,13 +28,15 @@ export function useSupplierEditForm() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  const { form, onSubmit, loading } = useResourceForm({
+  const { form, onSubmit, loading } = useDetailForm({
     schema: supplierSchema,
     defaultValues: supplierDefaults,
-    load: async () => toSupplierForm(await SupplierService.getSupplierById(id)),
+    queryKey: supplierKeys.detail(id),
+    queryFn: () => SupplierService.getSupplierById(id),
+    toForm: toSupplierForm,
     submit: (values) => SupplierService.updateSupplier(id, values),
     redirectTo: "/fornecedores",
-    invalidate: [supplierKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.supplierChanged(),
     errorFallback: "Erro ao atualizar fornecedor",
   })
 
@@ -47,7 +48,7 @@ export function useSupplierEditForm() {
       confirmText: "Excluir",
       danger: true,
     },
-    invalidate: [supplierKeys.all, productKeys.all, workServiceKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.supplierRemoved(),
     onSuccess: () => navigate("/fornecedores"),
     errorFallback: "Erro ao excluir fornecedor",
   })

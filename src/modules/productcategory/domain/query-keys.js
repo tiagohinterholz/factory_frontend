@@ -4,6 +4,7 @@ export const productCategoryKeys = {
   all: ["product-categories"],
   lists: () => [...productCategoryKeys.all, "list"],
   list: (params) => [...productCategoryKeys.lists(), params],
+  detail: (id) => [...productCategoryKeys.all, "detail", id],
   subcategoriesByCategory: (categoryId) => [
     ...productCategoryKeys.all,
     "subcategories",

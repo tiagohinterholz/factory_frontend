@@ -1,10 +1,11 @@
 import { Link, useParams } from "react-router-dom"
 import { useAppointmentEditForm } from "@/modules/appointment/hooks/useAppointmentEditForm"
 import BackLink from "@/modules/core/components/BackLink"
-import { useOrderOptions } from "@/modules/core/hooks/options"
+import { useOrderOptionsByVehicle } from "@/modules/order"
 import FormField from "@/modules/core/components/FormField"
 import SelectField from "@/modules/core/components/SelectField"
 import { ClientLiveSelect } from "@/modules/client"
+import { clientLabel, relatedClientOption } from "@/modules/client/domain"
 import { VehicleLiveSelect } from "@/modules/vehicle"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"
 import WhatsAppButton from "@/modules/core/components/WhatsAppButton"
@@ -93,11 +94,11 @@ export default function AppointmentDetail() {
   const clientId = watch("client_id")
   const vehicleId = watch("vehicle_id")
 
-  const { orders, loading: loadingOrders } = useOrderOptions()
+  const orderId = watch("order_id")
+  const { orders, loading: loadingOrders } = useOrderOptionsByVehicle(vehicleId)
 
   // rótulo da <option> de fallback a partir do registro cru do detalhe (ora
   // aninhado, ora id cru — degrada pra "#id" quando não tem o nome)
-  const clientLabel = (client) => client?.display_name || `Cliente #${idOf(client)}`
   const vehicleLabel = (vehicle) =>
     vehicle?.model || vehicle?.manufacturer
       ? `${vehicle.manufacturer ?? ""} ${vehicle.model ?? ""} ${vehicle.year ?? ""}`.trim()
@@ -107,10 +108,7 @@ export default function AppointmentDetail() {
     return `OS ${idOf(order)}${plate ? ` - ${plate}` : ""}`
   }
 
-  const extraClientOption = relatedClient && {
-    id: idOf(relatedClient),
-    name: clientLabel(relatedClient),
-  }
+  const extraClientOption = relatedClientOption(relatedClient)
   const extraVehicleOption = relatedVehicle && {
     id: idOf(relatedVehicle),
     name: vehicleLabel(relatedVehicle),
@@ -119,13 +117,8 @@ export default function AppointmentDetail() {
   // mesmo assim (senão salvar apagaria a FK). withSelectedOption injeta só
   // quando o valor selecionado é o próprio registro do detalhe.
   const orderOptions = withSelectedOption(
-    orders
-      .filter((o) => {
-        const orderVehicleId = o.vehicle?.id || o.vehicle
-        return !vehicleId || String(orderVehicleId) === String(vehicleId)
-      })
-      .map((o) => ({ id: o.id, name: `OS ${o.id} - ${o.plate || ""}` })),
-    watch("order_id"),
+    orders.map((o) => ({ id: o.id, name: `OS ${o.id} - ${o.plate || ""}` })),
+    orderId,
     linkedOrder && { id: idOf(linkedOrder), name: orderLabel(linkedOrder) },
   )
 
@@ -140,7 +133,7 @@ export default function AppointmentDetail() {
     names.forEach((name) => setValue(name, ""))
   }
 
-  if (loading || loadingOrders)
+  if (loading || (orderId && loadingOrders))
     return <p className="p-6 text-slate-500 font-medium">Carregando...</p>
 
   return (
@@ -208,8 +201,10 @@ export default function AppointmentDetail() {
               <SelectField
                 label="Ordem de Serviço"
                 options={orderOptions}
-                disabled={!vehicleId}
-                disabledHint="Selecione o veículo primeiro"
+                disabled={!vehicleId || loadingOrders}
+                disabledHint={
+                  vehicleId ? "Carregando ordens de serviço..." : "Selecione o veículo primeiro"
+                }
                 error={errors.order_id?.message}
                 registration={register("order_id")}
               />

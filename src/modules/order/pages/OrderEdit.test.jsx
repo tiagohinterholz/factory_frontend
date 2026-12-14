@@ -771,12 +771,12 @@ describe("<OrderEdit> — editar item já lançado", () => {
           ],
         }),
       ),
-      http.get(`${API}/produtos/`, () =>
+      http.get(`${API}/produtos/40/`, () =>
         HttpResponse.json({
-          results: [
-            { id: 40, name: "Sensor de oxigênio", unit_price: "120.00", stock_quantity: 9 },
-          ],
-          count: 1,
+          id: 40,
+          name: "Sensor de oxigênio",
+          unit_price: "120.00",
+          stock_quantity: 9,
         }),
       ),
     )

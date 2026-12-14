@@ -2,12 +2,11 @@ import { useEffect, useId, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import Modal from "@/modules/core/components/Modal"
 import { useToast } from "@/modules/core/feedback/toast-context"
-import { parseApiError } from "@/api/parse-api-error"
+import { reportError } from "@/api/report-error"
 import { formatMoney } from "@/modules/core/utils/format"
 import { OrderService } from "@/modules/order/services/order"
-import { orderKeys, PAYMENT_METHOD_OPTIONS, MAX_INSTALLMENTS } from "@/modules/order/domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
-import { financialEntryKeys } from "@/modules/financial-entry/domain"
+import { PAYMENT_METHOD_OPTIONS, MAX_INSTALLMENTS } from "@/modules/order/domain"
+import { domainEvents, invalidateKeys } from "@/modules/core/domain-events"
 
 const secondaryButton =
   "rounded-xl px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100"
@@ -46,9 +45,7 @@ export default function InvoiceOrderDialog({ order, onClose, onInvoiced }) {
   const canConfirm = Boolean(method) && installmentsValid && !submitting
 
   function invalidate() {
-    queryClient.invalidateQueries({ queryKey: orderKeys.all })
-    queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
-    queryClient.invalidateQueries({ queryKey: financialEntryKeys.all })
+    invalidateKeys(queryClient, domainEvents.orderInvoiced())
   }
 
   async function handleInvoice() {
@@ -69,7 +66,7 @@ export default function InvoiceOrderDialog({ order, onClose, onInvoiced }) {
         onClose()
       }
     } catch (apiError) {
-      setError(parseApiError(apiError, "Erro ao faturar a ordem de serviço.").message)
+      setError(reportError(apiError, "Erro ao faturar a ordem de serviço.").message)
     } finally {
       setSubmitting(false)
     }
@@ -84,7 +81,7 @@ export default function InvoiceOrderDialog({ order, onClose, onInvoiced }) {
       toast.success("Saída dos serviços de terceiro registrada no financeiro.")
       onClose()
     } catch (apiError) {
-      setError(parseApiError(apiError, "Erro ao registrar a saída financeira.").message)
+      setError(reportError(apiError, "Erro ao registrar a saída financeira.").message)
     } finally {
       setSubmitting(false)
     }

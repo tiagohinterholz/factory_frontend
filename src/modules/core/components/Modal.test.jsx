@@ -32,9 +32,14 @@ describe("<Modal>", () => {
       </Modal>,
     )
 
-    fireEvent.click(screen.getByRole("button", { name: "Fechar" })) // o X tem aria-label "Fechar"
-    fireEvent.keyDown(window, { key: "Escape" })
-    fireEvent.click(screen.getByRole("dialog").parentElement) // overlay
+    fireEvent.click(screen.getByRole("button", { name: "Fechar" }))
+    fireEvent.keyDown(document.activeElement, { key: "Escape" })
+    const backdrop = screen.getByRole("dialog").querySelector('[aria-hidden="true"]')
+    fireEvent.pointerDown(backdrop)
+    fireEvent.mouseDown(backdrop)
+    fireEvent.pointerUp(backdrop)
+    fireEvent.mouseUp(backdrop)
+    fireEvent.click(backdrop)
 
     expect(onClose).toHaveBeenCalledTimes(3)
   })

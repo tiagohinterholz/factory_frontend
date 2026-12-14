@@ -1,7 +1,7 @@
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { useToast } from "@/modules/core/feedback/toast-context"
 import { SignupService } from "@/modules/signup/services/signup"
-import { activateAccountSchema, activateAccountDefaults } from "../domain"
+import { activateAccountSchema, activateAccountDefaults } from "../domain/schema"
 
 export function useActivateAccountForm({ uidb64, token }) {
   const toast = useToast()

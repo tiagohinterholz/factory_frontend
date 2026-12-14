@@ -1,8 +1,8 @@
 import { useAuth } from "@/modules/auth/context/auth-context"
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { ClientService } from "@/modules/client/services/client"
-import { clientSchema, clientDefaults, toClientPayload, clientKeys } from "../domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
+import { clientSchema, clientDefaults, toClientPayload } from "../domain/schema"
+import { domainEvents } from "@/modules/core/domain-events"
 
 export function useClientForm({ redirectTo = "/clientes", onSuccess } = {}) {
   const { businessId } = useAuth()
@@ -13,7 +13,7 @@ export function useClientForm({ redirectTo = "/clientes", onSuccess } = {}) {
     submit: (values) => ClientService.createClient(toClientPayload(values)),
     redirectTo,
     onSuccess,
-    invalidate: [clientKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.clientChanged(),
     errorFallback: "Erro ao criar cliente. Verifique se os dados estão corretos.",
   })
 }

@@ -18,8 +18,8 @@ export const StateService = {
     return response.data
   },
 
-  async getCitiesByState(id, page) {
-    const response = await api.get(`estados/${id}/cidades/`, { params: { page } })
+  async getCitiesByState(id, params = {}) {
+    const response = await api.get(`estados/${id}/cidades/`, { params })
     return response.data
   },
 }

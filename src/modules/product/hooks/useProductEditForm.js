@@ -1,10 +1,11 @@
 import { useNavigate, useParams } from "react-router-dom"
-import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
+import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
+import { productKeys } from "@/modules/product/domain/query-keys"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf } from "@/api/dto"
 import { ProductService } from "@/modules/product/services/product"
-import { productSchema, productDefaults, toProductPayload, productKeys } from "../domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
+import { productSchema, productDefaults, toProductPayload } from "../domain/schema"
+import { domainEvents } from "@/modules/core/domain-events"
 
 function toProductForm(data) {
   return {
@@ -30,13 +31,15 @@ export function useProductEditForm() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  const { form, onSubmit, loading } = useResourceForm({
+  const { form, onSubmit, loading } = useDetailForm({
     schema: productSchema,
     defaultValues: productDefaults,
-    load: async () => toProductForm(await ProductService.getProductById(id)),
+    queryKey: productKeys.detail(id),
+    queryFn: () => ProductService.getProductById(id),
+    toForm: toProductForm,
     submit: (values) => ProductService.updateProduct(id, toProductPayload(values)),
     redirectTo: "/produtos",
-    invalidate: [productKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.productChanged(),
     errorFallback: "Erro ao atualizar produto",
   })
 
@@ -48,7 +51,7 @@ export function useProductEditForm() {
       confirmText: "Excluir",
       danger: true,
     },
-    invalidate: [productKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.productChanged(),
     onSuccess: () => navigate("/produtos"),
     errorFallback: "Erro ao excluir produto",
   })

@@ -1,11 +1,8 @@
 import { useLocation } from "react-router-dom"
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { ProductSubcategoryService } from "@/modules/productsubcategory/services/productsubcategory"
-import {
-  productSubcategorySchema,
-  productSubcategoryDefaults,
-  productSubcategoryKeys,
-} from "../domain"
+import { productSubcategoryKeys } from "../domain"
+import { productSubcategorySchema, productSubcategoryDefaults } from "../domain/schema"
 
 export function useProductSubcategoryForm() {
   const location = useLocation()

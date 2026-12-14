@@ -1,8 +1,8 @@
 import { VehicleService } from "@/modules/vehicle/services/vehicle"
 import { vehicleKeys } from "@/modules/vehicle/domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
 import { useResourceList } from "@/modules/core/hooks/useResourceList"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
+import { domainEvents } from "@/modules/core/domain-events"
 
 export function useVehicle() {
   const list = useResourceList({
@@ -19,7 +19,7 @@ export function useVehicle() {
       confirmText: "Excluir",
       danger: true,
     }),
-    invalidate: [vehicleKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.vehicleChanged(),
     errorFallback: "Erro ao excluir o veículo.",
   })
 

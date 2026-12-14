@@ -1,5 +1,5 @@
 import { useFinancialEntryForm } from "../hooks/useFinancialEntryForm"
-import { FINANCIAL_ENTRY_TYPE_OPTIONS } from "../domain"
+import { FINANCIAL_ENTRY_TYPE_OPTIONS } from "../domain/schema"
 import EntryClassificationFields from "../components/EntryClassificationFields"
 import BackLink from "@/modules/core/components/BackLink"
 import FormField from "@/modules/core/components/FormField"

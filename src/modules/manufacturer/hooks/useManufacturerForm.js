@@ -1,6 +1,7 @@
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { ManufacturerService } from "@/modules/manufacturer/services/manufacturer"
-import { manufacturerSchema, manufacturerDefaults, manufacturerKeys } from "../domain"
+import { manufacturerKeys } from "../domain"
+import { manufacturerSchema, manufacturerDefaults } from "../domain/schema"
 
 export function useManufacturerForm() {
   return useResourceForm({

@@ -30,14 +30,31 @@ const baseVehicles = [
   },
 ]
 
-function mockVehicles(results = baseVehicles) {
+let vehicleRequests
+
+function mockVehicles(all = baseVehicles) {
+  vehicleRequests = []
   server.use(
-    http.get(`${API}/veiculos/`, () => HttpResponse.json({ results, count: results.length })),
+    http.get(`${API}/veiculos/`, ({ request }) => {
+      const params = new URL(request.url).searchParams
+      vehicleRequests.push(params)
+      const clientId = params.get("client_id")
+      const search = (params.get("search") ?? "").toLowerCase()
+      const results = all.filter(
+        (vehicle) =>
+          (!clientId || String(vehicle.client?.id) === clientId) &&
+          (!search ||
+            [vehicle.plate, vehicle.manufacturer?.name, vehicle.model?.name].some((text) =>
+              text?.toLowerCase().includes(search),
+            )),
+      )
+      return HttpResponse.json({ results, count: results.length })
+    }),
   )
 }
 
 describe("<VehicleLiveSelect>", () => {
-  it("filtra as opções pelo clientId recebido antes do filtro de texto", async () => {
+  it("pede ao servidor só os veículos do clientId recebido", async () => {
     mockVehicles()
     const user = userEvent.setup()
     renderWithProviders(
@@ -49,6 +66,7 @@ describe("<VehicleLiveSelect>", () => {
 
     expect(await screen.findByRole("option", { name: "Volkswagen Gol" })).toBeInTheDocument()
     expect(screen.queryByRole("option", { name: /Fiat Uno/ })).not.toBeInTheDocument()
+    expect(vehicleRequests.every((params) => params.get("client_id") === "9")).toBe(true)
   })
 
   it("a placa entra na busca mas não aparece no texto exibido da opção", async () => {
@@ -68,7 +86,7 @@ describe("<VehicleLiveSelect>", () => {
     expect(await screen.findByRole("option", { name: "Volkswagen Gol" })).toBeInTheDocument()
   })
 
-  it("filtro de texto bate contra placa OU marca+modelo, case-insensitive", async () => {
+  it("o texto digitado vai pro servidor como search", async () => {
     mockVehicles([baseVehicles[0], { ...baseVehicles[1], client: { id: 9 } }])
     const user = userEvent.setup()
     renderWithProviders(
@@ -80,8 +98,48 @@ describe("<VehicleLiveSelect>", () => {
     await screen.findByRole("option", { name: /Volkswagen Gol/ })
     await user.type(input, "xyz-9999")
 
-    expect(await screen.findByRole("option", { name: /Fiat Uno/ })).toBeInTheDocument()
-    expect(screen.queryByRole("option", { name: /Volkswagen Gol/ })).not.toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.queryByRole("option", { name: /Volkswagen Gol/ })).not.toBeInTheDocument(),
+    )
+    expect(screen.getByRole("option", { name: /Fiat Uno/ })).toBeInTheDocument()
+    expect(vehicleRequests.at(-1).get("search")).toBe("xyz-9999")
+  })
+
+  it("com requireClient=false busca em todos os veículos, sem atalho de criar", async () => {
+    mockVehicles()
+    const user = userEvent.setup()
+    renderWithProviders(
+      <VehicleLiveSelect label="Veículo" value="" onChange={vi.fn()} requireClient={false} />,
+    )
+
+    const input = await screen.findByRole("combobox")
+    expect(input).toBeEnabled()
+    await user.click(input)
+
+    expect(await screen.findByRole("option", { name: "Volkswagen Gol" })).toBeInTheDocument()
+    expect(screen.getByRole("option", { name: "Fiat Uno" })).toBeInTheDocument()
+    expect(screen.queryByRole("option", { name: "Cadastrar novo veículo" })).not.toBeInTheDocument()
+    expect(vehicleRequests[0].has("client_id")).toBe(false)
+  })
+
+  it("veículo selecionado fora da página atual é buscado pelo id pra mostrar o nome", async () => {
+    mockVehicles([baseVehicles[1]])
+    server.use(
+      http.get(`${API}/veiculos/77/`, () =>
+        HttpResponse.json({
+          id: 77,
+          plate: "OLD-0077",
+          manufacturer: { id: 3, name: "Ford" },
+          model: { id: 3, name: "Ka" },
+          client: { id: 20 },
+        }),
+      ),
+    )
+    renderWithProviders(
+      <VehicleLiveSelect label="Veículo" value="77" onChange={vi.fn()} clientId={20} />,
+    )
+
+    await waitFor(() => expect(screen.getByRole("combobox")).toHaveValue("Ford Ka"))
   })
 
   it("sem clientId, fica desabilitado com disabledHint e sem atalho de criar", async () => {

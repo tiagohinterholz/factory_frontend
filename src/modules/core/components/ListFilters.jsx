@@ -4,7 +4,7 @@ import FilterSelect from "@/modules/core/components/FilterSelect"
 import FormField from "@/modules/core/components/FormField"
 
 // Botão "Filtros" + painel. `fields`: [{ name, label, type: "select"|"date"|"text",
-// options?, placeholder? }]. `placeholder` sobrescreve o "Digite o(a) <label>"
+// options?, placeholder?, render? }]. `placeholder` sobrescreve o "Digite o(a) <label>"
 // automático do FormField — usa quando o rótulo curto não dá pra entender sozinho
 // o que o campo filtra (ex.: "Proprietário" -> "Digite o nome do proprietário").
 // `value` são os filtros aplicados; o painel edita um rascunho e só dispara
@@ -76,7 +76,14 @@ export default function ListFilters({ fields, value, onApply }) {
           </div>
 
           {fields.map((field) =>
-            field.type === "select" ? (
+            field.render ? (
+              <div key={field.name}>
+                {field.render({
+                  value: draft[field.name] ?? "",
+                  onChange: setValue(field.name),
+                })}
+              </div>
+            ) : field.type === "select" ? (
               <FilterSelect
                 key={field.name}
                 label={field.label}

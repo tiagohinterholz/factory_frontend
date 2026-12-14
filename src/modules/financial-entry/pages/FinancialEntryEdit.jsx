@@ -14,6 +14,7 @@ import FormField from "@/modules/core/components/FormField"
 import MoneyField from "@/modules/core/components/MoneyField"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"
 import { formatDate, formatDateTime } from "@/modules/core/utils/format"
+import DocumentHeader, { HeaderAction } from "@/modules/core/components/DocumentHeader"
 import { CheckCircle, Wallet, XCircle } from "lucide-react"
 import { usePermissions } from "@/modules/auth/hooks/usePermissions"
 
@@ -33,7 +34,6 @@ export default function FinancialEntryEdit() {
     isAutomatic,
     financialCategory,
     handleCancel,
-    refetchMeta,
   } = useFinancialEntryEditForm()
   const [markingPaid, setMarkingPaid] = useState(false)
   const { canChangeFinancialEntry, canMarkFinancialEntryPaid, canCancelFinancialEntry } =
@@ -56,41 +56,31 @@ export default function FinancialEntryEdit() {
     <div className="p-6 space-y-6">
       <div className="max-w-2xl mx-auto">
         <BackLink to="/financeiro" />
-        <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-start mb-4">
-          <div>
-            <h1 className="text-xl font-semibold text-ink tracking-tight">
-              {canChangeFinancialEntry ? "Editar Lançamento" : "Lançamento"}
-            </h1>
-            <div className="flex items-center gap-3 mt-1 text-sm uppercase font-bold tracking-wider">
-              <p className="text-slate-400">{financialEntryTypeLabel(entryType)}</p>
-              <span className={`px-2 py-0.5 rounded-md ${financialEntryStatusTone(status)}`}>
-                {status}
-              </span>
-            </div>
-          </div>
+        <DocumentHeader
+          title={canChangeFinancialEntry ? "Editar Lançamento" : "Lançamento"}
+          subtitle={financialEntryTypeLabel(entryType)}
+          status={status}
+          statusTone={financialEntryStatusTone(status)}
+        >
           {actionable && (canMarkFinancialEntryPaid || canCancelFinancialEntry) && (
-            <div className="flex flex-wrap gap-2">
+            <>
               {canMarkFinancialEntryPaid && (
-                <button
-                  type="button"
+                <HeaderAction
+                  variant="success"
+                  icon={CheckCircle}
                   onClick={() => setMarkingPaid(true)}
-                  className="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 font-bold text-sm shadow-sm transition-all"
                 >
-                  <CheckCircle size={18} /> Marcar como pago
-                </button>
+                  Marcar como pago
+                </HeaderAction>
               )}
               {canCancelFinancialEntry && (
-                <button
-                  type="button"
-                  onClick={handleCancel}
-                  className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-600 rounded-xl hover:bg-slate-50 font-bold text-sm shadow-sm transition-all"
-                >
-                  <XCircle size={18} /> Cancelar
-                </button>
+                <HeaderAction icon={XCircle} onClick={handleCancel}>
+                  Cancelar
+                </HeaderAction>
               )}
-            </div>
+            </>
           )}
-        </div>
+        </DocumentHeader>
 
         {paymentDate && (
           <p className="text-[13px] text-slate-500 -mt-2 mb-4">
@@ -189,7 +179,6 @@ export default function FinancialEntryEdit() {
         <MarkEntryPaidDialog
           entry={markingPaid ? { id: entryId } : null}
           onClose={() => setMarkingPaid(false)}
-          onMarked={() => refetchMeta()}
         />
       )}
     </div>

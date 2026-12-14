@@ -4,6 +4,7 @@ import { useToast } from "@/modules/core/feedback/toast-context"
 import { openPdfBlob } from "@/api/open-pdf"
 import { downloadBlob } from "@/api/download-blob"
 import { OrderService } from "@/modules/order/services/order"
+import { reportError } from "@/api/report-error"
 
 const labeledClass =
   "inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-[13px] font-medium text-muted hover:bg-ground hover:text-ink transition-colors disabled:pointer-events-none disabled:opacity-60"
@@ -38,7 +39,7 @@ export default function FiscalNoteDocuments({ kind, orderId, number, variant = "
     try {
       await task()
     } catch (error) {
-      console.error(error)
+      reportError(error)
       toast.error(errorMessage)
     } finally {
       setBusy(null)

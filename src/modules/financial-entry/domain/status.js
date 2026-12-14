@@ -10,10 +10,10 @@ export const FINANCIAL_ENTRY_STATUS = {
 }
 
 const FINANCIAL_ENTRY_STATUS_TONE = {
-  pendente: "bg-amber-100 text-amber-700",
-  pago: "bg-emerald-100 text-emerald-700",
-  atrasado: "bg-rose-100 text-rose-700",
-  cancelado: "bg-slate-100 text-slate-700",
+  [FINANCIAL_ENTRY_STATUS.PENDING]: "bg-amber-100 text-amber-700",
+  [FINANCIAL_ENTRY_STATUS.PAID]: "bg-emerald-100 text-emerald-700",
+  [FINANCIAL_ENTRY_STATUS.OVERDUE]: "bg-rose-100 text-rose-700",
+  [FINANCIAL_ENTRY_STATUS.CANCELLED]: "bg-slate-100 text-slate-700",
 }
 
 export const financialEntryStatusTone = (status) =>

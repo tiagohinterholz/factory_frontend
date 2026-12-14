@@ -1,23 +1,18 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useEffectEvent, useRef, useState } from "react"
+import { useDebouncedValue } from "@/modules/core/hooks/useDebouncedValue"
 import { Search, X } from "lucide-react"
 
 export default function ListSearch({ onChange, placeholder = "Buscar...", delay = 300 }) {
   const [value, setValue] = useState("")
-  const onChangeRef = useRef(onChange)
-  const firstRun = useRef(true)
+  const search = useDebouncedValue(value, delay)
+  const lastSearch = useRef(search)
+  const reportSearch = useEffectEvent((next) => onChange(next))
 
   useEffect(() => {
-    onChangeRef.current = onChange
-  }, [onChange])
-
-  useEffect(() => {
-    if (firstRun.current) {
-      firstRun.current = false
-      return undefined
-    }
-    const timer = setTimeout(() => onChangeRef.current(value), delay)
-    return () => clearTimeout(timer)
-  }, [value, delay])
+    if (search === lastSearch.current) return
+    lastSearch.current = search
+    reportSearch(search)
+  }, [search])
 
   return (
     <div className="relative w-full sm:w-64">

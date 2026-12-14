@@ -1,8 +1,8 @@
 import { ProductService } from "@/modules/product/services/product"
 import { productKeys } from "@/modules/product/domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
 import { useResourceList } from "@/modules/core/hooks/useResourceList"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
+import { domainEvents } from "@/modules/core/domain-events"
 
 export function useProduct() {
   const list = useResourceList({
@@ -19,7 +19,7 @@ export function useProduct() {
       confirmText: "Excluir",
       danger: true,
     }),
-    invalidate: [productKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.productChanged(),
     errorFallback: "Erro ao excluir o produto.",
   })
 

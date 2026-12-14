@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react"
 import { Link } from "react-router-dom"
 import { Bell } from "lucide-react"
-import { useMyLicense } from "@/modules/license"
+import { useMyLicense } from "@/modules/license/hooks/useMyLicense"
 import { usePermissions } from "@/modules/auth/hooks/usePermissions"
 
 const STATUS_LABEL = {
@@ -16,6 +16,28 @@ function daysBetween(startIso, endIso) {
   const end = new Date(endIso).getTime()
   if (Number.isNaN(start) || Number.isNaN(end)) return 0
   return Math.max(0, Math.round((end - start) / 86_400_000))
+}
+
+const LICENSE_LEVELS = {
+  ok: { bar: "bg-brand", pill: "bg-ok-subtle text-ok" },
+  warn: {
+    bar: "bg-warn",
+    pill: "bg-warn-subtle text-warn",
+    dot: "bg-warn",
+    dotTitle: "Licença perto de expirar",
+  },
+  danger: {
+    bar: "bg-danger",
+    pill: "bg-danger-subtle text-danger",
+    dot: "bg-danger",
+    dotTitle: "Licença expirando",
+  },
+}
+
+function licenseLevel(hasLicense, remainingDays) {
+  if (!hasLicense || remainingDays > 15) return "ok"
+  if (remainingDays > 3) return "warn"
+  return "danger"
 }
 
 export default function LicenseNotification() {
@@ -48,17 +70,8 @@ export default function LicenseNotification() {
   const used = total ? Math.min(total, Math.max(0, total - remaining)) : 0
   const percent = total ? Math.round((used / total) * 100) : 0
 
-  // âmbar quando <= 15 dias, vermelho quando <= 3 ou já expirada
-  const level = !hasLicense || remaining > 15 ? "ok" : remaining > 3 ? "warn" : "danger"
-  const showDot = hasLicense && level !== "ok"
-
-  const barColor = level === "danger" ? "bg-danger" : level === "warn" ? "bg-warn" : "bg-brand"
-  const pillColor =
-    level === "danger"
-      ? "bg-danger-subtle text-danger"
-      : level === "warn"
-        ? "bg-warn-subtle text-warn"
-        : "bg-ok-subtle text-ok"
+  const level = LICENSE_LEVELS[licenseLevel(hasLicense, remaining)]
+  const showDot = hasLicense && Boolean(level.dot)
 
   return (
     <div className="relative" ref={containerRef}>
@@ -71,10 +84,8 @@ export default function LicenseNotification() {
         <Bell className="w-5 h-5" />
         {showDot && (
           <span
-            title={level === "danger" ? "Licença expirando" : "Licença perto de expirar"}
-            className={`absolute top-2 right-2 w-2 h-2 rounded-full border-2 border-white ${
-              level === "danger" ? "bg-danger" : "bg-warn"
-            }`}
+            title={level.dotTitle}
+            className={`absolute top-2 right-2 w-2 h-2 rounded-full border-2 border-white ${level.dot}`}
           ></span>
         )}
       </button>
@@ -96,7 +107,7 @@ export default function LicenseNotification() {
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-semibold text-ink">Licença</span>
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${pillColor}`}
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${level.pill}`}
                 >
                   {STATUS_LABEL[current.status] || current.status}
                 </span>
@@ -104,7 +115,7 @@ export default function LicenseNotification() {
 
               <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
                 <div
-                  className={`h-full rounded-full ${barColor} transition-all`}
+                  className={`h-full rounded-full ${level.bar} transition-all`}
                   style={{ width: `${percent}%` }}
                 ></div>
               </div>

@@ -1,10 +1,7 @@
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { ManufacturerService } from "@/modules/manufacturer"
-import {
-  manufacturerSchema,
-  manufacturerDefaults,
-  manufacturerKeys,
-} from "@/modules/manufacturer/domain"
+import { manufacturerKeys } from "@/modules/manufacturer/domain"
+import { manufacturerSchema, manufacturerDefaults } from "@/modules/manufacturer/domain/schema"
 import Modal from "@/modules/core/components/Modal"
 import FormField from "@/modules/core/components/FormField"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"

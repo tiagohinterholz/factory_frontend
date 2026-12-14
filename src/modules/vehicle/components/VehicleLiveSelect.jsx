@@ -1,7 +1,13 @@
 import { useState } from "react"
-import { useVehicleOptions } from "@/modules/core/hooks/options"
-import LiveSelect from "@/modules/core/components/LiveSelect"
+import AsyncLiveSelect from "@/modules/core/components/AsyncLiveSelect"
+import { VehicleService } from "../services/vehicle"
+import { vehicleKeys } from "../domain"
 import VehicleQuickCreateModal from "./VehicleQuickCreateModal"
+
+const toVehicleOption = (vehicle) => ({
+  id: vehicle.id,
+  name: `${vehicle.manufacturer?.name ?? ""} ${vehicle.model?.name ?? ""}`.trim(),
+})
 
 export default function VehicleLiveSelect({
   label,
@@ -12,41 +18,37 @@ export default function VehicleLiveSelect({
   disabled = false,
   disabledHint = "Escolha um cliente primeiro",
   extraOption,
+  requireClient = true,
 }) {
   const [modalOpen, setModalOpen] = useState(false)
-  const { vehicle: vehicles } = useVehicleOptions()
-
   const hasClient = Boolean(clientId)
-
-  const options = vehicles
-    .filter((v) => !clientId || String(v.client?.id || v.client) === String(clientId))
-    .map((v) => ({
-      id: v.id,
-      name: `${v.manufacturer?.name} ${v.model?.name}`,
-      plate: v.plate ?? "",
-    }))
 
   return (
     <>
-      <LiveSelect
+      <AsyncLiveSelect
         label={label}
-        options={options}
+        queryKey={vehicleKeys.all}
+        fetchList={(params) => VehicleService.getVehicle(params)}
+        fetchOne={(id) => VehicleService.getVehicleById(id)}
+        toOption={toVehicleOption}
+        params={hasClient ? { client_id: clientId } : undefined}
         value={value}
-        onChange={onChange}
-        getSearchText={(option) => `${option.plate} ${option.name}`}
+        onChange={(id) => onChange?.(id)}
         error={error}
-        disabled={disabled || !hasClient}
+        disabled={disabled || (requireClient && !hasClient)}
         disabledHint={disabledHint}
         createLabel="Cadastrar novo veículo"
         onCreateNew={hasClient ? () => setModalOpen(true) : undefined}
         extraOption={extraOption}
       />
-      <VehicleQuickCreateModal
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        onCreated={(vehicle) => onChange?.(String(vehicle.id))}
-        clientId={clientId}
-      />
+      {hasClient && (
+        <VehicleQuickCreateModal
+          open={modalOpen}
+          onClose={() => setModalOpen(false)}
+          onCreated={(vehicle) => onChange?.(String(vehicle.id))}
+          clientId={clientId}
+        />
+      )}
     </>
   )
 }

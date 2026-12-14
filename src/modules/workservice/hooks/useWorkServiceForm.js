@@ -2,8 +2,8 @@ import { useLocation } from "react-router-dom"
 import { useAuth } from "@/modules/auth/context/auth-context"
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { WorkServiceService } from "@/modules/workservice/services/workservice"
-import { serviceSchema, serviceDefaults, toServicePayload, workServiceKeys } from "../domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
+import { serviceSchema, serviceDefaults, toServicePayload } from "../domain/schema"
+import { domainEvents } from "@/modules/core/domain-events"
 
 export function useWorkServiceForm() {
   const location = useLocation()
@@ -18,7 +18,7 @@ export function useWorkServiceForm() {
     },
     submit: (values) => WorkServiceService.createWorkService(toServicePayload(values)),
     redirectTo: "/servicos",
-    invalidate: [workServiceKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.workServiceChanged(),
     errorFallback: "Erro ao criar serviço",
   })
 }

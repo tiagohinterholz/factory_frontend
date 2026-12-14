@@ -49,6 +49,65 @@ const moduleBoundaries = BOUNDED_MODULES.map((mod) => ({
   },
 }))
 
+const appShell = {
+  files: [
+    "src/App.jsx",
+    "src/routes/**/*.{js,jsx}",
+    "src/modules/core/layout/**/*.{js,jsx}",
+    "src/modules/core/components/Sidebar.jsx",
+    "src/modules/core/components/Topbar.jsx",
+    "src/modules/core/components/LicenseNotification.jsx",
+  ],
+  ignores: ["**/*.test.{js,jsx}"],
+  rules: {
+    "no-restricted-imports": [
+      "error",
+      {
+        patterns: [
+          {
+            regex: "^@/modules/(?!core/|auth/)[^/]+$",
+            message:
+              "O shell carrega no chunk inicial: importe de @/modules/<mod>/domain, não o index do módulo (que puxa forms e páginas).",
+          },
+        ],
+      },
+    ],
+  },
+}
+
+const coreHooks = {
+  files: ["src/modules/core/hooks/**/*.{js,jsx}"],
+  ignores: ["**/*.test.{js,jsx}"],
+  rules: {
+    "no-restricted-imports": [
+      "error",
+      {
+        patterns: [
+          {
+            regex: "^@/modules/(?!core/|auth/)",
+            message:
+              "core/hooks é genérico: o hook que conhece service/keys de um módulo mora no próprio módulo.",
+          },
+        ],
+      },
+    ],
+  },
+}
+
+const lightDomain = {
+  files: ["src/modules/**/domain/*.js"],
+  ignores: ["src/modules/**/domain/schema.js", "**/*.test.js"],
+  rules: {
+    "no-restricted-syntax": [
+      "error",
+      {
+        selector: "ImportDeclaration[source.value='zod']",
+        message: "zod fica só em domain/schema.js — o resto de domain é importado pelo shell.",
+      },
+    ],
+  },
+}
+
 export default defineConfig([
   globalIgnores(["dist"]),
   {
@@ -74,7 +133,8 @@ export default defineConfig([
       },
     },
     rules: {
-      "no-unused-vars": ["error", { varsIgnorePattern: "^[A-Z_]" }],
+      "no-unused-vars": ["error", { ignoreRestSiblings: true }],
+      "react/jsx-uses-vars": "error",
       "no-console": ["warn", { allow: ["warn", "error"] }],
       // O projeto não usa prop-types (o alvo seria TypeScript, fora de escopo).
       "react/prop-types": "off",
@@ -91,4 +151,7 @@ export default defineConfig([
     },
   },
   ...moduleBoundaries,
+  appShell,
+  lightDomain,
+  coreHooks,
 ])

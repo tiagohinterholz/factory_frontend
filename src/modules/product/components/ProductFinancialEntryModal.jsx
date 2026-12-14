@@ -1,16 +1,19 @@
 import { useState } from "react"
+import { useQueryClient } from "@tanstack/react-query"
 import { Check } from "lucide-react"
 import Modal from "@/modules/core/components/Modal"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"
 import { formatMoney } from "@/modules/core/utils/format"
 import { FinancialEntryService } from "@/modules/financial-entry"
-import { parseApiError } from "@/api/parse-api-error"
+import { reportError } from "@/api/report-error"
+import { domainEvents, invalidateKeys } from "@/modules/core/domain-events"
 
 function todayIso() {
   return new Date().toISOString().slice(0, 10)
 }
 
 export default function ProductFinancialEntryModal({ open, product, onClose, onConfirm }) {
+  const queryClient = useQueryClient()
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState("")
 
@@ -35,10 +38,11 @@ export default function ProductFinancialEntryModal({ open, product, onClose, onC
         amount: suggestedAmount,
         due_date: todayIso(),
       })
+      invalidateKeys(queryClient, domainEvents.financialEntryChanged())
       onConfirm?.(entry)
       onClose?.()
     } catch (apiError) {
-      setError(parseApiError(apiError, "Erro ao registrar a saída financeira.").message)
+      setError(reportError(apiError, "Erro ao registrar a saída financeira.").message)
     } finally {
       setSubmitting(false)
     }

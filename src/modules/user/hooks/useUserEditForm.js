@@ -1,9 +1,10 @@
 import { useNavigate, useParams } from "react-router-dom"
-import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
+import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf } from "@/api/dto"
 import { UserService } from "@/modules/user/services/user"
-import { userEditSchema, userEditDefaults, toUserEditPayload, userKeys } from "../domain"
+import { userKeys } from "../domain"
+import { userEditSchema, userEditDefaults, toUserEditPayload } from "../domain/schema"
 
 function toUserForm(data) {
   return {
@@ -23,10 +24,12 @@ export function useUserEditForm() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  const { form, onSubmit, loading } = useResourceForm({
+  const { form, onSubmit, loading } = useDetailForm({
     schema: userEditSchema,
     defaultValues: userEditDefaults,
-    load: async () => toUserForm(await UserService.getUserById(id)),
+    queryKey: userKeys.detail(id),
+    queryFn: () => UserService.getUserById(id),
+    toForm: toUserForm,
     submit: (values) => UserService.updateUser(id, toUserEditPayload(values)),
     redirectTo: "/usuarios",
     invalidate: [userKeys.all],

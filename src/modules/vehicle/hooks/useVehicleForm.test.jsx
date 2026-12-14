@@ -6,7 +6,7 @@ import { ToastProvider } from "@/modules/core/feedback/ToastProvider"
 import { AuthProvider } from "@/modules/auth/context/AuthProvider"
 import { useVehicleForm } from "./useVehicleForm"
 import { VehicleService } from "../services/vehicle"
-import { vehicleDefaults } from "../domain"
+import { vehicleDefaults } from "../domain/schema"
 
 const { navigateSpy } = vi.hoisted(() => ({ navigateSpy: vi.fn() }))
 

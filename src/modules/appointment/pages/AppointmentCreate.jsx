@@ -1,6 +1,6 @@
 import { useAppointmentForm } from "@/modules/appointment/hooks/useAppointmentForm"
 import BackLink from "@/modules/core/components/BackLink"
-import { useOrderOptions } from "@/modules/core/hooks/options"
+import { useOrderOptionsByVehicle } from "@/modules/order"
 import FormField from "@/modules/core/components/FormField"
 import SelectField from "@/modules/core/components/SelectField"
 import { ClientLiveSelect } from "@/modules/client"
@@ -20,20 +20,16 @@ export default function AppointmentCreate() {
   const clientId = watch("client_id")
   const vehicleId = watch("vehicle_id")
 
-  const { orders, loading: loadingOrders } = useOrderOptions()
+  const orderId = watch("order_id")
+  const { orders, loading: loadingOrders } = useOrderOptionsByVehicle(vehicleId)
 
-  const orderOptions = orders
-    .filter((o) => {
-      const orderVehicleId = o.vehicle?.id || o.vehicle
-      return !vehicleId || String(orderVehicleId) === String(vehicleId)
-    })
-    .map((o) => ({ id: o.id, name: `OS ${o.id} - ${o.plate || ""}` }))
+  const orderOptions = orders.map((o) => ({ id: o.id, name: `OS ${o.id} - ${o.plate || ""}` }))
 
   function resetChildren(...names) {
     names.forEach((name) => setValue(name, ""))
   }
 
-  if (loadingOrders) {
+  if (orderId && loadingOrders) {
     return (
       <div className="flex items-center justify-center h-[400px]">
         <div className="w-10 h-10 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
@@ -78,8 +74,10 @@ export default function AppointmentCreate() {
             <SelectField
               label="Ordem de Serviço"
               options={orderOptions}
-              disabled={!vehicleId}
-              disabledHint="Selecione o veículo primeiro"
+              disabled={!vehicleId || loadingOrders}
+              disabledHint={
+                vehicleId ? "Carregando ordens de serviço..." : "Selecione o veículo primeiro"
+              }
               error={errors.order_id?.message}
               registration={register("order_id")}
             />

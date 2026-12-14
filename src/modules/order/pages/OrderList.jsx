@@ -17,29 +17,14 @@ import InvoiceOrderDialog from "@/modules/order/components/InvoiceOrderDialog"
 import ListTable from "@/modules/core/components/ListTable"
 import ListFilters from "@/modules/core/components/ListFilters"
 import PdfIconButton from "@/modules/core/components/PdfIconButton"
-import { useClientOptions } from "@/modules/core/hooks/options"
+import { ClientLiveSelect } from "@/modules/client"
 import { REPORT_STATUS_OPTIONS } from "@/modules/core/constants/report"
 import { formatMoney, formatDateTime } from "@/modules/core/utils/format"
 
 export default function OrderList() {
-  const {
-    orders,
-    loading,
-    filters,
-    applyFilters,
-    ordering,
-    toggleSort,
-    currentPage,
-    setCurrentPage,
-    totalItems,
-    refetch,
-    remove,
-    finish,
-    error,
-    setSearch,
-  } = useOrder()
+  const list = useOrder()
+  const { orders, filters, applyFilters, remove, finish, setSearch } = list
 
-  const { client: clients } = useClientOptions()
   const [invoiceTarget, setInvoiceTarget] = useState(null)
 
   const filterFields = [
@@ -47,8 +32,7 @@ export default function OrderList() {
     {
       name: "client_id",
       label: "Cliente",
-      type: "select",
-      options: clients.map((c) => ({ id: c.id, name: c.display_name })),
+      render: (props) => <ClientLiveSelect label="Cliente" allowCreate={false} {...props} />,
     },
     { name: "plate", label: "Placa", type: "text" },
     { name: "date_from", label: "Serviço a partir de", type: "date" },
@@ -159,14 +143,7 @@ export default function OrderList() {
       <ListTable
         columns={columns}
         data={orders}
-        loading={loading}
-        error={error}
-        onRetry={refetch}
-        currentPage={currentPage}
-        handlePageChange={setCurrentPage}
-        totalItems={totalItems}
-        ordering={ordering}
-        onSort={toggleSort}
+        list={list}
         renderActions={(item) => (
           <div className="flex items-center justify-end gap-1">
             <PdfIconButton

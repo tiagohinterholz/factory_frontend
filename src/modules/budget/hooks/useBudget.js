@@ -1,11 +1,9 @@
 import { useNavigate } from "react-router-dom"
 import { BudgetService } from "@/modules/budget/services/budgets"
 import { budgetKeys } from "@/modules/budget/domain"
-import { orderKeys } from "@/modules/order/domain"
-import { appointmentKeys } from "@/modules/appointment/domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
 import { useResourceList } from "@/modules/core/hooks/useResourceList"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
+import { domainEvents } from "@/modules/core/domain-events"
 
 const EMPTY_FILTERS = { status: "", client_id: "", plate: "", date_from: "", date_to: "" }
 
@@ -25,7 +23,7 @@ export function useBudget() {
       confirmText: "Excluir",
       danger: true,
     }),
-    invalidate: [budgetKeys.all, appointmentKeys.all, dashboardKeys.all], // Appointment.budget é CASCADE
+    invalidate: domainEvents.budgetChanged(),
     errorFallback: "Erro ao excluir o orçamento.",
   })
 
@@ -34,7 +32,7 @@ export function useBudget() {
   const approve = useResourceAction({
     mutationFn: ({ id, serviceDate }) =>
       BudgetService.approveBudget(id, serviceDate ? { service_date: serviceDate } : undefined),
-    invalidate: [budgetKeys.all, orderKeys.all, appointmentKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.budgetApproved(),
     success: ({ serviceDate }) =>
       serviceDate ? "Orçamento aprovado com a data do serviço." : "Orçamento aprovado.",
     errorFallback: "Erro ao aprovar o orçamento.",
@@ -48,7 +46,7 @@ export function useBudget() {
       confirmText: "Sim, cancelar",
       danger: true,
     }),
-    invalidate: [budgetKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.budgetChanged(),
     errorFallback: "Erro ao cancelar o orçamento.",
   })
 
@@ -60,7 +58,7 @@ export function useBudget() {
       message: `Cria um novo orçamento pendente a partir do #${item.id}, com os itens ativos.`,
       confirmText: "Duplicar",
     }),
-    invalidate: [budgetKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.budgetChanged(),
     success: (item, created) => `Orçamento #${created.id} criado a partir do #${item.id}.`,
     onSuccess: (created) => navigate(`/orcamentos/${created.id}`),
     errorFallback: "Erro ao duplicar o orçamento.",

@@ -1,13 +1,11 @@
 import { OrderService } from "@/modules/order/services/order"
 import { orderKeys } from "@/modules/order/domain"
-import { appointmentKeys } from "@/modules/appointment/domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
 import { useResourceList } from "@/modules/core/hooks/useResourceList"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
+import { domainEvents } from "@/modules/core/domain-events"
 
 const EMPTY_FILTERS = { status: "", client_id: "", plate: "", date_from: "", date_to: "" }
 // excluir e finalizar mexem na OS, no card do board e nos números da Movimentação
-const ORDER_WIDE = [orderKeys.all, appointmentKeys.all, dashboardKeys.all]
 
 export function useOrder() {
   const list = useResourceList({
@@ -23,7 +21,7 @@ export function useOrder() {
       confirmText: "Excluir",
       danger: true,
     }),
-    invalidate: ORDER_WIDE, // Appointment.order é CASCADE
+    invalidate: domainEvents.orderChanged(),
     errorFallback: "Erro ao excluir a ordem de serviço.",
   })
 
@@ -34,7 +32,7 @@ export function useOrder() {
       message: `A OS #${item.id} vai para 'a faturar' e os itens não poderão mais ser editados.`,
       confirmText: "Finalizar",
     }),
-    invalidate: ORDER_WIDE,
+    invalidate: domainEvents.orderChanged(),
     success: (item) => `Serviço da OS #${item.id} finalizado.`,
     errorFallback: "Erro ao finalizar o serviço.",
   })

@@ -1,6 +1,7 @@
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { ProductCategoryService } from "@/modules/productcategory/services/productcategory"
-import { productCategorySchema, productCategoryDefaults, productCategoryKeys } from "../domain"
+import { productCategoryKeys } from "../domain"
+import { productCategorySchema, productCategoryDefaults } from "../domain/schema"
 
 export function useProductCategoryForm() {
   return useResourceForm({

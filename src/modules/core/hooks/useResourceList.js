@@ -4,6 +4,8 @@ import { useListFilters } from "@/modules/core/hooks/useListFilters"
 import { useListSort } from "@/modules/core/hooks/useListSort"
 import { normalizeList } from "@/api/normalize-list"
 
+export const LIST_PAGE_SIZE = 10
+
 // Estado de uma listagem paginada: useQuery + filtros + ordenação + página, já
 // ligados entre si — trocar filtro ou ordenação volta pra página 1.
 //
@@ -12,7 +14,7 @@ import { normalizeList } from "@/api/normalize-list"
 //   emptyFilters — objeto de filtros zerados; omitido = listagem sem filtros/sort
 //
 // Devolve { items, totalItems, loading, error, refetch, filters, applyFilters,
-//           ordering, toggleSort, currentPage, setCurrentPage }. `filters` e
+//           ordering, toggleSort, currentPage, setCurrentPage, pageSize }. `filters` e
 // `applyFilters` vêm undefined quando não há `emptyFilters`.
 export function useResourceList({ keyFactory, fetchPage, emptyFilters }) {
   const [currentPage, setCurrentPage] = useState(1)
@@ -34,6 +36,7 @@ export function useResourceList({ keyFactory, fetchPage, emptyFilters }) {
     queryFn: () =>
       fetchPage({
         page: currentPage,
+        page_size: LIST_PAGE_SIZE,
         ...filterParams,
         ...(ordering ? { ordering } : {}),
         ...(trimmedSearch ? { search: trimmedSearch } : {}),
@@ -54,6 +57,7 @@ export function useResourceList({ keyFactory, fetchPage, emptyFilters }) {
     toggleSort,
     currentPage,
     setCurrentPage,
+    pageSize: LIST_PAGE_SIZE,
     search,
     setSearch: (next) => {
       setSearchState(next)

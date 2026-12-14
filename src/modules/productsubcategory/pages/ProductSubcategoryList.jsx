@@ -4,16 +4,8 @@ import ListHeader from "@/modules/core/components/ListHeader"
 import ListTable from "@/modules/core/components/ListTable"
 
 export default function ProductSubcategoryList() {
-  const {
-    productSubcategories,
-    loading,
-    currentPage,
-    setCurrentPage,
-    totalItems,
-    refetch,
-    remove,
-    error,
-  } = useProductSubcategories()
+  const list = useProductSubcategories()
+  const { productSubcategories, remove } = list
 
   const columns = [
     { header: "Subcategoria", accessor: (item) => item.name },
@@ -37,14 +29,8 @@ export default function ProductSubcategoryList() {
       <ListTable
         columns={columns}
         data={productSubcategories}
-        editLinkPrefix="/subcategorias-produto"
-        onDelete={remove}
-        loading={loading}
-        error={error}
-        onRetry={refetch}
-        currentPage={currentPage}
-        handlePageChange={setCurrentPage}
-        totalItems={totalItems}
+        list={list}
+        rowActions={{ editLinkPrefix: "/subcategorias-produto", onDelete: remove }}
       />
     </div>
   )

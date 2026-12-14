@@ -2,10 +2,9 @@ import { useEffect, useId, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import Modal from "@/modules/core/components/Modal"
 import { useToast } from "@/modules/core/feedback/toast-context"
-import { parseApiError } from "@/api/parse-api-error"
+import { reportError } from "@/api/report-error"
 import { FinancialEntryService } from "@/modules/financial-entry/services/financial-entry"
-import { financialEntryKeys } from "@/modules/financial-entry/domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
+import { domainEvents, invalidateKeys } from "@/modules/core/domain-events"
 import { PAYMENT_METHOD_OPTIONS, MAX_INSTALLMENTS } from "@/modules/order/domain"
 
 const secondaryButton =
@@ -48,13 +47,12 @@ export default function MarkEntryPaidDialog({ entry, onClose, onMarked }) {
         paymentMethod: method,
         ...(isCard ? { installments: installmentsNumber } : {}),
       })
-      queryClient.invalidateQueries({ queryKey: financialEntryKeys.all })
-      queryClient.invalidateQueries({ queryKey: dashboardKeys.all })
+      invalidateKeys(queryClient, domainEvents.financialEntryChanged())
       toast.success(`Lançamento #${entry.id} marcado como pago.`)
       onMarked?.(result)
       onClose()
     } catch (apiError) {
-      setError(parseApiError(apiError, "Erro ao marcar o lançamento como pago.").message)
+      setError(reportError(apiError, "Erro ao marcar o lançamento como pago.").message)
     } finally {
       setSubmitting(false)
     }

@@ -3,16 +3,12 @@ import { useQuery } from "@tanstack/react-query"
 import { useResourceList } from "@/modules/core/hooks/useResourceList"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
+import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
 import { fetchAllPages } from "@/api/fetch-all-pages"
 import { idOf } from "@/api/dto"
 import { FinancialCategoryService } from "../services/financial-category"
-import {
-  financialCategoryKeys,
-  financialTagKeys,
-  financialSubcategoryKeys,
-  financialSubcategorySchema,
-  financialSubcategoryDefaults,
-} from "../domain"
+import { financialCategoryKeys, financialTagKeys, financialSubcategoryKeys } from "../domain"
+import { financialSubcategorySchema, financialSubcategoryDefaults } from "../domain/schema"
 
 export function useFinancialCategories() {
   const list = useResourceList({
@@ -39,7 +35,7 @@ export function useFinancialCategories() {
 export function useFinancialCategoryOptions() {
   const query = useQuery({
     queryKey: financialCategoryKeys.options(),
-    queryFn: () => fetchAllPages((page) => FinancialCategoryService.getCategories({ page })),
+    queryFn: () => fetchAllPages((params) => FinancialCategoryService.getCategories(params)),
   })
   return { categories: query.data ?? [], loading: query.isPending }
 }
@@ -48,8 +44,8 @@ export function useFinancialSubcategoryOptions(categoryId) {
   const query = useQuery({
     queryKey: financialCategoryKeys.subcategories(categoryId),
     queryFn: () =>
-      fetchAllPages((page) =>
-        FinancialCategoryService.getSubcategoriesByCategory(categoryId, { page }),
+      fetchAllPages((params) =>
+        FinancialCategoryService.getSubcategoriesByCategory(categoryId, params),
       ),
     enabled: Boolean(categoryId),
   })
@@ -93,13 +89,12 @@ export function useFinancialSubcategoryEditForm() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  const { form, onSubmit, loading } = useResourceForm({
+  const { form, onSubmit, loading } = useDetailForm({
+    queryKey: financialSubcategoryKeys.detail(id),
+    queryFn: () => FinancialCategoryService.getSubcategory(id),
+    toForm: (data) => ({ name: data.name ?? "", category_id: idOf(data.category) }),
     schema: financialSubcategorySchema,
     defaultValues: financialSubcategoryDefaults,
-    load: async () => {
-      const data = await FinancialCategoryService.getSubcategory(id)
-      return { name: data.name ?? "", category_id: idOf(data.category) }
-    },
     submit: (values) => FinancialCategoryService.updateSubcategory(id, values),
     redirectTo: "/subcategorias-financeiro",
     invalidate: [financialSubcategoryKeys.all],
@@ -125,7 +120,7 @@ export function useFinancialSubcategoryEditForm() {
 export function useFinancialTagOptions() {
   const query = useQuery({
     queryKey: financialTagKeys.options(),
-    queryFn: () => fetchAllPages((page) => FinancialCategoryService.getTags({ page })),
+    queryFn: () => fetchAllPages((params) => FinancialCategoryService.getTags(params)),
   })
   return { tags: query.data ?? [], loading: query.isPending }
 }

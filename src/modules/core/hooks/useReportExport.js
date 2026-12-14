@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { ReportService } from "@/modules/core/services/report"
 import { useToast } from "@/modules/core/feedback/toast-context"
-import { parseApiError } from "@/api/parse-api-error"
+import { reportError } from "@/api/report-error"
 import { downloadBlob } from "@/api/download-blob"
 
 const POLL_INTERVAL = 1500
@@ -59,9 +59,8 @@ export function useReportExport() {
         toast.error("Relatório concluído, mas sem arquivo.")
       }
     } catch (error) {
-      console.error(error)
       const message = error?.response
-        ? parseApiError(error, "Não foi possível gerar o relatório.").message
+        ? reportError(error, "Não foi possível gerar o relatório.").message
         : error.message
       toast.error(message)
     } finally {

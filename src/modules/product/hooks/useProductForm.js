@@ -2,8 +2,8 @@ import { useLocation } from "react-router-dom"
 import { useAuth } from "@/modules/auth/context/auth-context"
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { ProductService } from "@/modules/product/services/product"
-import { productSchema, productDefaults, toProductPayload, productKeys } from "../domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
+import { productSchema, productDefaults, toProductPayload } from "../domain/schema"
+import { domainEvents } from "@/modules/core/domain-events"
 
 export function useProductForm({ redirectTo = "/produtos", onSuccess } = {}) {
   const location = useLocation()
@@ -19,7 +19,7 @@ export function useProductForm({ redirectTo = "/produtos", onSuccess } = {}) {
     submit: (values) => ProductService.createProduct(toProductPayload(values)),
     redirectTo,
     onSuccess,
-    invalidate: [productKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.productChanged(),
     errorFallback: "Erro ao criar produto",
   })
 }

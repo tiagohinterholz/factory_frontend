@@ -7,7 +7,7 @@ import { ClientLiveSelect } from "@/modules/client"
 import { VehicleLiveSelect } from "@/modules/vehicle"
 import FormField from "@/modules/core/components/FormField"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"
-import { fromDateTimeLocalInput } from "@/api/dto"
+import { fromDateTimeLocalInput, sameId } from "@/api/dto"
 import { formatMoney } from "@/modules/core/utils/format"
 
 export default function OrderCreate() {
@@ -85,7 +85,7 @@ export default function OrderCreate() {
                 ) : (
                   <div className="space-y-1.5">
                     {pendingBudgets.map((budget) => {
-                      const selected = String(selectedBudgetId) === String(budget.id)
+                      const selected = sameId(selectedBudgetId, budget.id)
                       return (
                         <button
                           type="button"

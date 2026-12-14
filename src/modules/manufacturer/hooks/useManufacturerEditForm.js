@@ -1,20 +1,20 @@
 import { useNavigate, useParams } from "react-router-dom"
-import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
+import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { ManufacturerService } from "@/modules/manufacturer/services/manufacturer"
-import { manufacturerSchema, manufacturerDefaults, manufacturerKeys } from "../domain"
+import { manufacturerKeys } from "../domain"
+import { manufacturerSchema, manufacturerDefaults } from "../domain/schema"
 
 export function useManufacturerEditForm() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  const { form, onSubmit, loading } = useResourceForm({
+  const { form, onSubmit, loading } = useDetailForm({
     schema: manufacturerSchema,
     defaultValues: manufacturerDefaults,
-    load: async () => {
-      const data = await ManufacturerService.getManufacturer(id)
-      return { name: data.name ?? "", is_active: data.is_active ?? true }
-    },
+    queryKey: manufacturerKeys.detail(id),
+    queryFn: () => ManufacturerService.getManufacturer(id),
+    toForm: (data) => ({ name: data.name ?? "", is_active: data.is_active ?? true }),
     submit: (values) => ManufacturerService.updateManufacturer(id, values),
     redirectTo: "/marcas",
     invalidate: [manufacturerKeys.all],

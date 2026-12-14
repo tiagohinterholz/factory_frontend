@@ -1,6 +1,6 @@
 import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
 import { SignupService } from "@/modules/signup/services/signup"
-import { signupSchema, signupDefaults } from "../domain"
+import { signupSchema, signupDefaults } from "../domain/schema"
 
 export function useSignupForm({ period }) {
   return useResourceForm({

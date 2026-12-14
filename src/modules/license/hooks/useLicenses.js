@@ -1,5 +1,5 @@
 import { LicenseService } from "@/modules/license/services/license"
-import { licenseKeys } from "@/modules/license/domain"
+import { licenseKeys } from "@/modules/license/domain/query-keys"
 import { useResourceList } from "@/modules/core/hooks/useResourceList"
 
 // Navegação de licenças de outros negócios (superusuário) — só leitura,

@@ -2,6 +2,7 @@ import { useState } from "react"
 import { FileDown, Loader2 } from "lucide-react"
 import { useToast } from "@/modules/core/feedback/toast-context"
 import { openPdfBlob } from "@/api/open-pdf"
+import { reportError } from "@/api/report-error"
 
 // Ícone compacto de "baixar PDF", pra caber na linha de ações de uma tabela
 // (RecordPdfButton é grande demais pra isso). Mesmo comportamento: `request`
@@ -17,7 +18,7 @@ export default function PdfIconButton({ request, title }) {
       const blob = await request()
       openPdfBlob(blob)
     } catch (error) {
-      console.error(error)
+      reportError(error)
       toast.error("Não foi possível gerar o PDF.")
     } finally {
       setBusy(false)

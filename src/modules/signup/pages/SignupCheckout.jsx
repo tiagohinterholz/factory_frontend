@@ -1,14 +1,14 @@
 import { useState } from "react"
 import { Link, useParams } from "react-router-dom"
 import { CreditCard, QrCode, Barcode, ArrowRight, Wrench } from "lucide-react"
-import { useStateOptions, useCityOptionsByState } from "@/modules/core/hooks/options"
 import FormField from "@/modules/core/components/FormField"
-import SelectField from "@/modules/core/components/SelectField"
 import MaskedField from "@/modules/core/components/MaskedField"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"
 import { CNPJ_MASK, PHONE_MASK } from "@/modules/core/schemas/br-fields"
+import { StateCityFields, useAddressOptions } from "@/modules/location"
 import { useSignupForm } from "@/modules/signup/hooks/useSignupForm"
-import { planByCode, SIGNUP_STEP_1_FIELDS } from "@/modules/signup/domain"
+import { planByCode } from "@/modules/signup/domain"
+import { SIGNUP_STEP_1_FIELDS } from "@/modules/signup/domain/schema"
 
 const PAYMENT_METHODS = [
   { id: "PIX", label: "Pix", icon: QrCode },
@@ -46,11 +46,9 @@ export default function SignupCheckout() {
     formState: { errors, isSubmitting },
   } = form
 
-  const stateId = watch("state_id")
   const method = watch("method")
 
-  const { states, loading: loadingStates } = useStateOptions()
-  const { citiesByState, loading: loadingCities } = useCityOptionsByState(stateId)
+  const address = useAddressOptions(control)
 
   async function goToStep2() {
     const valid = await trigger(SIGNUP_STEP_1_FIELDS)
@@ -129,22 +127,7 @@ export default function SignupCheckout() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <SelectField
-                    label="Estado"
-                    options={loadingStates ? [] : states}
-                    error={errors.state_id?.message}
-                    registration={register("state_id", {
-                      onChange: () => setValue("city_id", ""),
-                    })}
-                  />
-                  <SelectField
-                    label="Cidade"
-                    options={citiesByState}
-                    disabled={!stateId || loadingCities}
-                    disabledHint="Selecione o estado primeiro"
-                    error={errors.city_id?.message}
-                    registration={register("city_id")}
-                  />
+                  <StateCityFields form={form} address={address} />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

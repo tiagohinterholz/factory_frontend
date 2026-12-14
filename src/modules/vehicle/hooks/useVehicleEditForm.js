@@ -1,10 +1,11 @@
 import { useNavigate, useParams } from "react-router-dom"
-import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
+import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
+import { vehicleKeys } from "@/modules/vehicle/domain/query-keys"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf } from "@/api/dto"
 import { VehicleService } from "@/modules/vehicle/services/vehicle"
-import { vehicleSchema, vehicleDefaults, vehicleKeys } from "../domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
+import { vehicleSchema, vehicleDefaults } from "../domain/schema"
+import { domainEvents } from "@/modules/core/domain-events"
 
 // dto da API -> shape do form (ids como string)
 function toVehicleForm(data) {
@@ -28,13 +29,15 @@ export function useVehicleEditForm() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  const { form, onSubmit, loading } = useResourceForm({
+  const { form, onSubmit, loading } = useDetailForm({
     schema: vehicleSchema,
     defaultValues: vehicleDefaults,
-    load: async () => toVehicleForm(await VehicleService.getVehicleById(id)),
+    queryKey: vehicleKeys.detail(id),
+    queryFn: () => VehicleService.getVehicleById(id),
+    toForm: toVehicleForm,
     submit: (values) => VehicleService.updateVehicle(id, values),
     redirectTo: "/veiculos",
-    invalidate: [vehicleKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.vehicleChanged(),
     errorFallback: "Erro ao atualizar veículo",
   })
 
@@ -46,7 +49,7 @@ export function useVehicleEditForm() {
       confirmText: "Excluir",
       danger: true,
     },
-    invalidate: [vehicleKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.vehicleChanged(),
     onSuccess: () => navigate("/veiculos"),
     errorFallback: "Erro ao excluir veículo",
   })

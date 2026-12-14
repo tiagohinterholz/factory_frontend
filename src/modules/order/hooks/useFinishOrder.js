@@ -1,8 +1,6 @@
 import { OrderService } from "@/modules/order/services/order"
-import { orderKeys } from "@/modules/order/domain"
-import { appointmentKeys } from "@/modules/appointment/domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
+import { domainEvents } from "@/modules/core/domain-events"
 
 // Finaliza o serviço de uma OS (em andamento -> a faturar) de qualquer tela que
 // só tenha o id da OS na mão (ex.: card do board). Telas que precisam recarregar
@@ -15,7 +13,7 @@ export function useFinishOrder() {
       message: "A OS vinculada vai para 'a faturar' e os itens não poderão mais ser editados.",
       confirmText: "Finalizar",
     },
-    invalidate: [orderKeys.all, appointmentKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.orderChanged(),
     success: "Atendimento finalizado. OS pronta para faturar.",
     errorFallback: "Erro ao finalizar o atendimento",
   })

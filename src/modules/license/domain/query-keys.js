@@ -6,4 +6,5 @@ export const licenseKeys = {
   lists: () => [...licenseKeys.all, "list"],
   list: (params) => [...licenseKeys.lists(), params],
   detail: (id) => [...licenseKeys.all, "detail", id],
+  renewalPayment: (paymentId) => [...licenseKeys.all, "renewal-payment", paymentId],
 }

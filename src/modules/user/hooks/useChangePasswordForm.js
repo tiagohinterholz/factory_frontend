@@ -2,7 +2,11 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { UserService } from "@/modules/user/services/user"
-import { changePasswordSchema, changePasswordDefaults, toChangePasswordPayload } from "../domain"
+import {
+  changePasswordSchema,
+  changePasswordDefaults,
+  toChangePasswordPayload,
+} from "../domain/schema"
 
 // Não usa useResourceForm de propósito: o back devolve erro ora em
 // { detail: "..." } (senha fraca), ora em { error: "..." } (senha atual

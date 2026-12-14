@@ -1,10 +1,11 @@
 import { useState } from "react"
-import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
+import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
 import { idOf } from "@/api/dto"
 import { BusinessService } from "@/modules/business/services/business"
-import { businessSchema, businessDefaults, toBusinessPayload, businessKeys } from "../domain"
-import { dashboardKeys } from "@/modules/dashboard/domain"
+import { businessKeys } from "../domain"
+import { businessSchema, businessDefaults, toBusinessPayload } from "../domain/schema"
 import { usePermissions } from "@/modules/auth/hooks/usePermissions"
+import { domainEvents } from "@/modules/core/domain-events"
 
 function toBusinessForm(data) {
   return {
@@ -37,15 +38,17 @@ export function useBusinessEditForm() {
   const [editing, setEditing] = useState(false)
   const { canEditBusinessIdentity } = usePermissions()
 
-  const { form, onSubmit, loading } = useResourceForm({
+  const { form, onSubmit, loading } = useDetailForm({
+    queryKey: businessKeys.self,
+    queryFn: () => BusinessService.getSelf(),
+    toForm: toBusinessForm,
     schema: businessSchema,
     defaultValues: businessDefaults,
-    load: async () => toBusinessForm(await BusinessService.getSelf()),
     submit: (values) =>
       BusinessService.updateSelf(
         toBusinessPayload(values, { canEditIdentity: canEditBusinessIdentity }),
       ),
-    invalidate: [businessKeys.all, dashboardKeys.all],
+    invalidate: domainEvents.businessChanged(),
     onSuccess: () => setEditing(false),
     errorFallback: "Erro ao atualizar empreendimento",
   })

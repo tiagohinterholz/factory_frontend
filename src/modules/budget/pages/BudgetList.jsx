@@ -9,7 +9,7 @@ import ExportReportButton from "@/modules/core/components/ExportReportButton"
 import ListTable from "@/modules/core/components/ListTable"
 import ListFilters from "@/modules/core/components/ListFilters"
 import PdfIconButton from "@/modules/core/components/PdfIconButton"
-import { useClientOptions } from "@/modules/core/hooks/options"
+import { ClientLiveSelect } from "@/modules/client"
 import { REPORT_STATUS_OPTIONS } from "@/modules/core/constants/report"
 import { formatDate, formatDateTime, formatMoney } from "@/modules/core/utils/format"
 import {
@@ -21,27 +21,18 @@ import {
 } from "../domain"
 
 export default function BudgetList() {
+  const list = useBudget()
   const {
     budgets,
-    loading,
     filters,
     applyFilters,
-    ordering,
-    toggleSort,
-    currentPage,
-    setCurrentPage,
-    totalItems,
-    refetch,
     remove,
     approve,
     cancel,
     duplicate,
     approving,
-    error,
     setSearch,
-  } = useBudget()
-
-  const { client: clients } = useClientOptions()
+  } = list
 
   const [approveTarget, setApproveTarget] = useState(null)
 
@@ -50,8 +41,7 @@ export default function BudgetList() {
     {
       name: "client_id",
       label: "Cliente",
-      type: "select",
-      options: clients.map((c) => ({ id: c.id, name: c.display_name })),
+      render: (props) => <ClientLiveSelect label="Cliente" allowCreate={false} {...props} />,
     },
     { name: "plate", label: "Placa", type: "text" },
     { name: "date_from", label: "Criado a partir de", type: "date" },
@@ -105,14 +95,7 @@ export default function BudgetList() {
     },
     {
       header: "Situação em",
-      accessor: (item) =>
-        formatDateTime(
-          budgetStatusDate(item.status, {
-            approvedAt: item.approved_at,
-            cancelledAt: item.cancelled_at,
-            validUntil: item.valid_until,
-          }),
-        ) || "—",
+      accessor: (item) => formatDateTime(budgetStatusDate(item)) || "—",
     },
     {
       header: "Total",
@@ -147,14 +130,7 @@ export default function BudgetList() {
         dense
         columns={columns}
         data={budgets}
-        loading={loading}
-        error={error}
-        onRetry={refetch}
-        currentPage={currentPage}
-        handlePageChange={setCurrentPage}
-        totalItems={totalItems}
-        ordering={ordering}
-        onSort={toggleSort}
+        list={list}
         renderActions={(item) => (
           <div className="flex items-center justify-end gap-1">
             <PdfIconButton

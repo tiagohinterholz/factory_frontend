@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest"
-import { purchaseOrderIsOpen, purchaseOrderStatusTone, stockMovementTypeLabel } from "./status"
+import {
+  purchaseOrderIsOpen,
+  purchaseOrderStatusDate,
+  purchaseOrderStatusTone,
+  stockMovementTypeLabel,
+} from "./status"
 
 describe("purchaseOrderIsOpen", () => {
   it("só 'aberto' é considerado aberto", () => {
@@ -22,5 +27,19 @@ describe("stockMovementTypeLabel", () => {
   it("traduz os tipos conhecidos", () => {
     expect(stockMovementTypeLabel("compra")).toBe("Compra")
     expect(stockMovementTypeLabel("cancelamento_venda")).toBe("Cancelamento de venda")
+  })
+})
+
+describe("purchaseOrderStatusDate", () => {
+  const dates = { received_at: "2026-12-01T10:00:00Z", cancelled_at: "2026-12-02T10:00:00Z" }
+
+  it("recebido usa received_at e cancelado usa cancelled_at", () => {
+    expect(purchaseOrderStatusDate({ ...dates, status: "recebido" })).toBe(dates.received_at)
+    expect(purchaseOrderStatusDate({ ...dates, status: "cancelado" })).toBe(dates.cancelled_at)
+  })
+
+  it("aberto ou sem pedido não tem data", () => {
+    expect(purchaseOrderStatusDate({ ...dates, status: "aberto" })).toBeNull()
+    expect(purchaseOrderStatusDate(undefined)).toBeNull()
   })
 })

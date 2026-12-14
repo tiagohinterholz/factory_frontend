@@ -4,16 +4,15 @@ import {
   useBusinessLogo,
   BusinessHoursPanel,
 } from "@/modules/business"
-import { TAX_REGIME_OPTIONS } from "@/modules/business/domain"
+import { TAX_REGIME_OPTIONS } from "@/modules/business/domain/schema"
 import { usePermissions } from "@/modules/auth/hooks/usePermissions"
-import { useStateOptions } from "@/modules/core/hooks/options"
-import { useCityOptionsByState } from "@/modules/core/hooks/options"
 import FormField from "@/modules/core/components/FormField"
 import { ADDRESS_COMPLEMENT_OPTIONS } from "@/modules/core/constants/address"
 import SelectField from "@/modules/core/components/SelectField"
 import MaskedField from "@/modules/core/components/MaskedField"
 import LogoUploadField from "@/modules/core/components/LogoUploadField"
 import { CNPJ_MASK, PHONE_MASK } from "@/modules/core/schemas/br-fields"
+import { StateCityFields, useAddressOptions } from "@/modules/location"
 import { Briefcase, Milestone, Edit2, Landmark, Building2 } from "lucide-react"
 
 const FORM_ID = "business-edit-form"
@@ -37,13 +36,11 @@ export default function Settings() {
     formState: { errors, isSubmitting },
   } = form
 
-  const stateId = watch("state_id")
-  const { states, loading: loadingStates } = useStateOptions()
-  const { citiesByState, loading: loadingCities } = useCityOptionsByState(stateId)
+  const address = useAddressOptions(control)
   const { hours, loading: loadingHours, savingWeekday, updateHour } = useBusinessHours()
   const { logoUrl, loading: loadingLogo } = useBusinessLogo()
 
-  if (loading || loadingStates || (stateId && loadingCities)) {
+  if (loading || !address.ready) {
     return (
       <div className="flex items-center justify-center h-[400px]">
         <div className="w-10 h-10 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
@@ -217,20 +214,7 @@ export default function Settings() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              <SelectField
-                label="Estado"
-                options={states}
-                disabled={!editing}
-                error={errors.state_id?.message}
-                registration={register("state_id", { onChange: () => setValue("city_id", "") })}
-              />
-              <SelectField
-                label="Cidade"
-                options={citiesByState}
-                disabled={!editing}
-                error={errors.city_id?.message}
-                registration={register("city_id")}
-              />
+              <StateCityFields form={form} address={address} disabled={!editing} />
               <FormField
                 label="Endereço"
                 placeholder="Rua, Avenida, etc."

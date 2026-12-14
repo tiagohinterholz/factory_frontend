@@ -4,4 +4,5 @@
 export const businessKeys = {
   all: ["businesses"],
   certificate: ["businesses", "certificate"],
+  self: ["businesses", "self"],
 }

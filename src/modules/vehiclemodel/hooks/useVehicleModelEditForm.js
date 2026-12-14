@@ -1,21 +1,21 @@
 import { useNavigate, useParams } from "react-router-dom"
-import { useResourceForm } from "@/modules/core/hooks/useResourceForm"
+import { useDetailForm } from "@/modules/core/hooks/useDetailForm"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { idOf } from "@/api/dto"
 import { VehicleModelService } from "@/modules/vehiclemodel/services/vehiclemodel"
-import { vehicleModelSchema, vehicleModelDefaults, vehicleModelKeys } from "../domain"
+import { vehicleModelKeys } from "../domain"
+import { vehicleModelSchema, vehicleModelDefaults } from "../domain/schema"
 
 export function useVehicleModelEditForm() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  const { form, onSubmit, loading } = useResourceForm({
+  const { form, onSubmit, loading } = useDetailForm({
     schema: vehicleModelSchema,
     defaultValues: vehicleModelDefaults,
-    load: async () => {
-      const data = await VehicleModelService.getVehicleModel(id)
-      return { name: data.name ?? "", manufacturer_id: idOf(data.manufacturer) }
-    },
+    queryKey: vehicleModelKeys.detail(id),
+    queryFn: () => VehicleModelService.getVehicleModel(id),
+    toForm: (data) => ({ name: data.name ?? "", manufacturer_id: idOf(data.manufacturer) }),
     submit: (values) => VehicleModelService.updateVehicleModel(id, values),
     redirectTo: "/modelos",
     invalidate: [vehicleModelKeys.all],

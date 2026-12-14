@@ -26,21 +26,8 @@ const FILTER_FIELDS = [
 ]
 
 export default function ClientList() {
-  const {
-    client,
-    loading,
-    filters,
-    applyFilters,
-    ordering,
-    toggleSort,
-    currentPage,
-    setCurrentPage,
-    totalItems,
-    refetch,
-    remove,
-    error,
-    setSearch,
-  } = useClient()
+  const list = useClient()
+  const { client, filters, applyFilters, remove, setSearch } = list
 
   const [vehiclesClient, setVehiclesClient] = useState(null)
 
@@ -71,14 +58,7 @@ export default function ClientList() {
       <ListTable
         columns={columns}
         data={client}
-        loading={loading}
-        error={error}
-        onRetry={refetch}
-        currentPage={currentPage}
-        handlePageChange={setCurrentPage}
-        totalItems={totalItems}
-        ordering={ordering}
-        onSort={toggleSort}
+        list={list}
         renderActions={(item) => (
           <div className="flex items-center justify-end gap-1">
             <PdfIconButton

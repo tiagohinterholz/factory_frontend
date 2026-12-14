@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { UserService } from "@/modules/user/services/user"
 import { userKeys } from "@/modules/user/domain"
 import { useToast } from "@/modules/core/feedback/toast-context"
-import { parseApiError } from "@/api/parse-api-error"
+import { reportError } from "@/api/report-error"
 
 // Permissão extra de UM usuário específico, além do que o papel dele já dá
 // (backend: users.can_manage_permissions, só o Administrador). PATCH manda
@@ -26,7 +26,7 @@ export function useUserPermissions(userId) {
       toast.success("Permissões atualizadas.")
     },
     onError: (error) => {
-      toast.error(parseApiError(error, "Não foi possível salvar as permissões.").message)
+      toast.error(reportError(error, "Não foi possível salvar as permissões.").message)
     },
   })
 

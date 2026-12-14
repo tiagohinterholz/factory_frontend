@@ -84,4 +84,28 @@ describe("<ListFilters>", () => {
     fireEvent.keyDown(document, { key: "Escape" })
     expect(screen.queryByRole("button", { name: "Filtrar" })).not.toBeInTheDocument()
   })
+
+  it("campo com render recebe value/onChange do rascunho e entra no que é aplicado", () => {
+    const onApply = vi.fn()
+    const customFields = [
+      {
+        name: "client_id",
+        label: "Cliente",
+        render: ({ value, onChange }) => (
+          <input
+            aria-label="Cliente custom"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+          />
+        ),
+      },
+    ]
+    render(<ListFilters fields={customFields} value={{ client_id: "" }} onApply={onApply} />)
+
+    openPanel()
+    fireEvent.change(screen.getByLabelText("Cliente custom"), { target: { value: "5" } })
+    fireEvent.click(screen.getByRole("button", { name: "Filtrar" }))
+
+    expect(onApply).toHaveBeenCalledWith({ client_id: "5" })
+  })
 })

@@ -15,6 +15,14 @@ if (!Element.prototype.scrollIntoView) {
   Element.prototype.scrollIntoView = vi.fn()
 }
 
+const nativeFocus = HTMLElement.prototype.focus
+HTMLElement.prototype.focus = function focus(options) {
+  for (let node = this; node; node = node.parentElement) {
+    if (node.inert) return
+  }
+  nativeFocus.call(this, options)
+}
+
 // Falha o teste se ele bater num endpoint que ninguém mockou.
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }))
 
