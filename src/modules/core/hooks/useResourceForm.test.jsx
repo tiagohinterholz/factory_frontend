@@ -34,7 +34,8 @@ function useFormUnderTest(options) {
   return value
 }
 
-const render = (options) => renderHook(() => useFormUnderTest(options), { wrapper })
+const render = (options) =>
+  renderHook(() => useFormUnderTest({ invalidate: [], ...options }), { wrapper })
 
 beforeEach(() => navigateSpy.mockClear())
 
@@ -121,5 +122,43 @@ describe("useResourceForm", () => {
     act(() => result.current.form.reset())
 
     expect(result.current.form.getValues("name")).toBe("Editado")
+  })
+
+  it("sem invalidate, falha alto em dev em vez de invalidar o cache inteiro", () => {
+    expect(() =>
+      renderHook(() => useResourceForm({ schema, defaultValues: { name: "" }, submit: vi.fn() }), {
+        wrapper,
+      }),
+    ).toThrow(/invalidate/)
+  })
+
+  it("invalida só as keys pedidas", async () => {
+    const queryClient = new QueryClient()
+    queryClient.setQueryData(["orders"], [])
+    queryClient.setQueryData(["clients"], [])
+    const ownWrapper = ({ children }) => (
+      <QueryClientProvider client={queryClient}>
+        <ToastProvider>
+          <MemoryRouter>{children}</MemoryRouter>
+        </ToastProvider>
+      </QueryClientProvider>
+    )
+    const { result } = renderHook(
+      () =>
+        useFormUnderTest({
+          schema,
+          defaultValues: { name: "x" },
+          submit: vi.fn().mockResolvedValue({}),
+          invalidate: [["orders"]],
+        }),
+      { wrapper: ownWrapper },
+    )
+
+    await act(async () => {
+      await result.current.onSubmit()
+    })
+
+    expect(queryClient.getQueryState(["orders"]).isInvalidated).toBe(true)
+    expect(queryClient.getQueryState(["clients"]).isInvalidated).toBe(false)
   })
 })
