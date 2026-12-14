@@ -9,6 +9,7 @@ import { ClientLiveSelect } from "@/modules/client"
 import { formatDateTime } from "@/modules/core/utils/format"
 import { useFiscalNotes } from "../hooks/useFiscalNotes"
 import { FISCAL_STATUS_OPTIONS, fiscalNoteStatusTone } from "../domain"
+import { FISCAL_NOTE_STATUS } from "@/modules/order/domain"
 
 const downloadClass = "p-1.5 text-brand hover:bg-brand-subtle rounded transition-colors"
 
@@ -81,7 +82,7 @@ export default function FiscalNotes() {
         list={list}
         renderActions={(note) => (
           <div className="flex items-center justify-end gap-1">
-            {note.status === "failed" && (
+            {note.status === FISCAL_NOTE_STATUS.FAILED && (
               <ErrorDetailButton message={note.error_message} label={note.kind_display} />
             )}
             {note.has_xml && (

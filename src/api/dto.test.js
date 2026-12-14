@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest"
 import {
   idOf,
+  sameId,
   toDateInput,
   toDateTimeLocalInput,
   fromDateTimeLocalInput,
@@ -13,6 +14,19 @@ describe("idOf", () => {
     expect(idOf({ id: 7 })).toBe("7")
     expect(idOf(7)).toBe("7")
     expect(idOf(null)).toBe("")
+  })
+})
+
+describe("sameId", () => {
+  it("compara número e string como o mesmo id", () => {
+    expect(sameId(7, "7")).toBe(true)
+    expect(sameId("7", 8)).toBe(false)
+  })
+
+  it("trata null e undefined como vazio", () => {
+    expect(sameId(null, "")).toBe(true)
+    expect(sameId(undefined, null)).toBe(true)
+    expect(sameId(undefined, 0)).toBe(false)
   })
 })
 

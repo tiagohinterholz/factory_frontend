@@ -12,12 +12,13 @@ import {
   financialMonthNextStatus,
 } from "@/modules/dashboard/domain/financial-month"
 import { formatMoney } from "@/modules/core/utils/format"
+import { FINANCIAL_ENTRY_STATUS } from "@/modules/financial-entry/domain"
 
 const STATUS_EMPTY_LABEL = {
-  pago: "pagos",
-  pendente: "pendentes",
-  atrasado: "atrasados",
-  cancelado: "cancelados",
+  [FINANCIAL_ENTRY_STATUS.PAID]: "pagos",
+  [FINANCIAL_ENTRY_STATUS.PENDING]: "pendentes",
+  [FINANCIAL_ENTRY_STATUS.OVERDUE]: "atrasados",
+  [FINANCIAL_ENTRY_STATUS.CANCELLED]: "cancelados",
 }
 
 // Redesenho do quadro "Financeiro do mês" — protótipo aprovado em 16/09
@@ -28,7 +29,7 @@ const STATUS_EMPTY_LABEL = {
 // bate a combinação escolhida.
 export default function FinancialMonthCard({ breakdown }) {
   const [type, setType] = useState("a_receber")
-  const [status, setStatus] = useState("pendente")
+  const [status, setStatus] = useState(FINANCIAL_ENTRY_STATUS.PENDING)
 
   const miniStats = financialMonthMiniStats(breakdown)
   const typeOptions = financialMonthTypeOptions(breakdown)

@@ -11,12 +11,13 @@ import PrimaryButton from "@/modules/core/components/PrimaryButton"
 import PasswordFields from "@/modules/user/components/PasswordFields"
 import PermissionsPanel from "@/modules/user/components/PermissionsPanel"
 import { UserCog, Edit2, Trash2, Lock } from "lucide-react"
+import { sameId } from "@/api/dto"
 
 export default function UserDetail() {
   const { id } = useParams()
   const { user: loggedUser } = useAuth()
   const { canManagePermissions } = usePermissions()
-  const isSelf = String(loggedUser?.user_id ?? "") === String(id)
+  const isSelf = sameId(loggedUser?.user_id, id)
 
   const { form, onSubmit, loading, handleDelete } = useUserEditForm()
   const {

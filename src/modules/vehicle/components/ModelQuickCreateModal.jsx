@@ -8,6 +8,7 @@ import { useManufacturerOptions } from "@/modules/manufacturer"
 import Modal from "@/modules/core/components/Modal"
 import FormField from "@/modules/core/components/FormField"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"
+import { sameId } from "@/api/dto"
 
 export default function ModelQuickCreateModal({ open, onClose, onCreated, manufacturerId }) {
   const canOpen = Boolean(open && manufacturerId)
@@ -22,8 +23,7 @@ export default function ModelQuickCreateModal({ open, onClose, onCreated, manufa
 
   const { manufacturers } = useManufacturerOptions()
   const manufacturerName =
-    manufacturers.find((manufacturer) => String(manufacturer.id) === String(manufacturerId))
-      ?.name ?? ""
+    manufacturers.find((manufacturer) => sameId(manufacturer.id, manufacturerId))?.name ?? ""
 
   const { form, onSubmit } = useResourceForm({
     schema: vehicleModelSchema,

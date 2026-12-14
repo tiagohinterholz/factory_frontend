@@ -3,16 +3,17 @@ import {
   FISCAL_DOCUMENTS,
   useOrderFiscalDocument,
 } from "@/modules/order/hooks/useOrderFiscalDocument"
+import { FISCAL_NOTE_STATUS, fiscalNoteInProgress } from "@/modules/order/domain"
 import { usePermissions } from "@/modules/auth/hooks/usePermissions"
 import ErrorDetailButton from "@/modules/core/components/ErrorDetailButton"
 import FiscalNoteDocuments from "@/modules/order/components/FiscalNoteDocuments"
 
 const STATUS_LABEL = {
-  pending: "Na fila",
-  processing: "Emitindo…",
-  issued: "Emitida",
-  failed: "Falhou",
-  cancelled: "Cancelada",
+  [FISCAL_NOTE_STATUS.PENDING]: "Na fila",
+  [FISCAL_NOTE_STATUS.PROCESSING]: "Emitindo…",
+  [FISCAL_NOTE_STATUS.ISSUED]: "Emitida",
+  [FISCAL_NOTE_STATUS.FAILED]: "Falhou",
+  [FISCAL_NOTE_STATUS.CANCELLED]: "Cancelada",
 }
 
 const PANEL = {
@@ -21,11 +22,11 @@ const PANEL = {
 }
 
 const STATUS_TONE = {
-  pending: "bg-warn-subtle text-warn",
-  processing: "bg-warn-subtle text-warn",
-  issued: "bg-ok-subtle text-ok",
-  failed: "bg-danger-subtle text-danger",
-  cancelled: "bg-slate-100 text-slate-600",
+  [FISCAL_NOTE_STATUS.PENDING]: "bg-warn-subtle text-warn",
+  [FISCAL_NOTE_STATUS.PROCESSING]: "bg-warn-subtle text-warn",
+  [FISCAL_NOTE_STATUS.ISSUED]: "bg-ok-subtle text-ok",
+  [FISCAL_NOTE_STATUS.FAILED]: "bg-danger-subtle text-danger",
+  [FISCAL_NOTE_STATUS.CANCELLED]: "bg-slate-100 text-slate-600",
 }
 
 export default function FiscalDocumentPanel({ orderId, kind }) {
@@ -34,7 +35,7 @@ export default function FiscalDocumentPanel({ orderId, kind }) {
   const { label } = FISCAL_DOCUMENTS[kind]
   const { note, loading, emit, emitting } = useOrderFiscalDocument(orderId, kind)
 
-  const working = note && (note.status === "pending" || note.status === "processing")
+  const working = note && fiscalNoteInProgress(note.status)
 
   return (
     <div className="card-premium">
@@ -45,7 +46,7 @@ export default function FiscalDocumentPanel({ orderId, kind }) {
         <h3 className="font-semibold text-ink">{PANEL[kind].title}</h3>
         {note && (
           <div className="ml-auto flex items-center gap-1.5">
-            {note.status === "failed" && (
+            {note.status === FISCAL_NOTE_STATUS.FAILED && (
               <ErrorDetailButton
                 message={note.error_message || "A emissão falhou."}
                 label={label}
@@ -89,7 +90,7 @@ export default function FiscalDocumentPanel({ orderId, kind }) {
         <div className="flex items-center gap-2 text-sm text-muted">
           <Loader2 className="w-4 h-4 animate-spin" /> Emissão em andamento — atualiza sozinho.
         </div>
-      ) : note.status === "issued" ? (
+      ) : note.status === FISCAL_NOTE_STATUS.ISSUED ? (
         <div className="space-y-2 text-sm">
           {note.number && (
             <p className="text-muted">

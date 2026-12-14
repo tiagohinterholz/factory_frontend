@@ -7,6 +7,7 @@ import {
   ComboboxOption,
 } from "@headlessui/react"
 import { Check, ChevronDown } from "lucide-react"
+import { sameId } from "@/api/dto"
 
 const CREATE_OPTION_VALUE = "__live-select-create__"
 
@@ -29,7 +30,7 @@ export default function LiveSelect({
   const remote = Boolean(onQueryChange)
 
   const allOptions =
-    extraOption && !options.some((option) => String(option.id) === String(extraOption.id))
+    extraOption && !options.some((option) => sameId(option.id, extraOption.id))
       ? [extraOption, ...options]
       : options
 
@@ -44,7 +45,7 @@ export default function LiveSelect({
   }
   const filtered = visibleOptions()
 
-  const selected = allOptions.find((option) => String(option.id) === String(value ?? "")) ?? null
+  const selected = allOptions.find((option) => sameId(option.id, value)) ?? null
   const showCreateShortcut = Boolean(onCreateNew)
   const placeholder =
     disabled && disabledHint ? disabledHint : `Selecione o(a) ${label?.toLowerCase()}`

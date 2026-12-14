@@ -7,6 +7,7 @@ import { usePermissions } from "@/modules/auth/hooks/usePermissions"
 import { useFinancialCategoryOptions } from "../hooks/useFinancialCategories"
 import { FinancialCategoryService } from "../services/financial-category"
 import { categoryUsableInManualEntry, financialCategoryKeys } from "../domain"
+import { sameId } from "@/api/dto"
 
 export default function FinancialCategoryLiveSelect({ value, onChange, error, extraOption }) {
   const inputId = useId()
@@ -58,8 +59,8 @@ export default function FinancialCategoryLiveSelect({ value, onChange, error, ex
         options={options}
         value={value}
         onChange={(id) => {
-          if (String(id) === String(value)) return
-          onChange(id, options.find((option) => String(option.id) === String(id)) ?? null)
+          if (sameId(id, value)) return
+          onChange(id, options.find((option) => sameId(option.id, id)) ?? null)
         }}
         error={error}
         extraOption={extraOption}

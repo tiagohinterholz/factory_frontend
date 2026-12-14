@@ -1,11 +1,10 @@
-import { idOf } from "@/api/dto"
+import { idOf, sameId } from "@/api/dto"
 import { useLineItems } from "@/modules/core/hooks/useLineItems"
 import { OrderService } from "@/modules/order/services/order"
 import { domainEvents } from "@/modules/core/domain-events"
 
 export function useOrderLines(orderId, products) {
-  const productOfLine = (itemId) =>
-    idOf(products.find((item) => String(item.id) === String(itemId))?.product)
+  const productOfLine = (itemId) => idOf(products.find((item) => sameId(item.id, itemId))?.product)
 
   const productItems = useLineItems({
     create: (payload) =>

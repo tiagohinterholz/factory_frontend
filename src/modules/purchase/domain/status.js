@@ -8,9 +8,9 @@ export const PURCHASE_ORDER_STATUS = {
 }
 
 const PURCHASE_ORDER_STATUS_TONE = {
-  aberto: "bg-amber-100 text-amber-700",
-  recebido: "bg-emerald-100 text-emerald-700",
-  cancelado: "bg-rose-100 text-rose-700",
+  [PURCHASE_ORDER_STATUS.OPEN]: "bg-amber-100 text-amber-700",
+  [PURCHASE_ORDER_STATUS.RECEIVED]: "bg-emerald-100 text-emerald-700",
+  [PURCHASE_ORDER_STATUS.CANCELLED]: "bg-rose-100 text-rose-700",
 }
 
 export const purchaseOrderStatusTone = (status) =>

@@ -6,12 +6,12 @@ import ListTable from "@/modules/core/components/ListTable"
 import ListFilters from "@/modules/core/components/ListFilters"
 import { useSupplierOptions } from "@/modules/supplier"
 import { formatDate, formatMoney } from "@/modules/core/utils/format"
-import { purchaseOrderStatusTone, purchaseOrderIsOpen } from "../domain"
+import { PURCHASE_ORDER_STATUS, purchaseOrderStatusTone, purchaseOrderIsOpen } from "../domain"
 
 const STATUS_OPTIONS = [
-  { id: "aberto", name: "Aberto" },
-  { id: "recebido", name: "Recebido" },
-  { id: "cancelado", name: "Cancelado" },
+  { id: PURCHASE_ORDER_STATUS.OPEN, name: "Aberto" },
+  { id: PURCHASE_ORDER_STATUS.RECEIVED, name: "Recebido" },
+  { id: PURCHASE_ORDER_STATUS.CANCELLED, name: "Cancelado" },
 ]
 
 export default function PurchaseOrderList() {

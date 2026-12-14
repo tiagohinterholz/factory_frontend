@@ -2,7 +2,7 @@ import { useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import { usePurchaseOrderEditForm } from "../hooks/usePurchaseOrderEditForm"
 import BackLink from "@/modules/core/components/BackLink"
-import { idOf } from "@/api/dto"
+import { idOf, sameId } from "@/api/dto"
 import { SupplierLiveSelect, useSupplierRelations } from "@/modules/supplier"
 import FormField from "@/modules/core/components/FormField"
 import SelectField from "@/modules/core/components/SelectField"
@@ -60,7 +60,7 @@ export default function PurchaseOrderEdit() {
   }))
 
   function handleProductChange(productId) {
-    const product = supplierProducts.find((p) => String(p.id) === String(productId))
+    const product = supplierProducts.find((p) => sameId(p.id, productId))
     setItemForm((current) => ({
       ...current,
       product_id: productId,

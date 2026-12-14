@@ -2,6 +2,7 @@ import { Link } from "react-router-dom"
 import { Calendar, User, Car, Wallet } from "lucide-react"
 import { FINANCIAL_MONTH_STATUS_META } from "@/modules/dashboard/domain/financial-month"
 import { formatDate, formatMoney } from "@/modules/core/utils/format"
+import { FINANCIAL_ENTRY_STATUS } from "@/modules/financial-entry/domain"
 
 const BADGE_TONE = {
   ok: "bg-ok/10 text-ok",
@@ -21,7 +22,7 @@ function entryLabel(entry) {
 // "Pago em X" quando já foi pago, "Vence em X" caso contrário — mesma ideia
 // do statusDate condicional do AppointmentCard.
 function dateLine(entry) {
-  if (entry.status === "pago" && entry.payment_date) {
+  if (entry.status === FINANCIAL_ENTRY_STATUS.PAID && entry.payment_date) {
     return `Pago em ${formatDate(entry.payment_date)}`
   }
   return `Vence em ${formatDate(entry.due_date)}`

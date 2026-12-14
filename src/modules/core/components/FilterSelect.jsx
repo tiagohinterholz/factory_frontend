@@ -1,5 +1,6 @@
 import { Listbox, ListboxButton, ListboxOptions, ListboxOption } from "@headlessui/react"
 import { Check, ChevronDown } from "lucide-react"
+import { sameId } from "@/api/dto"
 
 // Dropdown 100% React (Headless UI) — NÃO usa o <select> nativo, então um
 // re-render por trás não fecha o menu (era o que quebrava os filtros no
@@ -10,7 +11,7 @@ export default function FilterSelect({ label, options = [], value, onChange, pla
     { id: "", name: placeholder ?? `Selecione o(a) ${label?.toLowerCase()}` },
     ...options,
   ]
-  const selected = items.find((item) => String(item.id) === String(value ?? "")) ?? items[0]
+  const selected = items.find((item) => sameId(item.id, value)) ?? items[0]
 
   return (
     <Listbox value={value ?? ""} onChange={onChange}>

@@ -10,6 +10,7 @@ import ListFilters from "@/modules/core/components/ListFilters"
 import ExportReportButton from "@/modules/core/components/ExportReportButton"
 import { formatDate, formatMoney } from "@/modules/core/utils/format"
 import {
+  FINANCIAL_ENTRY_STATUS,
   financialEntryStatusTone,
   financialEntryCanAct,
   financialEntryTypeLabel,
@@ -19,10 +20,10 @@ import { FINANCIAL_ENTRY_TYPE_OPTIONS, FINANCIAL_ENTRY_CATEGORY_OPTIONS } from "
 import { paymentLabel } from "@/modules/order/domain"
 
 const STATUS_OPTIONS = [
-  { id: "pendente", name: "Pendente" },
-  { id: "pago", name: "Pago" },
-  { id: "atrasado", name: "Atrasado" },
-  { id: "cancelado", name: "Cancelado" },
+  { id: FINANCIAL_ENTRY_STATUS.PENDING, name: "Pendente" },
+  { id: FINANCIAL_ENTRY_STATUS.PAID, name: "Pago" },
+  { id: FINANCIAL_ENTRY_STATUS.OVERDUE, name: "Atrasado" },
+  { id: FINANCIAL_ENTRY_STATUS.CANCELLED, name: "Cancelado" },
 ]
 
 export default function FinancialEntryList() {

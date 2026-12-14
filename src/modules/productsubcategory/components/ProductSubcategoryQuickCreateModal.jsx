@@ -11,6 +11,7 @@ import { useProductCategoryOptions } from "@/modules/productcategory"
 import Modal from "@/modules/core/components/Modal"
 import FormField from "@/modules/core/components/FormField"
 import PrimaryButton from "@/modules/core/components/PrimaryButton"
+import { sameId } from "@/api/dto"
 
 export default function ProductSubcategoryQuickCreateModal({
   open,
@@ -30,7 +31,7 @@ export default function ProductSubcategoryQuickCreateModal({
 
   const { productCategories } = useProductCategoryOptions()
   const categoryName =
-    productCategories.find((category) => String(category.id) === String(categoryId))?.name ?? ""
+    productCategories.find((category) => sameId(category.id, categoryId))?.name ?? ""
 
   const { form, onSubmit } = useResourceForm({
     schema: productSubcategorySchema,
