@@ -1,15 +1,17 @@
-// Único lugar que conhece as chaves de sessão no localStorage.
-// Quem precisa de token/usuário passa por aqui — nada de localStorage.getItem("access") espalhado.
+// Único lugar que conhece a sessão. Quem precisa de token/usuário passa por aqui.
 //
 // O `refresh` NÃO fica aqui: ele vive num cookie HttpOnly setado pelo backend
 // e o navegador o anexa sozinho nas rotas de /usuarios/. JS nunca o vê.
 
-const ACCESS = "access"
 const USER = "user"
+
+localStorage.removeItem("access")
+
+let access = null
 
 export const authStorage = {
   getAccess() {
-    return localStorage.getItem(ACCESS)
+    return access
   },
 
   getUser() {
@@ -21,17 +23,28 @@ export const authStorage = {
     }
   },
 
-  setSession({ access, user }) {
-    if (access !== undefined) localStorage.setItem(ACCESS, access)
+  setSession({ access: nextAccess, user }) {
+    if (nextAccess !== undefined) access = nextAccess
     if (user !== undefined) localStorage.setItem(USER, JSON.stringify(user))
   },
 
-  setAccess(access) {
-    localStorage.setItem(ACCESS, access)
+  setAccess(nextAccess) {
+    access = nextAccess
   },
 
   clear() {
-    localStorage.removeItem(ACCESS)
+    access = null
     localStorage.removeItem(USER)
+  },
+
+  onUserChange(callback) {
+    function handleStorage(event) {
+      if (event.storageArea !== localStorage) return
+      if (event.key !== USER && event.key !== null) return
+      access = null
+      callback(authStorage.getUser())
+    }
+    window.addEventListener("storage", handleStorage)
+    return () => window.removeEventListener("storage", handleStorage)
   },
 }
