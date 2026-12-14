@@ -1,7 +1,7 @@
 import { useRef, useState } from "react"
 import { FileKey, Loader2, Upload } from "lucide-react"
 import { useBusinessCertificate } from "@/modules/business/hooks/useBusinessCertificate"
-import { parseApiError } from "@/api/parse-api-error"
+import { reportError } from "@/api/report-error"
 import { formatDate } from "@/modules/core/utils/format"
 
 const STATUS_STYLES = {
@@ -77,7 +77,7 @@ function UploadForm({ installed, uploading, onUpload }) {
       setFile(null)
       if (fileInputRef.current) fileInputRef.current.value = ""
     } catch (uploadError) {
-      setError(parseApiError(uploadError, "Não foi possível enviar o certificado.").message)
+      setError(reportError(uploadError, "Não foi possível enviar o certificado.").message)
     } finally {
       setPassword("")
     }

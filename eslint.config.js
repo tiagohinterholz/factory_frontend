@@ -100,7 +100,8 @@ export default defineConfig([
       },
     },
     rules: {
-      "no-unused-vars": ["error", { varsIgnorePattern: "^[A-Z_]" }],
+      "no-unused-vars": ["error", { ignoreRestSiblings: true }],
+      "react/jsx-uses-vars": "error",
       "no-console": ["warn", { allow: ["warn", "error"] }],
       // O projeto não usa prop-types (o alvo seria TypeScript, fora de escopo).
       "react/prop-types": "off",

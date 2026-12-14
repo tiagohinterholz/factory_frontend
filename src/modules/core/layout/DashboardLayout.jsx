@@ -49,7 +49,7 @@ export default function DashboardLayout({ children }) {
       >
         <Topbar onOpenMobile={() => setMobileOpen(true)} />
 
-        <main className="p-4 sm:p-8 flex-1 animate-in fade-in slide-in-from-bottom-2 duration-700">
+        <main className="p-4 sm:p-8 flex-1">
           <div className="max-w-[1400px] mx-auto">
             <CertificateExpiryBanner />
             <ErrorBoundary key={location.pathname}>

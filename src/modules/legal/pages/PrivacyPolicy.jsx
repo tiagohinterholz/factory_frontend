@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { Factory } from "lucide-react"
 import { LegalService } from "@/modules/legal/services/legal"
-import { parseApiError } from "@/api/parse-api-error"
+import { reportError } from "@/api/report-error"
 
 // Render bem simples do markdown do aviso (headings, listas e parágrafos).
 // Se o texto ganhar negrito/links/tabelas, trocar por react-markdown.
@@ -59,8 +59,7 @@ export default function PrivacyPolicy() {
       .then((data) => alive && setContent(data.content))
       .catch(
         (fetchError) =>
-          alive &&
-          setError(parseApiError(fetchError, "Não foi possível carregar o aviso.").message),
+          alive && setError(reportError(fetchError, "Não foi possível carregar o aviso.").message),
       )
     return () => {
       alive = false

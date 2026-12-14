@@ -2,7 +2,7 @@ import { useId, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import LiveSelect from "@/modules/core/components/LiveSelect"
 import Modal from "@/modules/core/components/Modal"
-import { parseApiError } from "@/api/parse-api-error"
+import { reportError } from "@/api/report-error"
 import { usePermissions } from "@/modules/auth/hooks/usePermissions"
 import { useFinancialCategoryOptions } from "../hooks/useFinancialCategories"
 import { FinancialCategoryService } from "../services/financial-category"
@@ -45,7 +45,7 @@ export default function FinancialCategoryLiveSelect({ value, onChange, error, ex
       onChange(String(category.id), category)
       close()
     } catch (apiError) {
-      setCreateError(parseApiError(apiError, "Erro ao criar a categoria").message)
+      setCreateError(reportError(apiError, "Erro ao criar a categoria").message)
     } finally {
       setSaving(false)
     }

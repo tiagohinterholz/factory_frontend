@@ -1,4 +1,5 @@
 import { api } from "@/api/http"
+import { reportError } from "@/api/report-error"
 
 export const AuthService = {
   async login(payload) {
@@ -12,7 +13,7 @@ export const AuthService = {
     try {
       await api.post("/usuarios/logout/", {})
     } catch (error) {
-      console.error("Erro no logout:", error)
+      reportError(error)
     }
   },
 

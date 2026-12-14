@@ -3,7 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useNavigate } from "react-router-dom"
 import { useQueryClient } from "@tanstack/react-query"
 import { useToast } from "@/modules/core/feedback/toast-context"
-import { parseApiError } from "@/api/parse-api-error"
+import { reportError } from "@/api/report-error"
 import { invalidateKeys } from "@/api/invalidate-keys"
 
 // Form genérico de módulo. O módulo passa:
@@ -19,7 +19,7 @@ import { invalidateKeys } from "@/api/invalidate-keys"
 //                   sem navegar pra outra tela (formulário que fica na mesma página).
 //   errorFallback — mensagem se a API não mandar nada estruturado
 //
-// Erros por campo do DRF (parseApiError().fields) viram form.setError(campo).
+// Erros por campo do DRF (reportError().fields) viram form.setError(campo).
 // Só quando não há erro de campo é que cai no toast.
 export function useResourceForm({
   schema,
@@ -53,8 +53,7 @@ export function useResourceForm({
       const target = typeof redirectTo === "function" ? redirectTo(result) : redirectTo
       if (target) navigate(target, { replace: true })
     } catch (error) {
-      console.error(error)
-      const { message, fields } = parseApiError(error, errorFallback)
+      const { message, fields } = reportError(error, errorFallback)
       const entries = Object.entries(fields)
       if (entries.length) {
         entries.forEach(([name, msg]) => form.setError(name, { type: "server", message: msg }))

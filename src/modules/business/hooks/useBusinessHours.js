@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { BusinessService } from "@/modules/business/services/business"
 import { useToast } from "@/modules/core/feedback/toast-context"
-import { parseApiError } from "@/api/parse-api-error"
+import { reportError } from "@/api/report-error"
 
 // Os 7 registros de horário de funcionamento do próprio negócio (um por dia
 // da semana, weekday 0=segunda ... 6=domingo). PATCH é por dia individual.
@@ -24,7 +24,7 @@ export function useBusinessHours() {
       )
     },
     onError: (error) => {
-      toast.error(parseApiError(error, "Não foi possível salvar o horário.").message)
+      toast.error(reportError(error, "Não foi possível salvar o horário.").message)
     },
   })
 

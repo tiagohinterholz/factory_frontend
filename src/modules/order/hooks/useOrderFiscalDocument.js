@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { OrderService } from "@/modules/order/services/order"
 import { orderKeys } from "@/modules/order/domain"
 import { useToast } from "@/modules/core/feedback/toast-context"
-import { parseApiError } from "@/api/parse-api-error"
+import { reportError } from "@/api/report-error"
 
 const PENDING_STATES = ["pending", "processing"]
 
@@ -47,7 +47,7 @@ export function useOrderFiscalDocument(orderId, kind, { enabled = true } = {}) {
     mutationFn: () => document.request(orderId),
     onSuccess: (data) => queryClient.setQueryData(queryKey, data),
     onError: (error) =>
-      toast.error(parseApiError(error, `Não foi possível solicitar a ${document.label}.`).message),
+      toast.error(reportError(error, `Não foi possível solicitar a ${document.label}.`).message),
   })
 
   return {

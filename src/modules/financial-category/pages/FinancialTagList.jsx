@@ -6,7 +6,7 @@ import ListTable from "@/modules/core/components/ListTable"
 import { useResourceList } from "@/modules/core/hooks/useResourceList"
 import { useResourceAction } from "@/modules/core/hooks/useResourceAction"
 import { useToast } from "@/modules/core/feedback/toast-context"
-import { parseApiError } from "@/api/parse-api-error"
+import { reportError } from "@/api/report-error"
 import { usePermissions } from "@/modules/auth/hooks/usePermissions"
 import { FinancialCategoryService } from "../services/financial-category"
 import { financialTagKeys } from "../domain"
@@ -47,7 +47,7 @@ export default function FinancialTagList() {
       queryClient.invalidateQueries({ queryKey: financialTagKeys.all })
       return true
     } catch (apiError) {
-      toast.error(parseApiError(apiError, fallback).message)
+      toast.error(reportError(apiError, fallback).message)
       return false
     } finally {
       setSaving(false)

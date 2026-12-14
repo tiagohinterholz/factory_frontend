@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom"
+import { useParams } from "react-router-dom"
 import { CheckCircle2, ExternalLink, Loader2, TriangleAlert } from "lucide-react"
 import { useLicenseRenewalPayment } from "@/modules/license/hooks/useLicenseRenewalPayment"
 import BackLink from "@/modules/core/components/BackLink"
